@@ -54,3 +54,8 @@ Combined v05, 2026-11-22: applies the reviewed growth_v02 geometry patch to
 the v04 visitor/mural composite. Both parent revisions are archived. The latest
 growth architecture and dynamic doors coexist with independent visitors,
 original tattoo art and inward-facing Fuji UVs. No source image is recompressed.
+
+2026-12-01 ceramic refresh: source-derived Blender geometry finishing and
+physically based material revision by the Sento Duck Explorer project.
+Original source credits and license obligations above remain applicable.
+Editable masters and production methods: assets/ceramic-refresh/.

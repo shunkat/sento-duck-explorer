@@ -1,0 +1,168 @@
+{
+  "adult__ceramic_v01.blend": {
+    "packed_images": 4,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 1
+  },
+  "child__ceramic_v01.blend": {
+    "packed_images": 4,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        1024,
+        1024
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 1
+  },
+  "npc_bath_standing__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_bath_standing_lod_far__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_bath_tattooed__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_bath_tattooed_lod_far__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_seated__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_seated_lod_far__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_staff__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  },
+  "npc_staff_lod_far__ceramic_v01.blend": {
+    "packed_images": 2,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "all_pixels_accessible": true,
+    "rig_count": 0
+  }
+}

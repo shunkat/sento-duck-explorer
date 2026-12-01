@@ -1,0 +1,41 @@
+{
+  "bath_stool_lod_far": {
+    "private_path_markers": 0
+  },
+  "wash_basin_lod_far": {
+    "private_path_markers": 0
+  },
+  "coin_500": {
+    "private_path_markers": 0
+  },
+  "bath_stool": {
+    "private_path_markers": 0
+  },
+  "soap": {
+    "private_path_markers": 0
+  },
+  "hat_sauna_duck": {
+    "private_path_markers": 0
+  },
+  "milk_bottle": {
+    "private_path_markers": 0
+  },
+  "wash_basin": {
+    "private_path_markers": 0
+  },
+  "duck": {
+    "private_path_markers": 0
+  },
+  "sauna_key": {
+    "private_path_markers": 0
+  },
+  "bath_stool_lod_medium": {
+    "private_path_markers": 0
+  },
+  "towel": {
+    "private_path_markers": 0
+  },
+  "wash_basin_lod_medium": {
+    "private_path_markers": 0
+  }
+}

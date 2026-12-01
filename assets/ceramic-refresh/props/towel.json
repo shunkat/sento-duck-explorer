@@ -1,0 +1,41 @@
+{
+  "sha256": "b9a1aa897fb4b81dcf3430c40b1d320cb7998a85176f8eb13d58736f1d5363b1",
+  "glb_bytes": 44660,
+  "glb_mb": 0.04466,
+  "triangles": 296,
+  "vertices": 325,
+  "materials": 2,
+  "textures": 2,
+  "images": 1,
+  "texture_px": 256,
+  "bounds": {
+    "min": [
+      -0.12999999523162842,
+      0.0,
+      -0.09000000357627869
+    ],
+    "max": [
+      0.12999999523162842,
+      0.03999999910593033,
+      0.09000000357627869
+    ]
+  },
+  "width": 0.25999999046325684,
+  "height": 0.03999999910593033,
+  "depth": 0.18000000715255737,
+  "max_width": 0.25999999046325684,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "3250c644a0609e81e3762b98c91e97c7041a9053b8a272972503ff5c09a2e365",
+  "source_sha256": "6e62f7d6670f3dcacb256c473bf5f0524c6acec6afc188e90bf81eff34913af2",
+  "method": "Re-sculpted folded cloth crown and hems; physically scaled UVs, packed interlaced cotton normal and cloth sheen.",
+  "blend_file": "assets/ceramic-refresh/props/towel.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "6e62f7d6670f3dcacb256c473bf5f0524c6acec6afc188e90bf81eff34913af2",
+  "construction_input": {
+    "asset_id": "towel",
+    "revision": "c132d40",
+    "sha256": "6e62f7d6670f3dcacb256c473bf5f0524c6acec6afc188e90bf81eff34913af2"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "sha256": "e281698a534972a89de9664214dfb0d8954f44538cb069c6dafefc29b883fbad",
+  "glb_bytes": 70592,
+  "glb_mb": 0.070592,
+  "triangles": 593,
+  "vertices": 351,
+  "materials": 1,
+  "textures": 2,
+  "nodes": [
+    "npc_staff_lod_far"
+  ],
+  "skins": 0,
+  "source_sha256": "dbb8deaf1319f0c330185d7fb83e39167c1172481f837145d683faed5ba4c3bc",
+  "source_revision": "c132d40",
+  "revision": "ceramic-v01",
+  "measured_date": "2026-12-01",
+  "texture_px": 512,
+  "method": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained",
+  "blend": "assets/ceramic-refresh/characters/npc_staff_lod_far__ceramic_v01.blend",
+  "blend_sha256": "d794c77b681571be5b72bd39f9fceeb0532534cbf6443117b9f0ef3f948637ef",
+  "geometry": {
+    "npc_staff_lod_far": {
+      "before_triangles": 593,
+      "after_triangles": 593,
+      "bounds_before": [
+        [
+          -0.22802188992500305,
+          -0.13794676959514618,
+          0
+        ],
+        [
+          0.22802183032035828,
+          0.14741021394729614,
+          1.5971587896347046
+        ]
+      ]
+    }
+  },
+  "surface_materials": [
+    {
+      "material": "npc_staff_single_atlas",
+      "roughness_texture": 256,
+      "roughness_range": [
+        0.43799999356269836,
+        0.7120000123977661
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.22802188992500305,
+      0,
+      -0.14741021394729614
+    ],
+    "max": [
+      0.22802183032035828,
+      1.5971587896347046,
+      0.13794676959514618
+    ]
+  },
+  "width": 0.45604372024536133,
+  "height": 1.5971587896347046,
+  "depth": 0.2853569835424423,
+  "degenerate_faces": 0,
+  "finite_vertices": true,
+  "bounds_delta_m": 0,
+  "max_width": 0.45604372024536133,
+  "tool": "Blender 5.2.4 GLB export/reimport and Three.js actual geometry inspection"
+}

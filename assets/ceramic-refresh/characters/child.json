@@ -1,0 +1,111 @@
+{
+  "sha256": "b01c51ab0d2edaa567082524feafd4d0fb3668ba8cb953a390525b5b6b2ff544",
+  "glb_bytes": 955540,
+  "glb_mb": 0.95554,
+  "triangles": 11200,
+  "vertices": 8905,
+  "materials": 2,
+  "textures": 4,
+  "nodes": [
+    "head",
+    "forearm_l",
+    "upper_arm_l",
+    "socket_hand_r",
+    "forearm_r",
+    "upper_arm_r",
+    "spine",
+    "foot_l",
+    "shin_l",
+    "thigh_l",
+    "foot_r",
+    "shin_r",
+    "thigh_r",
+    "hips",
+    "outfit_bath",
+    "outfit_clothed",
+    "human_walk_rig",
+    "socket_label",
+    "child"
+  ],
+  "skins": 1,
+  "source_sha256": "32e09215c68721545ff240b57927d53f29e01b896c865b04e2529d6d3034ca88",
+  "source_revision": "c132d40",
+  "blend": "assets/ceramic-refresh/characters/child__ceramic_v01.blend",
+  "blend_sha256": "95b35acca04035d0873c113ee1e795387610776e7df060fb51c0c161ec1592de",
+  "geometry": {
+    "outfit_bath": {
+      "before_triangles": 5600,
+      "after_triangles": 5600,
+      "bounds_before": [
+        [
+          -0.3084937036037445,
+          -0.20662736892700195,
+          -8.579792165619438e-08
+        ],
+        [
+          0.3074662983417511,
+          0.20662736892700195,
+          1.1999963521957397
+        ]
+      ]
+    },
+    "outfit_clothed": {
+      "before_triangles": 5600,
+      "after_triangles": 5600,
+      "bounds_before": [
+        [
+          -0.3091897666454315,
+          -0.20662736892700195,
+          -8.579792165619438e-08
+        ],
+        [
+          0.30918970704078674,
+          0.20662736892700195,
+          1.1999963521957397
+        ]
+      ]
+    }
+  },
+  "surface_materials": [
+    {
+      "material": "child_bath_satin_toy.001",
+      "roughness_texture": 512,
+      "roughness_range": [
+        0.43799999356269836,
+        0.7120000123977661
+      ]
+    },
+    {
+      "material": "child_clothed_satin_toy.001",
+      "roughness_texture": 512,
+      "roughness_range": [
+        0.43799999356269836,
+        0.7120000123977661
+      ]
+    }
+  ],
+  "bounds": {
+    "min": [
+      -0.30918975174523816,
+      -2.6679847309866634e-08,
+      -0.20662735926059123
+    ],
+    "max": [
+      0.3091896391418948,
+      1.199996352421668,
+      0.2066273800930501
+    ]
+  },
+  "width": 0.6183793908871329,
+  "height": 1.1999963791015151,
+  "depth": 0.4132547393536413,
+  "degenerate_faces": 0,
+  "finite_vertices": true,
+  "bounds_delta_m": 7.374914566819867e-08,
+  "revision": "ceramic-v01",
+  "measured_date": "2026-12-01",
+  "texture_px": 1024,
+  "max_width": 0.6183793908871329,
+  "tool": "Blender 5.2.4 GLB export/reimport and Three.js actual geometry inspection",
+  "method": "Preserved skinned hero geometry and UVs; material-aware roughness atlases"
+}

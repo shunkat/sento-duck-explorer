@@ -14,3 +14,8 @@ same independent source while preserving its texture and coordinate frame.
 Project-held rights in these modifications are MIT (repository LICENSE).
 This model does not use the playable father/Adult geometry.
 See assets/sento_visitors/README.md and assets/ledger.csv for exact provenance.
+
+2026-12-01 ceramic refresh: source-derived Blender geometry finishing and
+physically based material revision by the Sento Duck Explorer project.
+Original source credits and license obligations above remain applicable.
+Editable masters and production methods: assets/ceramic-refresh/.

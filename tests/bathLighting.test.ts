@@ -90,14 +90,25 @@ describe("bath lighting and contact shading", () => {
   it("builds a finite six-face linear reflection probe without a live camera", () => {
     const probe = createEnvironmentLight();
     expect(probe.colorSpace).toBe(THREE.LinearSRGBColorSpace);
+    expect(probe.type).toBe(THREE.HalfFloatType);
     expect(probe.images).toHaveLength(6);
+    let maximum = 0;
+    let minimum = Infinity;
     for (const face of probe.images as THREE.DataTexture[]) {
       expect(face.image.width).toBe(64);
       expect(face.image.height).toBe(64);
-      const data = face.image.data as Uint8Array;
+      expect(face.type).toBe(THREE.HalfFloatType);
+      const data = face.image.data as Uint16Array;
       expect(data.length).toBe(64 * 64 * 4);
-      for (let i = 3; i < data.length; i += 4) expect(data[i]).toBe(255);
+      for (let i = 0; i < data.length; i++) {
+        const radiance = THREE.DataUtils.fromHalfFloat(data[i]!);
+        expect(Number.isFinite(radiance)).toBe(true);
+        if (i % 4 === 3) expect(radiance).toBe(1);
+        else { maximum = Math.max(maximum, radiance); minimum = Math.min(minimum, radiance); }
+      }
     }
+    expect(maximum).toBeGreaterThan(3);
+    expect(minimum).toBeGreaterThan(.2);
     probe.dispose();
   });
 });

@@ -1,0 +1,41 @@
+{
+  "sha256": "d649fa280b9b2f8279c8e6dfd02197a71638fca35dfe27c053336adb5f2ecde5",
+  "glb_bytes": 16360,
+  "glb_mb": 0.01636,
+  "triangles": 608,
+  "vertices": 432,
+  "materials": 2,
+  "textures": 0,
+  "images": 0,
+  "texture_px": 0,
+  "bounds": {
+    "min": [
+      -0.10000000149011612,
+      0.0,
+      -0.10000000149011612
+    ],
+    "max": [
+      0.10000000149011612,
+      0.029999999329447746,
+      0.10000000149011612
+    ]
+  },
+  "width": 0.20000000298023224,
+  "height": 0.029999999329447746,
+  "depth": 0.20000000298023224,
+  "max_width": 0.20000000298023224,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "2001a09343f4e459227fe06b5104536039f628ac12f6cf720a7a8e49cbbff78a",
+  "source_sha256": "dbe1edb0df17fc89c2cf0bda731cfffc0d34532354e8c3189c6e80e0e9cca728",
+  "method": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Retired collectible, not reactivated in gameplay.",
+  "blend_file": "assets/ceramic-refresh/props/coin_500.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "dbe1edb0df17fc89c2cf0bda731cfffc0d34532354e8c3189c6e80e0e9cca728",
+  "construction_input": {
+    "asset_id": "coin_500",
+    "revision": "c132d40",
+    "sha256": "dbe1edb0df17fc89c2cf0bda731cfffc0d34532354e8c3189c6e80e0e9cca728"
+  }
+}

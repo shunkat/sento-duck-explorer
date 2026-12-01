@@ -32,14 +32,14 @@ describe("complete environment export", () => {
     console.info("Registered model download bytes:", totalBytes);
   });
 
-  it("keeps the source world's material, image and geometry allocations within the existing contract", () => {
+  it("keeps the rebuilt PBR world within its source allocation and the unchanged whole-scene budget", () => {
     const asset = JSON.parse(read("assets/manifest.json").toString()).assets.sento_environment;
     // These are the whole-environment source allocations, separate from the
     // stricter runtime scene budget. Count embedded images, not texture
     // references: multiple samplers may refer to the same image payload.
     expect(asset.limits).toEqual({
       triangles: 22_200, architecture_triangles: 10_000, materials: 18,
-      textures: 11, texture_px: 2172, glb_mb: 7,
+      textures: 30, texture_px: 2172, glb_mb: 9,
     });
     const bytes = read("public/models/sento_environment.glb");
     const world = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());
@@ -69,7 +69,7 @@ describe("complete environment export", () => {
   });
 
   it("keeps the inspected environment tied to the current authoritative layout and clear openings", () => {
-    const report = JSON.parse(read("assets/sento_environment/quality/measurements.json").toString());
+    const report = JSON.parse(read("assets/ceramic-refresh/environment/measurements.json").toString());
     const fixtureBoxes = new Set(LEVEL.fixtures.map(f => f.box));
     const placement = {
       zones: LEVEL.zones, structural_walls: LEVEL.walls.filter(b => !fixtureBoxes.has(b)),
@@ -86,8 +86,10 @@ describe("complete environment export", () => {
     expect(LEVEL.fixtures.filter((f) => GROWTH_FIXTURE_KINDS.has(f.kind)).length).toBe(5);
     expect(LEVEL.fixtures.filter(isStreetFixture).length).toBe(3);
     expect(sha(read("public/models/sento_environment.glb"))).toBe(report.export_sha256);
-    expect(report.export_sha256).toBe("98f43e692fa430c2595acdf7c879a004735b4d0bc1b503a00fa69889b6cdde46");
-    expect(read("public/models/sento_environment.glb").length).toBe(6_850_416);
+    const production = JSON.parse(read("assets/ceramic-refresh/environment/production.json").toString());
+    expect(report.export_sha256).toBe(production.sha256);
+    expect(production.source_sha256).toBe("98f43e692fa430c2595acdf7c879a004735b4d0bc1b503a00fa69889b6cdde46");
+    expect(read("public/models/sento_environment.glb").length).toBe(report.export_bytes);
     expect(report.architecture_triangles).toBe(9907);
     expect(report.architecture_triangles).toBeLessThanOrEqual(10_000); // final-assets growth budget
     expect(report.npc_triangles).toBe(12_157);
@@ -141,7 +143,7 @@ describe("complete environment export", () => {
     expect([...roles].sort()).toEqual(["npc_bath_tattooed", "npc_seated", "npc_staff"]);
   });
 
-  it("embeds the full Fuji artwork on the bath wall, upright and unmirrored from inside", () => {
+  it("embeds the glazed Fuji tile artwork with relief, upright and unmirrored from inside", () => {
     const bytes = read("public/models/sento_environment.glb");
     const jsonLength = bytes.readUInt32LE(12);
     const world = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString());
@@ -156,8 +158,11 @@ describe("complete environment export", () => {
     const image = world.images[texture.source];
     const imageView = world.bufferViews[image.bufferView];
     const imageBytes = binary.subarray(imageView.byteOffset ?? 0, (imageView.byteOffset ?? 0) + imageView.byteLength);
-    expect(sha(imageBytes)).toBe(sha(read("assets/sento_mural/ref/sento_mural__v01.png")));
-    expect([imageBytes.readUInt32BE(16), imageBytes.readUInt32BE(20)]).toEqual([2172, 724]);
+    expect(sha(imageBytes)).toBe(sha(read("assets/ceramic-refresh/environment/textures/fuji_fired_tile_color.png")));
+    expect([imageBytes.readUInt32BE(16), imageBytes.readUInt32BE(20)]).toEqual([1536, 512]);
+    expect(material.normalTexture.index).toBeTypeOf("number");
+    expect(material.pbrMetallicRoughness.metallicRoughnessTexture.index).toBeTypeOf("number");
+    expect(material.extensions.KHR_materials_clearcoat.clearcoatFactor).toBeGreaterThan(0);
     const floats = (id: number, width: number) => {
       const accessor = world.accessors[id], view = world.bufferViews[accessor.bufferView];
       expect(accessor.componentType).toBe(5126);

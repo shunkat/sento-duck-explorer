@@ -1,0 +1,970 @@
+{
+  "adult": {
+    "height": 1.700103602292147,
+    "width": 0.7722074171950424,
+    "depth": 0.5486820125596268,
+    "max_width": 0.7722074171950424,
+    "triangles": 11600,
+    "vertices": 9000,
+    "materials": 2,
+    "textures": 4,
+    "images": 4,
+    "texture_px": 1024,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.3861035423965371,
+        -4.405990112474328e-7,
+        -0.2743406623627991
+      ],
+      "max": [
+        0.3861038747985053,
+        1.7001031616931357,
+        0.2743413501968277
+      ]
+    },
+    "glb_bytes": 1010100,
+    "glb_mb": 1.0101,
+    "sha256": "81d41bb4557bd221ce48e29b4411b96811ac2390409eabfa18392259ca41168e",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "bath_stool": {
+    "height": 0.30000001192092896,
+    "width": 0.36000001430511475,
+    "depth": 0.36000001430511475,
+    "max_width": 0.36000001430511475,
+    "triangles": 4610,
+    "vertices": 2305,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.18000000715255737,
+        0,
+        -0.18000000715255737
+      ],
+      "max": [
+        0.18000000715255737,
+        0.30000001192092896,
+        0.18000000715255737
+      ]
+    },
+    "glb_bytes": 84392,
+    "glb_mb": 0.084392,
+    "sha256": "ccd472fd620392e82da86d2a5ecd8878125b262afe54a796d3e27c86ee1631df",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "bath_stool_lod_far": {
+    "height": 0.30000001192092896,
+    "width": 0.36000001430511475,
+    "depth": 0.36000001430511475,
+    "max_width": 0.36000001430511475,
+    "triangles": 1000,
+    "vertices": 500,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.18000000715255737,
+        0,
+        -0.18000000715255737
+      ],
+      "max": [
+        0.18000000715255737,
+        0.30000001192092896,
+        0.18000000715255737
+      ]
+    },
+    "glb_bytes": 19412,
+    "glb_mb": 0.019412,
+    "sha256": "137508a9b1df4601c7af6d45537e64c0b447ca41c62ba4d436b446a32d81598c",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "bath_stool_lod_medium": {
+    "height": 0.30000001192092896,
+    "width": 0.36000001430511475,
+    "depth": 0.36000001430511475,
+    "max_width": 0.36000001430511475,
+    "triangles": 1600,
+    "vertices": 800,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.18000000715255737,
+        0,
+        -0.18000000715255737
+      ],
+      "max": [
+        0.18000000715255737,
+        0.30000001192092896,
+        0.18000000715255737
+      ]
+    },
+    "glb_bytes": 30216,
+    "glb_mb": 0.030216,
+    "sha256": "46dbb9ae6ee1cbca6161b6dba438ec11bc25924bee7c57207e6a25617ceaef3b",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "child": {
+    "height": 1.1999963791015151,
+    "width": 0.6183793908871329,
+    "depth": 0.4132547393536413,
+    "max_width": 0.6183793908871329,
+    "triangles": 11200,
+    "vertices": 8905,
+    "materials": 2,
+    "textures": 4,
+    "images": 4,
+    "texture_px": 1024,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.30918975174523816,
+        -2.6679847309866634e-8,
+        -0.20662735926059123
+      ],
+      "max": [
+        0.3091896391418948,
+        1.199996352421668,
+        0.2066273800930501
+      ]
+    },
+    "glb_bytes": 955540,
+    "glb_mb": 0.95554,
+    "sha256": "b01c51ab0d2edaa567082524feafd4d0fb3668ba8cb953a390525b5b6b2ff544",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "coin_500": {
+    "height": 0.029999999329447746,
+    "width": 0.20000000298023224,
+    "depth": 0.20000000298023224,
+    "max_width": 0.20000000298023224,
+    "triangles": 608,
+    "vertices": 432,
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.10000000149011612,
+        0,
+        -0.10000000149011612
+      ],
+      "max": [
+        0.10000000149011612,
+        0.029999999329447746,
+        0.10000000149011612
+      ]
+    },
+    "glb_bytes": 16360,
+    "glb_mb": 0.01636,
+    "sha256": "d649fa280b9b2f8279c8e6dfd02197a71638fca35dfe27c053336adb5f2ecde5",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "duck": {
+    "height": 0.2985098659992218,
+    "width": 0.1918867826461792,
+    "depth": 0.3024212270975113,
+    "max_width": 0.3024212270975113,
+    "triangles": 7214,
+    "vertices": 4875,
+    "materials": 2,
+    "textures": 1,
+    "images": 1,
+    "texture_px": 1024,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.09589888155460358,
+        0,
+        -0.15129108726978302
+      ],
+      "max": [
+        0.09598790109157562,
+        0.2985098659992218,
+        0.15113013982772827
+      ]
+    },
+    "glb_bytes": 340644,
+    "glb_mb": 0.340644,
+    "sha256": "2f10a39f04679f160e212acc62eac2752ddace0fa57d4139fed6b46ba99de62e",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "hat_sauna_duck": {
+    "height": 0.16515982151031494,
+    "width": 0.179438054561615,
+    "depth": 0.179438054561615,
+    "max_width": 0.179438054561615,
+    "triangles": 2064,
+    "vertices": 1034,
+    "materials": 1,
+    "textures": 1,
+    "images": 1,
+    "texture_px": 256,
+    "image_sizes": [
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.0897190272808075,
+        0,
+        -0.0897190272808075
+      ],
+      "max": [
+        0.0897190272808075,
+        0.16515982151031494,
+        0.0897190272808075
+      ]
+    },
+    "glb_bytes": 68316,
+    "glb_mb": 0.068316,
+    "sha256": "ffeda84d10cbfcb7aacc9a0353cb4cf842be1cbd05a2d175cdd6a1939fd4d207",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "milk_bottle": {
+    "height": 0.20000000298023224,
+    "width": 0.07199999690055847,
+    "depth": 0.07199999690055847,
+    "max_width": 0.07199999690055847,
+    "triangles": 1340,
+    "vertices": 937,
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.035999998450279236,
+        0,
+        -0.035999998450279236
+      ],
+      "max": [
+        0.035999998450279236,
+        0.20000000298023224,
+        0.035999998450279236
+      ]
+    },
+    "glb_bytes": 44240,
+    "glb_mb": 0.04424,
+    "sha256": "dff130719e43aaedcae28725d03b094e99594f82c0cf751cc9117194127aa83b",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_bath_standing": {
+    "height": 1.600000023841858,
+    "width": 0.4511750638484955,
+    "depth": 0.27078795433044434,
+    "max_width": 0.4511750638484955,
+    "triangles": 1594,
+    "vertices": 847,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 512,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.22558753192424774,
+        0,
+        -0.13539397716522217
+      ],
+      "max": [
+        0.22558753192424774,
+        1.600000023841858,
+        0.13539397716522217
+      ]
+    },
+    "glb_bytes": 91192,
+    "glb_mb": 0.091192,
+    "sha256": "65b21ef965d9c7035409c43032e5ffaaa6941ee48d7f7651f18d57bda8fe5c34",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_bath_standing_lod_far": {
+    "height": 1.5968174934387207,
+    "width": 0.44860193133354187,
+    "depth": 0.2802351266145706,
+    "max_width": 0.44860193133354187,
+    "triangles": 594,
+    "vertices": 347,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 512,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.22430099546909332,
+        0,
+        -0.14484114944934845
+      ],
+      "max": [
+        0.22430093586444855,
+        1.5968174934387207,
+        0.13539397716522217
+      ]
+    },
+    "glb_bytes": 69556,
+    "glb_mb": 0.069556,
+    "sha256": "444b971abcf0b9bbcbbf7738b67238bfc89d008d827b6d0f3cb2e2e43916483b",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_bath_tattooed": {
+    "height": 1.600000023841858,
+    "width": 0.4511750638484955,
+    "depth": 0.27078795433044434,
+    "max_width": 0.4511750638484955,
+    "triangles": 1594,
+    "vertices": 975,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 1024,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.22558753192424774,
+        0,
+        -0.13539397716522217
+      ],
+      "max": [
+        0.22558753192424774,
+        1.600000023841858,
+        0.13539397716522217
+      ]
+    },
+    "glb_bytes": 457328,
+    "glb_mb": 0.457328,
+    "sha256": "8b49a4391d5ae32428ab693e70be9d4bc05e737bb5f2210f8b5b30141d2b457c",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_bath_tattooed_lod_far": {
+    "height": 1.5968174934387207,
+    "width": 0.44860193133354187,
+    "depth": 0.2802351266145706,
+    "max_width": 0.44860193133354187,
+    "triangles": 594,
+    "vertices": 405,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 1024,
+    "image_sizes": [
+      [
+        1024,
+        1024
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.22430099546909332,
+        0,
+        -0.14484114944934845
+      ],
+      "max": [
+        0.22430093586444855,
+        1.5968174934387207,
+        0.13539397716522217
+      ]
+    },
+    "glb_bytes": 433324,
+    "glb_mb": 0.433324,
+    "sha256": "9f901c7107e73b9d2102354507977429c4ac10e3bfa050fd5bbb0487fb960c38",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_seated": {
+    "height": 1.301317811012268,
+    "width": 0.48798733949661255,
+    "depth": 0.589363805949688,
+    "max_width": 0.589363805949688,
+    "triangles": 1794,
+    "vertices": 972,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 512,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.24399366974830627,
+        0,
+        0.025318093597888947
+      ],
+      "max": [
+        0.24399366974830627,
+        1.301317811012268,
+        0.6146818995475769
+      ]
+    },
+    "glb_bytes": 96724,
+    "glb_mb": 0.096724,
+    "sha256": "08b03605ab3528af42213f39fb3c369dcc9acb7a5ce7534c3c29e9e8d6d4d6f1",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_seated_lod_far": {
+    "height": 1.298815131187439,
+    "width": 0.459810733795166,
+    "depth": 0.5783245470374823,
+    "max_width": 0.5783245470374823,
+    "triangles": 594,
+    "vertices": 582,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 512,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.2299054116010666,
+        0,
+        0.022772083058953285
+      ],
+      "max": [
+        0.22990532219409943,
+        1.298815131187439,
+        0.6010966300964355
+      ]
+    },
+    "glb_bytes": 77392,
+    "glb_mb": 0.077392,
+    "sha256": "1a4c6116ac0831ac3a7f52d7ff95b39d35f1f8586943946fda06452285d9f950",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_staff": {
+    "height": 1.5999999046325684,
+    "width": 0.4586595296859741,
+    "depth": 0.27589353919029236,
+    "max_width": 0.4586595296859741,
+    "triangles": 1593,
+    "vertices": 851,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 512,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.22932976484298706,
+        0,
+        -0.13794676959514618
+      ],
+      "max": [
+        0.22932976484298706,
+        1.5999999046325684,
+        0.13794676959514618
+      ]
+    },
+    "glb_bytes": 92244,
+    "glb_mb": 0.092244,
+    "sha256": "efa4e6bfcfd03e3b955461dadbea3bd18e2533c19599d80abd71cee318fbec6a",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "npc_staff_lod_far": {
+    "height": 1.5971587896347046,
+    "width": 0.45604372024536133,
+    "depth": 0.2853569835424423,
+    "max_width": 0.45604372024536133,
+    "triangles": 593,
+    "vertices": 351,
+    "materials": 1,
+    "textures": 2,
+    "images": 2,
+    "texture_px": 512,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.22802188992500305,
+        0,
+        -0.14741021394729614
+      ],
+      "max": [
+        0.22802183032035828,
+        1.5971587896347046,
+        0.13794676959514618
+      ]
+    },
+    "glb_bytes": 70592,
+    "glb_mb": 0.070592,
+    "sha256": "e281698a534972a89de9664214dfb0d8954f44538cb069c6dafefc29b883fbad",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "sauna_key": {
+    "height": 0.03999999910593033,
+    "width": 0.18000000715255737,
+    "depth": 0.07999999821186066,
+    "max_width": 0.18000000715255737,
+    "triangles": 468,
+    "vertices": 530,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.09000000357627869,
+        0,
+        -0.03999999910593033
+      ],
+      "max": [
+        0.09000000357627869,
+        0.03999999910593033,
+        0.03999999910593033
+      ]
+    },
+    "glb_bytes": 21316,
+    "glb_mb": 0.021316,
+    "sha256": "6f5ce054f6e99f871d1d2935128c9bf09a5512bf89e56ab0296705ff77fcab20",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "sento_environment": {
+    "height": 3.0399999916553497,
+    "width": 39.29999852180481,
+    "depth": 21.200000762939453,
+    "max_width": 39.29999852180481,
+    "triangles": 22064,
+    "vertices": 29963,
+    "materials": 17,
+    "textures": 31,
+    "images": 25,
+    "texture_px": 1536,
+    "image_sizes": [
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        1024,
+        1024
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        512,
+        512
+      ],
+      [
+        256,
+        256
+      ],
+      [
+        1536,
+        512
+      ],
+      [
+        1536,
+        512
+      ],
+      [
+        1536,
+        512
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -3.200000047683716,
+        -0.28999999165534973,
+        -9.100000381469727
+      ],
+      "max": [
+        36.099998474121094,
+        2.75,
+        12.100000381469727
+      ]
+    },
+    "glb_bytes": 8560184,
+    "glb_mb": 8.560184,
+    "sha256": "474584254fb8333007cb0436109b7176f4eda5c3a182274f7c05a2f4286108fe",
+    "finite_vertices": true,
+    "architecture_triangles": 9907,
+    "npc_triangles": 12157,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "soap": {
+    "height": 0.07999999821186066,
+    "width": 0.30000001192092896,
+    "depth": 0.18000000715255737,
+    "max_width": 0.30000001192092896,
+    "triangles": 284,
+    "vertices": 222,
+    "materials": 2,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.15000000596046448,
+        0,
+        -0.09000000357627869
+      ],
+      "max": [
+        0.15000000596046448,
+        0.07999999821186066,
+        0.09000000357627869
+      ]
+    },
+    "glb_bytes": 9280,
+    "glb_mb": 0.00928,
+    "sha256": "7eb1d414f8261616448a9f6ffb13b359672d7a9dac75e7030661a235d482ec13",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "towel": {
+    "height": 0.03999999910593033,
+    "width": 0.25999999046325684,
+    "depth": 0.18000000715255737,
+    "max_width": 0.25999999046325684,
+    "triangles": 296,
+    "vertices": 325,
+    "materials": 2,
+    "textures": 2,
+    "images": 1,
+    "texture_px": 256,
+    "image_sizes": [
+      [
+        256,
+        256
+      ]
+    ],
+    "bounds": {
+      "min": [
+        -0.12999999523162842,
+        0,
+        -0.09000000357627869
+      ],
+      "max": [
+        0.12999999523162842,
+        0.03999999910593033,
+        0.09000000357627869
+      ]
+    },
+    "glb_bytes": 44660,
+    "glb_mb": 0.04466,
+    "sha256": "b9a1aa897fb4b81dcf3430c40b1d320cb7998a85176f8eb13d58736f1d5363b1",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "wash_basin": {
+    "height": 0.09000000357627869,
+    "width": 0.20000000298023224,
+    "depth": 0.20000000298023224,
+    "max_width": 0.20000000298023224,
+    "triangles": 2688,
+    "vertices": 1346,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.10000000149011612,
+        0,
+        -0.10000000149011612
+      ],
+      "max": [
+        0.10000000149011612,
+        0.09000000357627869,
+        0.10000000149011612
+      ]
+    },
+    "glb_bytes": 66052,
+    "glb_mb": 0.066052,
+    "sha256": "252c9c24e566e737e51f3f45372cbc27cf79a981088df421951ca30d545f0f90",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "wash_basin_lod_far": {
+    "height": 0.09000000357627869,
+    "width": 0.20000000298023224,
+    "depth": 0.20000000298023224,
+    "max_width": 0.20000000298023224,
+    "triangles": 320,
+    "vertices": 162,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.10000000149011612,
+        0,
+        -0.10000000149011612
+      ],
+      "max": [
+        0.10000000149011612,
+        0.09000000357627869,
+        0.10000000149011612
+      ]
+    },
+    "glb_bytes": 9224,
+    "glb_mb": 0.009224,
+    "sha256": "a6810108485abf6d84f23ff1ecf48dc777b5e5b5cb3163c4b150777115eaa9e3",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  },
+  "wash_basin_lod_medium": {
+    "height": 0.09000000357627869,
+    "width": 0.20000000298023224,
+    "depth": 0.20000000298023224,
+    "max_width": 0.20000000298023224,
+    "triangles": 832,
+    "vertices": 418,
+    "materials": 1,
+    "textures": 0,
+    "images": 0,
+    "texture_px": 0,
+    "image_sizes": [],
+    "bounds": {
+      "min": [
+        -0.10000000149011612,
+        0,
+        -0.10000000149011612
+      ],
+      "max": [
+        0.10000000149011612,
+        0.09000000357627869,
+        0.10000000149011612
+      ]
+    },
+    "glb_bytes": 21524,
+    "glb_mb": 0.021524,
+    "sha256": "181de5d0a76cab75dad697255913799e447aca5dfb8736d7e4139c55ee726609",
+    "finite_vertices": true,
+    "measured_date": "2026-12-01",
+    "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+  }
+}

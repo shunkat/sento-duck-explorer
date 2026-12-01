@@ -21,3 +21,8 @@ assets/sento_visitors/tattoo/README.md
 assets/sento_visitors/tattoo/ref/provenance.json
 assets/ledger.csv
 No new Image-to-3D generation, paid source pack or subscription was used.
+
+2026-12-01 ceramic refresh: source-derived Blender geometry finishing and
+physically based material revision by the Sento Duck Explorer project.
+Original source credits and license obligations above remain applicable.
+Editable masters and production methods: assets/ceramic-refresh/.

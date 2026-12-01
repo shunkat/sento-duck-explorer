@@ -1,0 +1,41 @@
+{
+  "sha256": "dff130719e43aaedcae28725d03b094e99594f82c0cf751cc9117194127aa83b",
+  "glb_bytes": 44240,
+  "glb_mb": 0.04424,
+  "triangles": 1340,
+  "vertices": 937,
+  "materials": 2,
+  "textures": 0,
+  "images": 0,
+  "texture_px": 0,
+  "bounds": {
+    "min": [
+      -0.035999998450279236,
+      0.0,
+      -0.035999998450279236
+    ],
+    "max": [
+      0.035999998450279236,
+      0.20000000298023224,
+      0.035999998450279236
+    ]
+  },
+  "width": 0.07199999690055847,
+  "height": 0.20000000298023224,
+  "depth": 0.07199999690055847,
+  "max_width": 0.07199999690055847,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "f0263cc63de9912bf2a1b7d78f47898b866aad0c804e63700c51f998e7031940",
+  "source_sha256": "cdc89960e175a49a8402b2e279eee0a245fd272096efc0c5c3712c0e5d7a8f93",
+  "method": "Fairer bottle shoulder and glass-coated milk body with separate matte paper seal; original continuous lathed shell and thumb edge preserved.",
+  "blend_file": "assets/ceramic-refresh/props/milk_bottle.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "cdc89960e175a49a8402b2e279eee0a245fd272096efc0c5c3712c0e5d7a8f93",
+  "construction_input": {
+    "asset_id": "milk_bottle",
+    "revision": "c132d40",
+    "sha256": "cdc89960e175a49a8402b2e279eee0a245fd272096efc0c5c3712c0e5d7a8f93"
+  }
+}

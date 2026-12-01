@@ -27,7 +27,8 @@ function sceneHarness() {
   const items = { milk1: new THREE.Group(), milk2: new THREE.Group(), milk3: new THREE.Group(), milk4: new THREE.Group() };
   const hatPrimitive = new THREE.Mesh(new THREE.CylinderGeometry(), new THREE.MeshBasicMaterial()); // the milk1 placeholder
   items.milk1.add(hatPrimitive);
-  Object.assign(scene, { chars, primitives, items, models: {}, itemModels: {}, fixtureWater: [],
+  const world = new THREE.Scene().add(...Object.values(chars), ...Object.values(items));
+  Object.assign(scene, { scene: world, chars, primitives, items, models: {}, itemModels: {}, fixtureWater: [],
     environmentModels: new EnvironmentModels(new THREE.Group()),
     worldEnvironment: new WorldEnvironment(new THREE.Group(), new THREE.Group()),
     humanBody: {}, humanMotion: {}, towels: {}, clothing: { child: "unclothed", adult: "unclothed" } });

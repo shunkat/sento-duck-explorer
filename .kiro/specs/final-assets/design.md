@@ -11,6 +11,20 @@ This design defines how final assets are produced and how they replace the place
 
 **Status (2026-11-20):** asset production and branch integration are in progress. Codex generated original reference images with OpenAI and, with the user's explicit authorization, registered for Meshy Free and generated/downloaded Duck, hat, Child, and Adult with Meshy 6 Lite. Duck and hat have completed Blender adjustment, export, reimport, and independent review. Child and Adult clothed/bath variants have also been exported, reimported and measured. The initial human models are static meshes; a shared skeleton and animation remain open. The per-file production status and measured dimensions are recorded in `assets/ledger.csv` and `assets/manifest.json`. Game integration and normal-input playthrough are separate checks tracked by the shoulder-view Spec and `docs/crew-pilot.md`; main still renders primitives. Code is MIT; Meshy-generated and modified 3D assets are CC BY 4.0. Planned limits below remain provisional unless supported by recorded measurements.
 
+## Complete ceramic refresh — 2026-12-01
+
+The user requested a complete quality pass and allowed changing the production
+method. [The current surface design](../../../docs/ceramic-refresh.md) supersedes
+the bath-only pilot below: all 24 GLBs have new Blender outputs; walls and the
+Fuji mural use exported color/normal/roughness maps, all water receives moving
+wave normals, and foreground contact shadows use a bounded rendering budget.
+Character faces, outfits, rigs and sockets remain compatible. New textures are
+original procedural work; existing generated/public asset provenance is retained.
+The environment image allocation becomes 30 and the file allocation 9 MB for PBR
+maps, retaining 18 materials, 22,200 source triangles and the global 12 MB initial
+model allocation. The towel may use one 256 px normal map. This production update
+is not a claim of user acceptance or deployment.
+
 ## Bath realism pilot — 2026-11-23
 
 This is a view-layer treatment of the main bath and adjacent washing row.
