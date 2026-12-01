@@ -34,6 +34,7 @@
       @keyframes loading-ripple { 0%, 100% { transform: scaleX(.9); opacity: .45; } 50% { transform: scaleX(1.08); opacity: .8; } }
       @keyframes loading-steam { 0%, 100% { transform: translateY(3px); opacity: .25; } 50% { transform: translateY(-6px); opacity: .7; } }
       @media (max-height: 540px) and (orientation: landscape) { .loading-art { width: 150px; margin: 4px auto; } .loading-note { margin-top: 8px; } #loading-message { margin: 4px 0 10px; } }
+      @media (max-height: 420px) and (orientation: landscape) { .loading-art { width: 110px; } .loading-title { font-size: 20px; } .loading-note { display: none; } #loading-detail { min-height: 0; margin-top: 6px; } .loading-button { margin-top: 8px; } }
       @media (prefers-reduced-motion: reduce) { #loading, #loading * { animation: none; transition: none; } #loading-progress::-webkit-progress-value { transition: none; } }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2330; font-family: system-ui, "Hiragino Sans", sans-serif; }
       #app { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
