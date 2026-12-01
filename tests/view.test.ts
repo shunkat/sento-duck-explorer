@@ -15,7 +15,7 @@ import * as R from "./helpers/route";
 import { Sim } from "./helpers/sim";
 
 const W = LEVEL.waypoints;
-const STALE = /Tab|切り替|渡す|500円|鍵|帽子|ハット|池の奥|ゴール|抱え/;
+const STALE = /Tab|切り替|渡す|500円|サウナの鍵|帽子|ハット|池の奥|ゴール|抱え/;
 
 describe("view and guide along the full route", () => {
   it("one visible body at the player, contextual hints and compact status throughout the route", () => {
@@ -48,7 +48,7 @@ describe("view and guide along the full route", () => {
   it("shows each two-bottle growth and total exploration progress", () => {
     const sim = new Sim();
     expect(statusLines(sim.state)).toEqual(["アヒル · 成長 0/2 · 牛乳 0/4"]);
-    sim.walk([W.tubMilkSwim]);
+    sim.walk([W.tubWestDeep, W.troughGap, W.tubMilkSwim]);
     expect(interactHint(sim.state, LEVEL)).toContain("1/2");
     expect(interactTarget(sim.state, LEVEL)).toMatchObject({ kind: "milk", id: "milk1" });
     expect(nearbyHints(sim.state, LEVEL)).toEqual([]);
@@ -106,7 +106,7 @@ describe("camera", () => {
   it("growth blends height and distance over 0.4 s at the same place and facing", () => {
     expect(SWITCH_SECONDS).toBe(0.4);
     const sim = new Sim();
-    sim.walk([W.tubMilkSwim]);
+    sim.walk([W.tubWestDeep, W.troughGap, W.tubMilkSwim]);
     sim.press("interact");
     sim.walk([W.tubWestDeep, W.troughGap, W.poolIn, W.milk1Swim]);
     const facing = new FacingTracker();

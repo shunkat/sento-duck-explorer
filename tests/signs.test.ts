@@ -73,6 +73,14 @@ describe("world notices replace floating descriptions", () => {
       const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(board.quaternion);
       // Sample both the middle and corners: a center-only check can miss a poster in a doorway.
       const spec = sentoSigns(LEVEL).find(s => `sign_${s.id}` === board.name)!;
+      if (spec.mount === "post") {
+        const post = board.getObjectByName("notice_post") as THREE.Mesh;
+        expect(post).toBeDefined();
+        const bounds = new THREE.Box3().setFromObject(post);
+        expect(bounds.min.y).toBeCloseTo(0);
+        expect(bounds.max.y).toBeGreaterThan(spec.position.y - spec.height / 2);
+        continue;
+      }
       for (const dx of [-.4, 0, .4]) for (const dy of [-.4, 0, .4]) {
         const surface = board.localToWorld(new THREE.Vector3(spec.width * dx, spec.height * dy, .013));
         ray.set(surface.clone().addScaledVector(normal, .25), normal.clone().negate());

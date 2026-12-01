@@ -24,6 +24,7 @@ import { TargetFeedback } from "./targetFeedback";
 import { BathVisitors } from "./bathVisitors";
 import { CONTACT_SHADOW_LAYER, createPlayerShadow } from "./shadowProxy";
 import { RoomReflection } from "./roomReflection";
+import { bottleTag, ExitProps } from "./routeProps";
 import type { Vec2 } from "../core/types";
 import type { InteractTarget } from "../core/actions";
 import type { Margin, PromptPlace } from "./targetPlacement";
@@ -136,6 +137,7 @@ export class GameScene {
   private primitives = {} as Record<CharacterId, THREE.Object3D[]>;
   private models: Partial<Record<CharacterId, THREE.Object3D>> = {};
   private itemModels: Partial<Record<MilkId, THREE.Object3D>> = {};
+  private exitProps?: ExitProps;
   /** Provisional towels of the two humans. */
   private towels = {} as Record<HumanId, THREE.Object3D>;
   private towelAttempted?: THREE.Object3D;
@@ -149,6 +151,7 @@ export class GameScene {
   private pixelRatioCap = DESKTOP_PIXEL_RATIO_CAP;
   private roomReflection = new RoomReflection(this.scene, () => [
     ...Object.values(this.chars), this.guardian, ...Object.values(this.items), ...Object.values(this.rings),
+    ...(this.exitProps ? [this.exitProps.key] : []),
   ]);
 
   constructor(container: HTMLElement, level: Level) {
@@ -360,10 +363,13 @@ export class GameScene {
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.025, 20), new THREE.MeshStandardMaterial({ color: 0x2f6fd8 }));
       cap.position.y = 0.18;
       g.add(bottle, cap);
+      g.add(bottleTag(id));
       g.name = "milk_bottle_provisional";
       this.scene.add(g);
       this.items[id] = g;
     }
+    this.exitProps = new ExitProps(level);
+    this.scene.add(this.exitProps.root);
   }
 
   /** Connect loaded assets through the existing, tested model-placement path. */
@@ -395,6 +401,7 @@ export class GameScene {
     }
     this.useGuardianModel(lib);
     this.bathVisitors?.use(lib);
+    this.exitProps?.use(lib);
     const milk = lib.get("milk_bottle");
     if (milk) {
       for (const id of MILK_IDS) {
@@ -635,6 +642,7 @@ export class GameScene {
       this.items[id].visible = it.visible;
       this.items[id].position.set(it.pos.x, it.pos.y, it.pos.z);
     }
+    this.exitProps?.update(view);
     for (const id of ["kidsGate", "frontExit"] as const) this.highDoors[id].visible = !view.doorsOpen[id];
     // The sauna is never locked in the growth version: hide the authored closed door.
     this.worldEnvironment.setView(overview, false, view.doorsOpen);

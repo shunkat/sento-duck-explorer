@@ -1,0 +1,25 @@
+{
+  "asset": "npc_bath_tattooed",
+  "source_revision": "39b55e0",
+  "source_sha256": "8b49a4391d5ae32428ab693e70be9d4bc05e737bb5f2210f8b5b30141d2b457c",
+  "sha256": "8b6ac16acf511928749066907fadfc43f8d0006e5a5c6b4fed1b7cc32608fa60",
+  "glb_bytes": 457328,
+  "changed_vertices": 217,
+  "vertices": 975,
+  "triangles": 1594,
+  "max_displacement_m": 0.031476436495181226,
+  "neck_band_width_before_m": 0.18411146849393845,
+  "neck_band_width_after_m": 0.12177359110423558,
+  "bounds_preserved": true,
+  "non_geometry_payloads_identical": true,
+  "profile": [
+    1.19,
+    1.285,
+    1.365,
+    -0.035
+  ],
+  "blend": {
+    "file": "assets/human-neck/blend/npc_bath_tattooed__neck_v01.blend",
+    "sha256": "4325d0ce246e3a2da7c9af9e7e4f695ec841ea9ce9be9a4b20f6e73c72148358"
+  }
+}

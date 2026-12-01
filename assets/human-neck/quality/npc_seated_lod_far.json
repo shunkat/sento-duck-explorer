@@ -1,0 +1,25 @@
+{
+  "asset": "npc_seated_lod_far",
+  "source_revision": "39b55e0",
+  "source_sha256": "1a4c6116ac0831ac3a7f52d7ff95b39d35f1f8586943946fda06452285d9f950",
+  "sha256": "751036ca369d6fe7ad9f840dd5b4ef5f992fa62bd1e40abc4f8c332927b5a73f",
+  "glb_bytes": 77396,
+  "changed_vertices": 72,
+  "vertices": 582,
+  "triangles": 594,
+  "max_displacement_m": 0.03163978690883605,
+  "neck_band_width_before_m": 0.17348476499319077,
+  "neck_band_width_after_m": 0.11609851274401364,
+  "bounds_preserved": true,
+  "non_geometry_payloads_identical": true,
+  "profile": [
+    0.91,
+    1.015,
+    1.09,
+    0.135
+  ],
+  "blend": {
+    "file": "assets/human-neck/blend/npc_seated_lod_far__neck_v01.blend",
+    "sha256": "cf5a9cf54ba186722f9461a9db86739ef9654233216da322d4a68115675cbb5b"
+  }
+}

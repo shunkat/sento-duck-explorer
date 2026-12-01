@@ -1,0 +1,25 @@
+{
+  "asset": "npc_bath_tattooed_lod_far",
+  "source_revision": "39b55e0",
+  "source_sha256": "9f901c7107e73b9d2102354507977429c4ac10e3bfa050fd5bbb0487fb960c38",
+  "sha256": "e207e47444363c60e1087a5dd2dc25cb1474e1d26c431a489094c2daafdb1e3c",
+  "glb_bytes": 433324,
+  "changed_vertices": 62,
+  "vertices": 405,
+  "triangles": 594,
+  "max_displacement_m": 0.031270405363691973,
+  "neck_band_width_before_m": 0.11699124611914158,
+  "neck_band_width_after_m": 0.08546412278669,
+  "bounds_preserved": true,
+  "non_geometry_payloads_identical": true,
+  "profile": [
+    1.19,
+    1.285,
+    1.365,
+    -0.035
+  ],
+  "blend": {
+    "file": "assets/human-neck/blend/npc_bath_tattooed_lod_far__neck_v01.blend",
+    "sha256": "46515623bfcf8431d22f7054477a2819bbced738a17aa3cda599fbc1d4cca511"
+  }
+}

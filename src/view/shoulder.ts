@@ -237,11 +237,13 @@ export class FacingTracker {
  */
 export const CHECKPOINT_VIEW_YAW: Record<CheckpointId, number> = {
   start: -Math.PI / 2,
-  duckMilkFound: 0,
+  duckMilkFound: Math.PI / 2,
   childGrown: 0,
   escortJoined: Math.PI / 2,
-  childMilkFound: 0,
+  childMilkFound: Math.PI,
   adultGrown: 0,
+  shoeKeyFound: -Math.PI / 2,
+  shoesWorn: Math.PI / 2,
 };
 
 /**

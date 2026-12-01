@@ -30,6 +30,7 @@ export interface View {
   characters: Record<CharacterId, CharacterView>;
   /** Bottles stand on the floor at their node; `pos.y` is the bottom. Hidden once collected. */
   milk: Record<MilkId, { pos: Vec3; visible: boolean }>;
+  exitItems: { shoeKey: { pos: Vec3; visible: boolean } };
   doorsOpen: Record<HighDoorId, boolean>;
   guardian: Vec3;
   active: CharacterId;
@@ -74,6 +75,7 @@ export function deriveView(s: GameState, level: Level): View {
   return {
     characters,
     milk,
+    exitItems: { shoeKey: { pos: { ...level.exitItems.shoeKey, y: 1.5 }, visible: s.belongings.shoeKey === "garden" } },
     doorsOpen: { kidsGate: s.doors.kidsGate === "open", frontExit: s.doors.frontExit === "open" },
     guardian: { x: s.guardian.pos.x, y: BODY_HEIGHT.adult / 2, z: s.guardian.pos.z },
     active: s.player.stage,
@@ -86,5 +88,7 @@ export function statusLines(s: GameState): string[] {
   const p = s.player;
   const n = (MILK_IDS).filter((m) => s.milk[m] === "collected").length;
   const progress = p.stage === "adult" ? "" : ` · 成長 ${n % 2}/2`;
-  return [`${CHARACTER_NAME[p.stage]}${progress} · 牛乳 ${n}/4`];
+  const inventory = s.belongings.shoes === "worn" ? " · 靴を履いた"
+    : s.belongings.shoeKey === "held" ? " · 下足箱の鍵あり" : "";
+  return [`${CHARACTER_NAME[p.stage]}${progress} · 牛乳 ${n}/4${inventory}`];
 }

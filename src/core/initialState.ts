@@ -28,6 +28,7 @@ export function createInitialState(level: Level): GameState {
     },
     milk: { milk1: "available", milk2: "available", milk3: "available", milk4: "available" },
     doors: { kidsGate: "closed", frontExit: "closed" },
+    belongings: { shoeKey: "garden", shoes: "locker" },
     guardian: { pos: { ...level.guardianPath[0]! }, at: 0, escortRequested: false },
     outcome: { kind: "playing" },
     lastCheckpoint: "start",

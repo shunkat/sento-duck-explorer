@@ -58,9 +58,9 @@
       .hud-overlay .small { font-size: 12px; color: #ccc; }
       .hud-overlay .key { margin-top: 16px; font-size: 18px; color: #ffe27a; }
       .hud-overlay.cleared h2 { color: #ffe27a; }
-      .hud-settings-button, .hud-settings-close { min-width: 64px; min-height: 44px; padding: 8px 16px; border: 1px solid #abc8bb; border-radius: 8px; background: #183b36ed; color: #fff; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+      .hud-settings-button, .hud-settings-close, .hud-settings-restart { min-width: 64px; min-height: 44px; padding: 8px 16px; border: 1px solid #abc8bb; border-radius: 8px; background: #183b36ed; color: #fff; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
       .hud-settings-button { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
-      .hud-settings-button:focus-visible, .hud-settings-close:focus-visible, .hud-settings-dialog summary:focus-visible, .hud-settings-dialog input:focus-visible { outline: 3px solid #ffe27a; outline-offset: 4px; }
+      .hud-settings-button:focus-visible, .hud-settings-close:focus-visible, .hud-settings-restart:focus-visible, .hud-settings-dialog summary:focus-visible, .hud-settings-dialog input:focus-visible { outline: 3px solid #ffe27a; outline-offset: 4px; }
       .hud-settings-dialog { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; border: 1px solid #abc8bb; border-radius: 16px; padding: 24px; color: #f2f7f2; background: #16322f; pointer-events: auto; }
       .hud-settings-dialog::backdrop { background: #081c20b8; }
       .hud-settings-dialog h2 { margin: 0 0 20px; font-size: 22px; }
@@ -69,7 +69,9 @@
       .hud-controls { margin: 20px 0; color: #d1dfd5; }
       .hud-controls summary { padding: 10px 0; cursor: pointer; }
       .hud-controls p { white-space: pre-line; line-height: 1.8; font-size: 13px; }
-      .hud-settings-close { width: 100%; }
+      .hud-settings-close, .hud-settings-restart { width: 100%; }
+      .hud-settings-restart { margin-top: 12px; background: #29433e; }
+      .hud-restart-note { font-size: 12px; line-height: 1.5; color: #d1dfd9; }
       @media (max-width: 520px) {
         .hud-hints { bottom: max(70px, env(safe-area-inset-bottom)); max-width: calc(100% - 24px); font-size: 12px; }
         .hud-overlay { box-sizing: border-box; padding: 20px; }
@@ -114,7 +116,7 @@
       body.touch .hud-settings-button { left: max(12px, calc(env(safe-area-inset-left) + 12px)); bottom: auto; top: max(52px, calc(env(safe-area-inset-top) + 52px)); min-width: 48px; min-height: 48px; }
       body.touch .hud-toast { bottom: max(300px, calc(env(safe-area-inset-bottom) + 300px)); }
       body.touch .hud-prompt { bottom: max(256px, calc(env(safe-area-inset-bottom) + 256px)); }
-      body.touch .minimap-close, body.touch .hud-settings-close { min-height: 48px; }
+      body.touch .minimap-close, body.touch .hud-settings-close, body.touch .hud-settings-restart { min-height: 48px; }
       @media (orientation: landscape) and (max-height: 450px) {
         body.touch .hud-prompt { bottom: max(92px, calc(env(safe-area-inset-bottom) + 92px)); }
         body.touch .hud-toast { bottom: max(136px, calc(env(safe-area-inset-bottom) + 136px)); }
@@ -152,6 +154,8 @@
       .minimap-swatch { display: inline-block; box-sizing: border-box; width: 12px; height: 12px; border: 1px solid #ffffff80; border-radius: 2px; }
       .minimap-legend-player { background: #e0442c; clip-path: polygon(50% 0,100% 100%,50% 76%,0 100%); }
       .minimap-legend-milk { background: #fff; border: 3px solid #1f6fb2; border-radius: 50%; }
+      .minimap-legend-key { background: #e4b548; border-radius: 50%; }
+      .minimap-legend-shoes { background: #836348; }
       .minimap-legend-indoor { background: #f3e7cf; }
       .minimap-legend-outdoor { background: #cfe3c4; }
       .minimap-legend-water { background: #9acfd9; }

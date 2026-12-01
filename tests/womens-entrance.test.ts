@@ -163,7 +163,9 @@ describe("women's entrance: F8 with real input", () => {
     expect(sim.state.player.pos).toEqual(frozen);
     sim.press("restart");
     expect(sim.state.outcome).toEqual({ kind: "playing" });
-    expect(sim.state.player.zone).toBe("open_air");
+    expect(sim.state.lastCheckpoint).toBe("shoeKeyFound");
+    expect(sim.state.player.zone).toBe("pond_entrance");
+    expect(sim.state.belongings).toEqual({ shoeKey: "held", shoes: "locker" });
     hold(sim, IN, 120);
     expect(sim.state.outcome).toEqual({ kind: "playing" });
   });

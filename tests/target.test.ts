@@ -18,11 +18,23 @@ function adult(pos: Vec2, extra: Partial<GameState["player"]> = {}): GameState {
   return s;
 }
 describe("E target selection is one list for hint, target and action", () => {
+  it("explains a later bottle without claiming that it can be drunk", () => {
+    const s = createInitialState(LEVEL);
+    s.player.pos = { ...LEVEL.waypoints.milk1Swim };
+    s.player.zone = "kids_pool";
+    const target = interactTarget(s, LEVEL)!;
+    expect(target).toMatchObject({ kind: "milk", id: "milk2", available: false });
+    expect(target.label).toContain("先に");
+    expect(target.label).toContain("小さな穴");
+    const result = tick(s, { ...EMPTY_INPUT, interact: true }, LEVEL);
+    expect(result.state.milk).toEqual(s.milk);
+    expect(result.events).toContainEqual({ kind: "rejected", reason: target.label });
+  });
   it("names the same thing the action does: milk, drying, clothing, high door; nothing else", () => {
     const sim = new Sim();
     R.duckDrinksMilk1(sim);
     const duck = new Sim();
-    duck.walk([W.tubMilkSwim]);
+    duck.walk([W.tubWestDeep, W.troughGap, W.tubMilkSwim]);
     const t = interactTarget(duck.state, LEVEL)!;
     expect(t).toMatchObject({ kind: "milk", id: "milk1", label: interactHint(duck.state, LEVEL) });
     const dry = adult(W.bathDoorDry, { wet: "wet" });
@@ -32,13 +44,13 @@ describe("E target selection is one list for hint, target and action", () => {
     const gate = adult(W.gateIn);
     expect(interactTarget(gate, LEVEL)).toMatchObject({ kind: "highDoor", id: "kidsGate" });
   });
-  it("a wrong-stage bottle and an unreachable handle are not targets, but E still rejects them", () => {
+  it("a wrong-stage bottle and unreachable handle explain their prerequisite without an available action", () => {
     const s = createInitialState(LEVEL);
     Object.assign(s.player, { stage: "adult", pos: { ...LEVEL.nodes.milk1 }, zone: zoneAt(LEVEL, LEVEL.nodes.milk1)! });
-    expect(interactTarget(s, LEVEL)).toBeNull();
+    expect(interactTarget(s, LEVEL)).toMatchObject({ kind: "milk", available: false });
     expect(tick(s, { ...EMPTY_INPUT, interact: true }, LEVEL).events.some((e) => e.kind === "rejected")).toBe(true);
     const child = adult(W.gateIn, { stage: "child" });
-    expect(interactTarget(child, LEVEL)).toBeNull();
+    expect(interactTarget(child, LEVEL)).toMatchObject({ kind: "highDoor", available: false });
     const r = tick(child, { ...EMPTY_INPUT, interact: true }, LEVEL);
     expect(r.state.doors.kidsGate).toBe("closed");
     expect(r.events).toContainEqual({ kind: "rejected", reason: "取っ手が高くて届かない（大人になったら開けられる）" });

@@ -637,7 +637,7 @@
       "stage": 3,
       "status": "exported",
       "parent_asset": "quaternius_universal_base",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 1600,
         "materials": 1,
@@ -679,18 +679,18 @@
         },
         "glb_bytes": 92244,
         "glb_mb": 0.092244,
-        "sha256": "efa4e6bfcfd03e3b955461dadbea3bd18e2533c19599d80abd71cee318fbec6a",
+        "sha256": "9e0ac39f2a4ab525c7c4308c66e79f914a9c4ce3c3fb2000b05dec42a03ca3ee",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained"
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_bath_standing": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "quaternius_universal_base",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 1600,
         "materials": 1,
@@ -732,18 +732,18 @@
         },
         "glb_bytes": 91192,
         "glb_mb": 0.091192,
-        "sha256": "65b21ef965d9c7035409c43032e5ffaaa6941ee48d7f7651f18d57bda8fe5c34",
+        "sha256": "40723ddde411b0bc1c7024a2267f3ff3ca8ecae266c6ceda5f77349d06735e5a",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained"
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_seated": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "quaternius_universal_base",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 1800,
         "materials": 1,
@@ -785,19 +785,19 @@
         },
         "glb_bytes": 96724,
         "glb_mb": 0.096724,
-        "sha256": "08b03605ab3528af42213f39fb3c369dcc9acb7a5ce7534c3c29e9e8d6d4d6f1",
+        "sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained",
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained.",
       "origin": "Existing bench placement frame; floor Y=0 and +Z forward offset for actual seat-board clearance. Do not recenter."
     },
     "npc_staff_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_staff",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 600,
         "materials": 1,
@@ -839,18 +839,18 @@
         },
         "glb_bytes": 70592,
         "glb_mb": 0.070592,
-        "sha256": "e281698a534972a89de9664214dfb0d8954f44538cb069c6dafefc29b883fbad",
+        "sha256": "04eaef1586a9411db3ae571260da5d47698abd6388560a017bf173491cf019e4",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained"
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_bath_standing_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_bath_standing",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 600,
         "materials": 1,
@@ -892,18 +892,18 @@
         },
         "glb_bytes": 69556,
         "glb_mb": 0.069556,
-        "sha256": "444b971abcf0b9bbcbbf7738b67238bfc89d008d827b6d0f3cb2e2e43916483b",
+        "sha256": "546af63a42532a22684a2c328f1a69780c3c0ef871669a78e8d6f23a14cf28d9",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained"
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_seated_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_seated",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 600,
         "materials": 1,
@@ -943,14 +943,14 @@
             0.6010966300964355
           ]
         },
-        "glb_bytes": 77392,
-        "glb_mb": 0.077392,
-        "sha256": "1a4c6116ac0831ac3a7f52d7ff95b39d35f1f8586943946fda06452285d9f950",
+        "glb_bytes": 77396,
+        "glb_mb": 0.077396,
+        "sha256": "751036ca369d6fe7ad9f840dd5b4ef5f992fa62bd1e40abc4f8c332927b5a73f",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained",
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained.",
       "origin": "Existing bench placement frame; floor Y=0 and +Z forward offset for actual seat-board clearance. Do not recenter."
     },
     "soap": {
@@ -1133,12 +1133,12 @@
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Retired collectible, not reactivated in gameplay."
+      "notes": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Reused unchanged in the 2026-12-01 exploration route as the player's personal shoe-locker key on the garden hook; the retired paid-sauna key mechanic remains unused."
     },
     "sento_environment": {
       "stage": 3,
       "status": "exported",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "origin": "Identity root; authored world coordinates from LEVEL, not normalized",
       "limits": {
         "triangles": 22200,
@@ -1273,9 +1273,9 @@
             12.100000381469727
           ]
         },
-        "glb_bytes": 8560184,
-        "glb_mb": 8.560184,
-        "sha256": "474584254fb8333007cb0436109b7176f4eda5c3a182274f7c05a2f4286108fe",
+        "glb_bytes": 8560196,
+        "glb_mb": 8.560196,
+        "sha256": "27b49962cbd576db8c7bd350231168935a3176017a97ef629b26d28ce7320bf3",
         "finite_vertices": true,
         "architecture_triangles": 9907,
         "npc_triangles": 12157,
@@ -1284,13 +1284,13 @@
       },
       "layout_sha256": "01d4ef0eda8966fe87ec3ac4551bcce129bd697040ae6dd201a0cff50e9ceba8",
       "quality_record": "assets/sento_environment/quality/measurements.json",
-      "notes": "Blender re-authored PBR ceramic/mural, wood, mineral, metal and woven material library; preserved architecture placement frames"
+      "notes": "Exact-payload integration of seven corrected NPC necks from the standalone Blender assets; all architecture, materials, textures, UVs, indices and node transforms retained."
     },
     "npc_bath_tattooed": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_bath_standing",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "origin": "Parent standing visitor frame; bottom center, +Y up, +Z forward",
       "limits": {
         "triangles": 1600,
@@ -1333,19 +1333,19 @@
         },
         "glb_bytes": 457328,
         "glb_mb": 0.457328,
-        "sha256": "8b49a4391d5ae32428ab693e70be9d4bc05e737bb5f2210f8b5b30141d2b457c",
+        "sha256": "8b6ac16acf511928749066907fadfc43f8d0006e5a5c6b4fed1b7cc32608fa60",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "quality_record": "assets/sento_visitors/tattoo/quality/measurements.json",
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained"
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_bath_tattooed_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_bath_standing_lod_far",
-      "revision": "ceramic-v01",
+      "revision": "human-neck-v01",
       "origin": "Parent standing visitor frame; bottom center, +Y up, +Z forward",
       "limits": {
         "triangles": 600,
@@ -1388,13 +1388,13 @@
         },
         "glb_bytes": 433324,
         "glb_mb": 0.433324,
-        "sha256": "9f901c7107e73b9d2102354507977429c4ac10e3bfa050fd5bbb0487fb960c38",
+        "sha256": "e207e47444363c60e1087a5dd2dc25cb1474e1d26c431a489094c2daafdb1e3c",
         "finite_vertices": true,
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "quality_record": "assets/sento_visitors/tattoo/quality/measurements.json",
-      "notes": "Feature-protected contour fairing and material-aware roughness atlas; original face/tattoo UVs and source frame retained"
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "milk_bottle": {
       "stage": 3,

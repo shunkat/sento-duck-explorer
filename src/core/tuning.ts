@@ -14,6 +14,8 @@ export const REACH = {
   /** E opens a high-handle door within this distance of its handle (Adult only). */
   handle: 1.0,
   locker: 1.0,
+  shoeKey: 0.9,
+  shoes: 1.0,
   /** E dries a wet human on the bath side within this distance of the changing-room or sauna door. */
   dryAtExit: 2.0,
   /** F7: push counts only with an NPC body this close. */

@@ -90,7 +90,7 @@ const hud = new Hud(hudRoot, onPauseChange, help, {
   isTouch: () => touchMode,
   onHelpChange: (enabled) => { if (!enabled) scene.hideFeedback(); },
   onControlsChange: applyQuality,
-  onRestart: () => kb.press("restart"),
+  onRestart: () => { clearInputs(); kb.press("restart"); },
   onContinue: () => {
     if (life.resume()) {
       hud.setPause(null);
@@ -348,10 +348,10 @@ function renderFrame(now: number, dt: number): void {
   const obstacles = obstaclesFor(LEVEL, state.doors);
   const pose = camera.update(view.active, focus, dt, obstacles);
   const target = interactTarget(state, LEVEL);
-  const shown = target ? { ...target, label: touchMode ? target.label : `Eキーで${target.label}` } : null;
+  const shown = target ? { ...target, label: touchMode || target.available === false ? target.label : `Eキーで${target.label}` } : null;
   const place = scene.render(view, pose, false, { target: shown, enabled: help.enabled, margin: touchMode ? MARGIN.touch : MARGIN.desktop });
   hud.setPrompt(place === "hud" && shown ? shown.label : null);
-  touchUi.setLabel(target?.label ?? null);
+  touchUi.setLabel(target?.label ?? null, target?.available !== false);
   touchUi.setStage(state.player.stage);
   hud.update(state, LEVEL, now);
   minimap.update(state, facing.yaw(view.active));

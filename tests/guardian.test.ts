@@ -80,14 +80,13 @@ describe("guardian", () => {
     expect(tick(s, { ...EMPTY_INPUT, move: { x: 1, z: 0 } }, LEVEL).state.outcome).toEqual({ kind: "gameOver", reason: "F5" });
   });
 
-  it("running to the final sauna bottle cannot finish the escort before the adult crosses", () => {
+  it("running through the doorway still waits for the adult to cross first", () => {
     let s = childAtDoor();
-    s.milk.milk4 = "collected";
     s.guardian = { pos: { x: 10.95, z: 1.87857 }, at: 6, escortRequested: true };
     let adultEntered = false;
     let childEntered = false;
     for (let i = 0; i < 120 && s.player.stage === "child"; i++) {
-      const delta = { x: LEVEL.nodes.milk3.x - s.player.pos.x, z: LEVEL.nodes.milk3.z - s.player.pos.z };
+      const delta = { x: LEVEL.waypoints.saunaIn.x - s.player.pos.x, z: LEVEL.waypoints.saunaIn.z - s.player.pos.z };
       const length = Math.hypot(delta.x, delta.z);
       const r = tick(s, { ...EMPTY_INPUT, run: true, move: { x: delta.x / length, z: delta.z / length }, interact: length <= 0.6 }, LEVEL);
       s = r.state;
@@ -96,7 +95,7 @@ describe("guardian", () => {
     }
     expect(childEntered).toBe(true);
     expect(adultEntered).toBe(true);
-    expect(s.player.stage).toBe("adult");
+    expect(s.player.stage).toBe("child");
   });
 
   it("the guardian never becomes a player collision obstacle", () => {

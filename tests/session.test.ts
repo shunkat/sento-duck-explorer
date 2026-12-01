@@ -84,10 +84,13 @@ describe("R1: a restart is an input boundary inside the same update", () => {
     const next = advance(r.state, 0, DT * 3, () => ({ ...EMPTY_INPUT, move: { x: 0, z: -1 } }), LEVEL);
     expect(next.state.player.pos).not.toEqual(LEVEL.growthSpots.milk2);
   });
-  it("gateRestartFrame only strips input on a game-over restart", () => {
+  it("gateRestartFrame strips stale inputs for a live rescue and a game-over restart", () => {
     const f = { ...EMPTY_INPUT, move: { x: 1, z: 0 }, run: true, restart: true };
     const playing = createInitialState(LEVEL);
-    expect(gateRestartFrame(playing, f)).toBe(f);
+    expect(gateRestartFrame(playing, f)).toEqual({ ...EMPTY_INPUT, restart: true });
+    const resumed = tick(playing, gateRestartFrame(playing, f), LEVEL);
+    expect(resumed.events).toContainEqual({ kind: "restored", id: "start" });
+    expect(resumed.state.player.pos).toEqual(LEVEL.start);
     const over = { ...playing, outcome: { kind: "gameOver", reason: "F2" } } as GameState;
     expect(gateRestartFrame(over, f)).toEqual({ ...EMPTY_INPUT, restart: true });
     expect(tick(over, gateRestartFrame(over, f), LEVEL).events.some((e) => e.kind === "restored")).toBe(true);

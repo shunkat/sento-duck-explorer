@@ -27,17 +27,17 @@ npm run check:publication # 公開候補ファイルとGit indexの機密情報�
 | マウス / 右ドラッグ / J・L | 視点を回す。キャンバスをクリックするとポインターを捕捉（Escで解放して設定を開く）。設定で感度・上下反転・ドラッグのみを選べます |
 | Space | 視点を正面（キャラクターの向き）へ戻す |
 | Shift | 走る（石鹸を踏むとゲームオーバー） |
-| E / Enter | 光っている対象を1つ使う。牛乳びんを飲む（2本で育つ）／大人に同行をお願いする／浴室の出口の前で体を拭く／ロッカー前で服を着る・脱ぐ／高い取っ手の戸を開ける（大人だけ）。対象がなければ何も起きません |
+| E / Enter | 光っている対象を1つ使う。牛乳びんを順に飲む（2本で育つ）／大人に同行をお願いする／体を拭く／着替える／庭で自分の下足箱の鍵を取る／下足箱で靴を履く／玄関の戸を開ける。対象がなければ何も起きません |
 | T | タオルを手と頭で持ち替える（人間のみ） |
 | 右上のマップをタップ / C | 常時表示のミニマップを全画面に拡大。マップ表示中は一時停止 |
 | 閉じる / Esc / C | 全画面マップを閉じ、探検に戻る |
-| R / 画面の再開ボタン | ゲームオーバー時：直前の再開地点から再開。クリア後：最初から |
+| R / 設定の「直前の再開地点に戻る」 | プレイ中・ゲームオーバー時：直前の再開地点へ戻る。未保存の移動や操作は元に戻る。クリア後：最初から |
 | Q / V / F | 条件を満たすとゲームオーバー。Q：人間が水中で手持ちタオルを湯船へつける（頭のタオルは対象外）／V：人間がサウナで大声を出す／F：サウナで届く距離の人を押す。アヒルでは発動せず、マイクは使いません |
 スマホ（iPhone Safari / Android Chrome）では、左のスティックで移動、右側のドラッグで視点（標準では指と逆向き。右へドラッグすると左を見る）、右下のボタンで近くの対象を使い、「正面へ」で視点を戻します。「走る」はタップで入／切（止まると自動で切れます）、「その他」からタオルの持ち替え・タオルを湯につける・声を出す・押すを選べます。キーボード、Pointer Lock、全画面、画面の向き固定は不要で、横向きがおすすめですが縦向きでも遊べます。ページを離れる／アプリを切り替えると一時停止し、戻ったら「続ける」で再開します。再開地点はメモリ上だけなので、ページを再読み込みすると最初からになります。
 使える対象は輪郭と近くの文字で示します（文字が壁に隠れる・画面外に出るときは画面下の小さな表示になります）。設定の「操作ヘルプを表示」をオフにすると、輪郭と対象の表示も消えます（スマホの操作ボタン・地図・失敗理由・再開ボタンは残ります）。軽量描画（解像度を下げる）も設定にあります。スマホの描画解像度は標準で最大1.5倍、軽量で1.25倍に制限しますが、FPSの改善は実機で未測定です。実機（iPhone / Android）での確認はまだ行っていません。体を拭くなどの注意は、扉の手前や浴室のポスターを見てください。
 スマホではカメラを中央寄り・遠めに配置し、画面の縦横に合わせて視野を調整します。壁際でカメラが近づきすぎたときは操作中の体を一時的に薄くし、離れると戻します。モデルの実寸や当たり判定は共通です。
 操作系とスマホ対応の初期実装はKiroが担当しました。その後のEscape修正とスマホの構図改善は、ユーザーの明示的な承認を受けてCodexが担当しています（`.kiro/specs/shoulder-view` に仕様・設計・タスクを記録）。
-流れ（2026-11-23〜、配置は暫定）：成長ごとに牛乳びんが2本必要です（合計4本）。アヒルは湯船と浅い湯だまりの2本を集めて子どもになります。湯だまりで育ったら、子ども用の通り道から休憩所へ進み、近くの大人にEで同行をお願いすると、高い掛け金を開けてサウナまで付き添ってくれます。体を拭き、大人が入口まで来てから一緒にサウナへ入りましょう。サウナ内と露天風呂の奥の牛乳びんを集めると大人になります。この2か所はどちらを先に回ってもかまいません。体を拭いて更衣室で服を着て、受付・玄関を通り、外へ出る戸を開けて出るとクリアです。庭と池は寄り道です。開始時・各瓶の取得時・同行をお願いした時に再開地点が保存されます。浴室には来客がいて、近くで成長すると短く驚きます（成長しない1本目では反応しません）。今回の探索ルート変更はCodexによる実装で、通常入力の確認は担当監督の最終確認へまとめます。
+流れ（2026-12-01〜、配置は暫定）：牛乳は合計4本で、順に2本ずつ飲むと成長します。アヒルは湯船から細い水路の奥へ泳いで1本目を取り、浅い湯だまりの2本目で子どもになります。子ども用通路を抜け、見守りの大人にEで同行をお願いして掛け金を開けてもらいます。体を拭き、大人とサウナへ入り、人混みの3つのすき間を抜けた奥で3本目を飲みます。子どものまま戻り、露天風呂の奥の4本目で大人になります。庭の池のほとりへ行き、高い掛け場所から自分の下足箱の鍵を回収してください。その後、体を拭いて更衣室で服を着て、玄関の下足箱で鍵を使って靴を履き、外への戸を開けて出るとクリアです。後の瓶を先に使おうとしても消えず、先に探す場所を案内します。池の水面へ入る必要はありません。各瓶・同行依頼・鍵の取得・靴を履いた時に再開地点が保存され、プレイ中も設定またはRで戻れます。浴室の来客は近くの成長に反応します。このルート変更はCodexによる実装です。
 
 仮の間取りは、玄関（下足箱）→ 受付・ロビー → ついたてのある更衣室 → 浴室（拭く場所・かけ湯・洗い場・奥の湯船と水路）、浴室の東にサウナと露天、その先の庭と池です。遊べるのは男湯です。ロビーには女湯の入口（のれんと段差）だけがあり、中はありません。大人や子どもで入ろうとすると受付の人に注意されてゲームオーバー（F8）、アヒルは段差を越えられません。実在の建物の図面ではなく、設備は仮形状です。
 
@@ -82,13 +82,13 @@ Use the npm commands above to run, test and build. See the [English submission d
 | WASD / arrows | Camera-relative movement; fixed map directions in the overview |
 | J / L or mouse drag | Turn the shoulder camera |
 | Shift | Run; stepping on soap causes F3 |
-| E / Enter | Perform the displayed contextual action: drink milk (two bottles per growth), ask the adult for company, dry at a bath-side exit, change clothes at the locker, or open a door with a high handle (Adult only). With no target, nothing happens. |
+| E / Enter | Perform the displayed contextual action: drink milk in sequence (two bottles per growth), request company, dry, dress, retrieve your shoe-locker key in the garden, put on shoes at the entrance, or open the street door. With no target, nothing happens. |
 | Tap the top-right map / C | Expand the always-visible minimap; gameplay pauses while the map is open |
 | Close / Esc / C | Close the map and return to the same shoulder view |
-| R | Resume the last checkpoint after failure; start again after clearing |
+| R / checkpoint button in settings | Restore the last checkpoint during play or after failure; unsaved movement/actions are discarded. Start again after clearing |
 | Q / V / F | Conditional rule-break actions: a human dips a held towel in bath water, shouts in the sauna, or pushes a nearby person in the sauna. No microphone is used. |
 
-Each growth needs two unique milk bottles: four in total. Duck swims to bottles by the main tub and shallow kids' pool. After growing in the pool, Child uses the narrow passage to the kids' room and asks the nearby adult for company; the adult opens the gate and walks to the sauna. Child must dry off and wait for the adult at the entrance before entering together. Child then needs both the sauna bottle and the far-side open-air bath bottle, in either order, to become Adult. Adult dries, dresses in changing, walks through reception and the shoe-locker entrance, opens the street door and steps outside. Garden and pond are optional. Checkpoints save the start, each bottle pickup and the accepted escort request. This is a fictional facility rule, not a claim that supervision makes sauna use safe for every child. Bath-hall visitors briefly react with surprise to nearby growth; the first bottle without growth causes no reaction. The exploration revision is Codex implementation; its normal-input check belongs to the designated supervisor's final batch. If Vimium captures movement keys, enter its insert mode with I.
+Each growth needs two unique milk bottles, collected in sequence. Duck swims to the first inside the narrow water hole, then grows at the shallow pool's second bottle. Child must use its narrow passage and ask the nearby adult to open the gate and accompany it into the sauna. Dry off first, enter together, wind through all three crowd gaps to the third bottle, and return while still Child. The fourth bottle, on the far side of the open-air bath, grows Adult. Visit the garden pond bank to retrieve your own shoe-locker key from the high hook, then return to dry and dress. Use the key at the entrance shoe locker to put on shoes, open the street door and step outside. Premature bottle attempts explain the prerequisite without consuming anything. The pond water is scenery. Checkpoints save every bottle, the escort request, key retrieval and shoes; R and the settings control also restore during play. These are fictional facility rules, not a claim that supervision makes sauna use safe for every child. Bath-hall visitors react briefly to nearby growth. This revision is implemented by Codex. If Vimium captures movement keys, enter its insert mode with I.
 
 The provisional floor plan runs genkan (shoe lockers) → reception and lobby → screened changing room → bath hall (drying spot, kakeyu, washing stations, rear tub and coin trough), with the sauna and open-air area to the east and a garden leading to the pond. The playable wing is the men's bath. The lobby has only the entrance to the women's bath (noren and a raised step); trying to walk in as Adult or Child gets a reprimand from the receptionist and a game over (F8), and Duck cannot climb the step. It is an original design, not a real building's plan, and its fixtures are provisional shapes.
 

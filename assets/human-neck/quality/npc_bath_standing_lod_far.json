@@ -1,0 +1,25 @@
+{
+  "asset": "npc_bath_standing_lod_far",
+  "source_revision": "39b55e0",
+  "source_sha256": "444b971abcf0b9bbcbbf7738b67238bfc89d008d827b6d0f3cb2e2e43916483b",
+  "sha256": "546af63a42532a22684a2c328f1a69780c3c0ef871669a78e8d6f23a14cf28d9",
+  "glb_bytes": 69556,
+  "changed_vertices": 40,
+  "vertices": 347,
+  "triangles": 594,
+  "max_displacement_m": 0.031270405363691973,
+  "neck_band_width_before_m": 0.11699124611914158,
+  "neck_band_width_after_m": 0.08546412278669,
+  "bounds_preserved": true,
+  "non_geometry_payloads_identical": true,
+  "profile": [
+    1.19,
+    1.285,
+    1.365,
+    -0.035
+  ],
+  "blend": {
+    "file": "assets/human-neck/blend/npc_bath_standing_lod_far__neck_v01.blend",
+    "sha256": "29f2360b63f09df1892bc95cc18408fb6a3278437befcde1feb71a9a58230ae0"
+  }
+}

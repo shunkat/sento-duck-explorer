@@ -82,9 +82,10 @@ export class TargetFeedback {
     const p: Vec3 = { x: target.pos.x, y: target.y, z: target.pos.z };
     // Outline: floor ring for floor targets, an upright ring at a door handle.
     const { ring, sprite } = this.ensure();
-    const upright = target.kind === "highDoor" || target.kind === "dry";
+    ring.visible = target.available !== false;
+    const upright = target.kind === "highDoor" || target.kind === "dry" || target.kind === "shoeKey" || target.kind === "shoes";
     if (upright) {
-      ring.position.set(p.x, target.kind === "highDoor" ? p.y : 1.0, p.z);
+      ring.position.set(p.x, target.kind === "dry" ? 1.0 : p.y, p.z);
       ring.lookAt(camera.position.x, ring.position.y, camera.position.z);
     } else {
       ring.position.set(p.x, 0.05, p.z);
