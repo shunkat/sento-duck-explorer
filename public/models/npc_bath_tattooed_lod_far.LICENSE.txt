@@ -19,3 +19,13 @@ Keep the repository MIT copyright/permission notice with project modifications.
 See assets/sento_visitors/tattoo/README.md, its ref/provenance.json,
 assets/ledger.csv and npc_bath_tattooed.LICENSE.txt for exact provenance.
 No father geometry, new Image-to-3D generation or paid source pack was used.
+
+2026-12-01 ceramic refresh: source-derived Blender geometry finishing and
+physically based material revision by the Sento Duck Explorer project.
+Original source credits and license obligations above remain applicable.
+Editable masters and production methods: assets/ceramic-refresh/.
+
+2026-12-01 neck proportion correction: localized source-derived Blender edits
+and exact-payload environment integration by the Sento Duck Explorer project.
+Original source credits and licenses above remain applicable.
+Editable NPC masters, methods and preservation records: assets/human-neck/.

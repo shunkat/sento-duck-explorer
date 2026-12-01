@@ -1,5 +1,5 @@
-// Presentation-only refinement of the authored bath tiles. The source GLB,
-// its UVs/textures and the game's geometry/collision remain unchanged.
+// Wetness follows the washing area and pool edge. Authored Blender PBR maps
+// remain the source of tile relief and dry roughness; legacy exports get relief.
 import * as THREE from "three";
 import { LEVEL } from "../level/layout";
 import type { AABB } from "../sim/geometry";
@@ -135,6 +135,7 @@ export class BathMaterials {
     const originalCompile = source.onBeforeCompile;
     const originalKey = source.customProgramCacheKey();
     const isFloor = source.name === "bath_floor" ? 1 : 0;
+    const authoredSurface = source.normalMap !== null && source.roughnessMap !== null;
     material.onBeforeCompile = (shader, renderer) => {
       originalCompile.call(material, shader, renderer);
       shader.uniforms.sentoBathBounds = { value: this.bounds };
@@ -148,10 +149,11 @@ export class BathMaterials {
           vSentoBathWorld = (modelMatrix * vec4(position, 1.0)).xyz;`);
       shader.fragmentShader = FRAGMENT_DECLARATIONS + shader.fragmentShader
         .replace("#include <color_fragment>", "#include <color_fragment>\n" + SURFACE)
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n" + ROUGHNESS)
-        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + NORMAL);
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n" + (authoredSurface
+          ? "roughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.18), sentoBathWet * sentoBathMask);" : ROUGHNESS))
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + (authoredSurface ? "" : NORMAL));
     };
-    material.customProgramCacheKey = () => `${originalKey}|sento-bath-materials-v1`;
+    material.customProgramCacheKey = () => `${originalKey}|sento-bath-materials-v2|${authoredSurface}`;
     this.materials.set(source, material);
     this.owned.add(material);
     return material;

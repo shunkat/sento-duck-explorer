@@ -1,0 +1,212 @@
+{
+  "revision": "human-neck-v01",
+  "date": "2026-12-01",
+  "source_revision": "39b55e0",
+  "source_sha256": "474584254fb8333007cb0436109b7176f4eda5c3a182274f7c05a2f4286108fe",
+  "sha256": "27b49962cbd576db8c7bd350231168935a3176017a97ef629b26d28ce7320bf3",
+  "glb_bytes": 8560196,
+  "npc_slots": [
+    {
+      "slot": "npc_slot_0",
+      "role": "npc_seated",
+      "source_sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+      "changed_vertex_rows": {
+        "POSITION": 217,
+        "NORMAL": 217
+      }
+    },
+    {
+      "slot": "npc_slot_1",
+      "role": "npc_seated",
+      "source_sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+      "changed_vertex_rows": {
+        "POSITION": 217,
+        "NORMAL": 217
+      }
+    },
+    {
+      "slot": "npc_slot_2",
+      "role": "npc_bath_tattooed",
+      "source_sha256": "8b6ac16acf511928749066907fadfc43f8d0006e5a5c6b4fed1b7cc32608fa60",
+      "changed_vertex_rows": {
+        "POSITION": 217,
+        "NORMAL": 217
+      }
+    },
+    {
+      "slot": "npc_slot_3",
+      "role": "npc_seated",
+      "source_sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+      "changed_vertex_rows": {
+        "POSITION": 217,
+        "NORMAL": 217
+      }
+    },
+    {
+      "slot": "npc_slot_4",
+      "role": "npc_seated",
+      "source_sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+      "changed_vertex_rows": {
+        "POSITION": 217,
+        "NORMAL": 217
+      }
+    },
+    {
+      "slot": "npc_slot_5",
+      "role": "npc_seated",
+      "source_sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+      "changed_vertex_rows": {
+        "POSITION": 217,
+        "NORMAL": 217
+      }
+    },
+    {
+      "slot": "npc_slot_staff",
+      "role": "npc_staff",
+      "source_sha256": "9e0ac39f2a4ab525c7c4308c66e79f914a9c4ce3c3fb2000b05dec42a03ca3ee",
+      "changed_vertex_rows": {
+        "POSITION": 158,
+        "NORMAL": 158
+      }
+    }
+  ],
+  "allowed_accessor_count": 14,
+  "unchanged_other_binary_bytes": 8455980,
+  "changed_binary_bytes": 22066,
+  "non_npc_payloads_and_all_images_unchanged": true,
+  "all_node_transforms_unchanged": true,
+  "all_topology_and_uvs_unchanged": true,
+  "only_npc_ranges_and_source_hashes_changed_in_json": true,
+  "metadata": {
+    "private_paths_in_json": false,
+    "images": [
+      {
+        "name": "ceramic_cream_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "ceramic_cream_color",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "ceramic_cream_rough",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "plaster_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "bath_floor_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "bath_floor_color",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "bath_floor_rough",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "brushed_steel_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "hinoki_planks_nor_gl_1k",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "hinoki_planks_diff_1k",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "hinoki_planks_rough_1k",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "ceramic_teal_color",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "stained_hinoki_color",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "mineral_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "woven_fibre_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "straw_basecolor",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "npc_seated_basecolor",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "npc_seated_npc_seated_single_atlas_orm",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "npc_bath_tattooed_atlas",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "npc_bath_tattooed_npc_bath_tattooed_single_atlas_orm",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "npc_staff_basecolor",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "npc_staff_npc_staff_single_atlas_orm",
+        "payload_unchanged": true,
+        "resolution_exif_only": false
+      },
+      {
+        "name": "fuji_fired_tile_normal",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "fuji_fired_tile_color",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      },
+      {
+        "name": "fuji_fired_tile_rough",
+        "payload_unchanged": true,
+        "resolution_exif_only": true
+      }
+    ],
+    "inherited_resolution_exif_images": 15
+  },
+  "verification_boundary": "Offline exact-payload integration audit; no normal-input play or GPU measurement."
+}

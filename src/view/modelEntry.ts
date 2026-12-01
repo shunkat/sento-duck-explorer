@@ -19,13 +19,13 @@ export const CHARACTER_MODEL_URLS: Partial<Record<CharacterId, string>> = {
 export const MILK_MODEL_URL = "models/milk_bottle.glb";
 
 /**
- * Item models in play. Growth and exit (2026-11-21): the only item is the milk
- * bottle, one model shared by all four bottles. A failed load keeps the small
- * primitive placeholder. The retired coin, key and hat GLBs stay in
- * public/models with their records but are no longer loaded.
+ * One bottle model serves all four pickups. The previously approved key model
+ * is reused as the player's shoe-locker key; its original attribution remains.
+ * A failed load keeps the small primitive placeholder.
  */
-export const ITEM_MODEL_URLS: Partial<Record<"milk_bottle", string>> = {
+export const ITEM_MODEL_URLS: Partial<Record<"milk_bottle" | "shoe_key", string>> = {
   milk_bottle: MILK_MODEL_URL,
+  shoe_key: "models/sauna_key.glb",
 };
 
 // Add URLs only after the real pipeline, measurements and rights checks finish.

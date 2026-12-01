@@ -1,0 +1,41 @@
+{
+  "sha256": "ffeda84d10cbfcb7aacc9a0353cb4cf842be1cbd05a2d175cdd6a1939fd4d207",
+  "glb_bytes": 68316,
+  "glb_mb": 0.068316,
+  "triangles": 2064,
+  "vertices": 1034,
+  "materials": 1,
+  "textures": 1,
+  "images": 1,
+  "texture_px": 256,
+  "bounds": {
+    "min": [
+      -0.0897190272808075,
+      0.0,
+      -0.0897190272808075
+    ],
+    "max": [
+      0.0897190272808075,
+      0.16515982151031494,
+      0.0897190272808075
+    ]
+  },
+  "width": 0.179438054561615,
+  "height": 0.16515982151031494,
+  "depth": 0.179438054561615,
+  "max_width": 0.179438054561615,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "1f11155e581f9011adcdb8dc3cb56740aa87d9b138e28de76d783057ae41df5e",
+  "source_sha256": "e6362a9bdffa39b987d30540dbc8bce061b6c867bdddee563ebd0a1bcba7bce6",
+  "method": "Retained hollow fitted profile, smoothed crown transitions and packed tangent-space fibre normal with cloth sheen.",
+  "blend_file": "assets/ceramic-refresh/props/hat_sauna_duck.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "e6362a9bdffa39b987d30540dbc8bce061b6c867bdddee563ebd0a1bcba7bce6",
+  "construction_input": {
+    "asset_id": "hat_sauna_duck",
+    "revision": "c132d40",
+    "sha256": "e6362a9bdffa39b987d30540dbc8bce061b6c867bdddee563ebd0a1bcba7bce6"
+  }
+}

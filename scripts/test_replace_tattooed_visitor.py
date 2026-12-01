@@ -14,6 +14,9 @@ SPEC = importlib.util.spec_from_file_location('tattoo_patch', Path(__file__).wit
 TATTOO = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(TATTOO)
 PATCH = TATTOO.PATCH
 ROOT = Path(__file__).resolve().parents[1]
+# These original standing visitors match the production patcher's immutable
+# SOURCE_SHA256 values; newer runtime PBR models are a separate asset revision.
+HISTORICAL_MODELS = ROOT / 'assets/ceramic-refresh/baseline'
 
 
 def fixture_png():
@@ -32,7 +35,7 @@ class TattooedVisitorReplacementTests(unittest.TestCase):
         self.output = self.base/'world.glb'; self.report = self.base/'audit.json'
         self.world = ROOT/TATTOO.DEFAULT_WORLD
         for suffix in TATTOO.SOURCE_SHA256:
-            source = PATCH.Glb(ROOT/'public/models'/('npc_bath_standing'+suffix+'.glb'))
+            source = PATCH.Glb(HISTORICAL_MODELS/('npc_bath_standing'+suffix+'.glb'))
             doc = copy.deepcopy(source.doc)
             payloads = [source.view_bytes(i) for i in range(len(doc['bufferViews']))]
             part = doc['meshes'][0]['primitives'][0]
@@ -61,7 +64,7 @@ class TattooedVisitorReplacementTests(unittest.TestCase):
         self.temp.cleanup()
 
     def run_patch(self):
-        return TATTOO.replace(self.world, self.models, self.output, self.report, ROOT/'public/models')
+        return TATTOO.replace(self.world, self.models, self.output, self.report, HISTORICAL_MODELS)
 
     def rewrite_near(self, change):
         path = self.models/(TATTOO.ROLE+'.glb'); source = PATCH.Glb(path)
@@ -107,7 +110,7 @@ class TattooedVisitorReplacementTests(unittest.TestCase):
     def test_rejects_corrected_or_other_world_input(self):
         self.run_patch()
         with self.assertRaisesRegex(ValueError, 'Fuji-corrected v03'):
-            TATTOO.replace(self.output, self.models, self.base/'again.glb', self.base/'again.json', ROOT/'public/models')
+            TATTOO.replace(self.output, self.models, self.base/'again.glb', self.base/'again.json', HISTORICAL_MODELS)
 
     def test_rejects_private_metadata_before_writing(self):
         self.rewrite_near(lambda doc, payloads: doc['nodes'][0]['extras'].update(source_file='.local/private/source.glb'))

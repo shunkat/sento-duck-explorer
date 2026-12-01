@@ -1,0 +1,15 @@
+{
+  "revision": "ceramic-v01",
+  "models": {
+    "npc_seated_lod_far": "1a4c6116ac0831ac3a7f52d7ff95b39d35f1f8586943946fda06452285d9f950",
+    "npc_bath_standing_lod_far": "444b971abcf0b9bbcbbf7738b67238bfc89d008d827b6d0f3cb2e2e43916483b",
+    "adult": "81d41bb4557bd221ce48e29b4411b96811ac2390409eabfa18392259ca41168e",
+    "npc_seated": "08b03605ab3528af42213f39fb3c369dcc9acb7a5ce7534c3c29e9e8d6d4d6f1",
+    "npc_bath_tattooed": "8b49a4391d5ae32428ab693e70be9d4bc05e737bb5f2210f8b5b30141d2b457c",
+    "npc_staff_lod_far": "e281698a534972a89de9664214dfb0d8954f44538cb069c6dafefc29b883fbad",
+    "npc_staff": "efa4e6bfcfd03e3b955461dadbea3bd18e2533c19599d80abd71cee318fbec6a",
+    "child": "b01c51ab0d2edaa567082524feafd4d0fb3668ba8cb953a390525b5b6b2ff544",
+    "npc_bath_tattooed_lod_far": "9f901c7107e73b9d2102354507977429c4ac10e3bfa050fd5bbb0487fb960c38",
+    "npc_bath_standing": "65b21ef965d9c7035409c43032e5ffaaa6941ee48d7f7651f18d57bda8fe5c34"
+  }
+}

@@ -3,9 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1d2330" />
+    <meta name="theme-color" content="#edf5ec" />
     <title>アヒルと子どもと大人の銭湯探検</title>
     <style>
+      /* Critical startup artwork: available before the game or any GLB downloads. */
+      #loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; box-sizing: border-box; overflow: auto; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); background: radial-gradient(ellipse at 50% 36%, #fffdf2 0%, #edf5ec 60%, #deeeea 100%); color: #264c48; text-align: center; transition: opacity 240ms ease, visibility 0s 240ms; }
+      #loading::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .25; background-image: linear-gradient(#7aaba620 1px, transparent 1px), linear-gradient(90deg, #7aaba620 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(transparent 55%, #000); }
+      #loading.is-finished { opacity: 0; visibility: hidden; pointer-events: none; }
+      .loading-content { position: relative; width: min(100%, 360px); }
+      .loading-eyebrow { margin: 0 0 8px; font-size: 11px; letter-spacing: .23em; color: #537a72; }
+      .loading-title { margin: 0; font-size: clamp(18px, 4.8vw, 24px); font-weight: 600; letter-spacing: .08em; }
+      #loading-duck { display: block; margin: 8px auto 0; border: 0; border-radius: 50%; padding: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+      #loading-duck:focus-visible { outline: 3px solid #537a72; outline-offset: 2px; }
+      #loading-duck:disabled { cursor: default; }
+      .loading-art { display: block; width: min(260px, 70vw); height: auto; overflow: visible; }
+      #loading-play-caption { margin: 0 0 12px; color: #476d65; font-size: 13px; }
+      .loading-droplets { opacity: 0; transform-origin: 130px 150px; }
+      .is-splashing .loading-jump { animation: loading-jump 440ms ease-out; }
+      .is-splashing .loading-droplets { animation: loading-splash 440ms ease-out; }
+      @keyframes loading-jump { 42% { transform: translateY(-19px); } 80% { transform: translateY(2px); } }
+      @keyframes loading-splash { 20% { opacity: 0; transform: scale(.8); } 50% { opacity: .9; } 100% { opacity: 0; transform: scale(1.13) translateY(-9px); } }
+      .loading-duck { transform-origin: 130px 132px; animation: loading-bob 2.8s ease-in-out infinite; }
+      .loading-ripple { transform-box: fill-box; transform-origin: center; animation: loading-ripple 2.8s ease-in-out infinite; }
+      .loading-ripple-back { animation-delay: -1.4s; }
+      .loading-steam { animation: loading-steam 3.4s ease-in-out infinite; }
+      .loading-steam-second { animation-delay: -1.7s; }
+      #loading-message { margin: 8px 0 18px; font-size: 16px; font-weight: 600; letter-spacing: .05em; }
+      #loading-progress { display: block; appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; width: min(220px, 100%); height: 5px; margin: 0 auto; overflow: hidden; background: #d3e3dc; color: #54897d; accent-color: #54897d; }
+      #loading-progress::-webkit-progress-bar { background: #d3e3dc; border-radius: 4px; }
+      #loading-progress::-webkit-progress-value { background: #54897d; border-radius: 4px; transition: width 180ms ease; }
+      #loading-progress::-moz-progress-bar { background: #54897d; border-radius: 4px; }
+      #loading-detail { min-height: 2.8em; margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: #526f67; }
+      .loading-note { margin: 24px 0 0; font-size: 12px; line-height: 1.9; color: #526f67; }
+      .loading-button { margin-top: 14px; min-height: 44px; padding: 10px 18px; border: 1px solid #54897d; border-radius: 24px; background: #fffaf0; color: #264c48; font: inherit; font-size: 14px; cursor: pointer; touch-action: manipulation; }
+      .loading-button:focus-visible { outline: 3px solid #d7a23f; outline-offset: 4px; }
+      #loading [hidden] { display: none; }
+      #loading.is-finished *, #loading.has-error * { animation: none; }
+      @keyframes loading-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+      @keyframes loading-ripple { 0%, 100% { transform: scaleX(.9); opacity: .45; } 50% { transform: scaleX(1.08); opacity: .8; } }
+      @keyframes loading-steam { 0%, 100% { transform: translateY(3px); opacity: .25; } 50% { transform: translateY(-6px); opacity: .7; } }
+      @media (max-height: 540px) and (orientation: landscape) { .loading-art { width: 150px; margin: 4px auto; } .loading-note { margin-top: 8px; } #loading-message { margin: 4px 0 10px; } }
+      @media (max-height: 420px) and (orientation: landscape) { #loading { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+        #loading-duck { margin-top: 0; } .loading-art { width: 104px; margin: 0; } #loading-play-caption { margin-bottom: 4px; } .loading-title { font-size: 20px; } .loading-note { display: none; } #loading-detail { min-height: 0; margin-top: 6px; } .loading-button { margin-top: 8px; } }
+      @media (prefers-reduced-motion: reduce) { #loading, #loading * { animation: none; transition: none; } #loading-progress::-webkit-progress-value { transition: none; } }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2330; font-family: system-ui, "Hiragino Sans", sans-serif; }
       #app { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
       #app canvas { display: block; touch-action: none; }
@@ -28,9 +68,9 @@
       .hud-overlay .small { font-size: 12px; color: #ccc; }
       .hud-overlay .key { margin-top: 16px; font-size: 18px; color: #ffe27a; }
       .hud-overlay.cleared h2 { color: #ffe27a; }
-      .hud-settings-button, .hud-settings-close { min-width: 64px; min-height: 44px; padding: 8px 16px; border: 1px solid #abc8bb; border-radius: 8px; background: #183b36ed; color: #fff; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+      .hud-settings-button, .hud-settings-close, .hud-settings-restart { min-width: 64px; min-height: 44px; padding: 8px 16px; border: 1px solid #abc8bb; border-radius: 8px; background: #183b36ed; color: #fff; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
       .hud-settings-button { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
-      .hud-settings-button:focus-visible, .hud-settings-close:focus-visible, .hud-settings-dialog summary:focus-visible, .hud-settings-dialog input:focus-visible { outline: 3px solid #ffe27a; outline-offset: 4px; }
+      .hud-settings-button:focus-visible, .hud-settings-close:focus-visible, .hud-settings-restart:focus-visible, .hud-settings-dialog summary:focus-visible, .hud-settings-dialog input:focus-visible { outline: 3px solid #ffe27a; outline-offset: 4px; }
       .hud-settings-dialog { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; border: 1px solid #abc8bb; border-radius: 16px; padding: 24px; color: #f2f7f2; background: #16322f; pointer-events: auto; }
       .hud-settings-dialog::backdrop { background: #081c20b8; }
       .hud-settings-dialog h2 { margin: 0 0 20px; font-size: 22px; }
@@ -39,7 +79,9 @@
       .hud-controls { margin: 20px 0; color: #d1dfd5; }
       .hud-controls summary { padding: 10px 0; cursor: pointer; }
       .hud-controls p { white-space: pre-line; line-height: 1.8; font-size: 13px; }
-      .hud-settings-close { width: 100%; }
+      .hud-settings-close, .hud-settings-restart { width: 100%; }
+      .hud-settings-restart { margin-top: 12px; background: #29433e; }
+      .hud-restart-note { font-size: 12px; line-height: 1.5; color: #d1dfd9; }
       @media (max-width: 520px) {
         .hud-hints { bottom: max(70px, env(safe-area-inset-bottom)); max-width: calc(100% - 24px); font-size: 12px; }
         .hud-overlay { box-sizing: border-box; padding: 20px; }
@@ -84,7 +126,7 @@
       body.touch .hud-settings-button { left: max(12px, calc(env(safe-area-inset-left) + 12px)); bottom: auto; top: max(52px, calc(env(safe-area-inset-top) + 52px)); min-width: 48px; min-height: 48px; }
       body.touch .hud-toast { bottom: max(300px, calc(env(safe-area-inset-bottom) + 300px)); }
       body.touch .hud-prompt { bottom: max(256px, calc(env(safe-area-inset-bottom) + 256px)); }
-      body.touch .minimap-close, body.touch .hud-settings-close { min-height: 48px; }
+      body.touch .minimap-close, body.touch .hud-settings-close, body.touch .hud-settings-restart { min-height: 48px; }
       @media (orientation: landscape) and (max-height: 450px) {
         body.touch .hud-prompt { bottom: max(92px, calc(env(safe-area-inset-bottom) + 92px)); }
         body.touch .hud-toast { bottom: max(136px, calc(env(safe-area-inset-bottom) + 136px)); }
@@ -122,6 +164,8 @@
       .minimap-swatch { display: inline-block; box-sizing: border-box; width: 12px; height: 12px; border: 1px solid #ffffff80; border-radius: 2px; }
       .minimap-legend-player { background: #e0442c; clip-path: polygon(50% 0,100% 100%,50% 76%,0 100%); }
       .minimap-legend-milk { background: #fff; border: 3px solid #1f6fb2; border-radius: 50%; }
+      .minimap-legend-key { background: #e4b548; border-radius: 50%; }
+      .minimap-legend-shoes { background: #836348; }
       .minimap-legend-indoor { background: #f3e7cf; }
       .minimap-legend-outdoor { background: #cfe3c4; }
       .minimap-legend-water { background: #9acfd9; }
@@ -152,11 +196,51 @@
     </style>
   </head>
   <body>
-    <div id="app"></div>
-    <div id="hud"></div>
-    <div id="map"></div>
-    <div id="touch" hidden></div>
+    <div id="loading" aria-label="銭湯探検を準備中">
+      <div class="loading-content">
+        <p class="loading-eyebrow">SENTO DUCK EXPLORER</p>
+        <h1 class="loading-title">アヒルと銭湯探検</h1>
+        <button id="loading-duck" type="button" aria-label="アヒルを跳ねさせる">
+          <svg class="loading-art" viewBox="0 0 260 190" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="#82aaa1" stroke-width="3" stroke-linecap="round">
+              <path class="loading-steam" d="M105 58c-14-14 15-19 1-34"/>
+              <path class="loading-steam loading-steam-second" d="M144 50c-14-14 15-19 1-34"/>
+            </g>
+            <ellipse cx="130" cy="150" rx="100" ry="22" fill="#d1e8df"/>
+            <ellipse class="loading-ripple loading-ripple-back" cx="130" cy="150" rx="93" ry="17" fill="none" stroke="#8dbbb0" stroke-width="1.5"/>
+            <ellipse class="loading-ripple" cx="130" cy="151" rx="70" ry="11" fill="none" stroke="#7aab9e" stroke-width="2"/>
+            <g class="loading-droplets" fill="#d9f2ee" stroke="#589b94" stroke-width="2">
+              <circle cx="55" cy="132" r="4"/><circle cx="46" cy="121" r="2"/>
+              <circle cx="190" cy="129" r="5"/><circle cx="202" cy="119" r="3"/>
+            </g>
+            <g class="loading-jump">
+              <g class="loading-duck">
+                <path d="M73 113q-10-1-16-12c-2 22 8 44 34 47h48c24-1 40-14 39-33-1-16-13-25-27-24l-24 19c-14 7-31 9-54 3" fill="#f4ce63" stroke="#d9ab48" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="157" cy="91" r="28" fill="#ffdf7c" stroke="#d9ab48" stroke-width="2"/>
+                <path d="M178 94q12-2 20 5-7 9-20 6" fill="#dc904c" stroke="#c38143" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M92 121q17 20 39 3" fill="#edbb50" stroke="#dbad48" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="165" cy="86" r="3.5" fill="#37473d"/>
+                <circle cx="166" cy="85" r="1" fill="#fffdf2"/>
+                <ellipse cx="168" cy="98" rx="5" ry="3" fill="#edab65" opacity=".6"/>
+                <path d="M143 67q12-7 26 0" fill="none" stroke="#fff0b9" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+        <p id="loading-play-caption" aria-live="polite">アヒルを押すと跳ねるよ</p>
+        <p id="loading-message" role="status">おふろを準備しています…</p>
+        <progress id="loading-progress" aria-label="起動の準備"></progress>
+        <p id="loading-detail">ゲームを読み込み中…</p>
+        <button id="loading-retry" class="loading-button" type="button" hidden>もう一度読み込む</button>
+        <p class="loading-note">小さなアヒルから、はじまる冒険。<br>牛乳びんを見つけて、大きくなろう。</p>
+        <noscript><p>遊ぶにはブラウザーの JavaScript を有効にしてください。</p></noscript>
+      </div>
+    </div>
+    <div id="app" inert></div>
+    <div id="hud" inert></div>
+    <div id="map" inert></div>
+    <div id="touch" inert hidden></div>
     <a class="credits" href="%BASE_URL%THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">素材・ライセンス / Credits</a>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/bootstrap.ts"></script>
   </body>
 </html>

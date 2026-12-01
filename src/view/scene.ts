@@ -22,6 +22,9 @@ import { createSentoSigns } from "./signs";
 import { effectivePixelRatio, DESKTOP_PIXEL_RATIO_CAP } from "./renderQuality";
 import { TargetFeedback } from "./targetFeedback";
 import { BathVisitors } from "./bathVisitors";
+import { CONTACT_SHADOW_LAYER, createPlayerShadow } from "./shadowProxy";
+import { RoomReflection } from "./roomReflection";
+import { bottleTag, ExitProps } from "./routeProps";
 import type { Vec2 } from "../core/types";
 import type { InteractTarget } from "../core/actions";
 import type { Margin, PromptPlace } from "./targetPlacement";
@@ -76,7 +79,7 @@ const originalFadeSinglePass = new WeakMap<THREE.Material, boolean>();
 /** Fade model meshes; rebuild the shader at the opaque boundary. */
 export function setBodyOpacity(root: THREE.Object3D, opacity: number): void {
   root.traverse((o) => {
-    if (!(o instanceof THREE.Mesh)) return;
+    if (!(o instanceof THREE.Mesh) || o.userData.sentoShadowProxy) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       const transparent = opacity < 1;
       // Obstruction fading is a visibility aid. Avoid the renderer's second
@@ -134,6 +137,7 @@ export class GameScene {
   private primitives = {} as Record<CharacterId, THREE.Object3D[]>;
   private models: Partial<Record<CharacterId, THREE.Object3D>> = {};
   private itemModels: Partial<Record<MilkId, THREE.Object3D>> = {};
+  private exitProps?: ExitProps;
   /** Provisional towels of the two humans. */
   private towels = {} as Record<HumanId, THREE.Object3D>;
   private towelAttempted?: THREE.Object3D;
@@ -145,24 +149,39 @@ export class GameScene {
   private tmp = new THREE.Vector3();
   private feedback = new TargetFeedback(this.scene);
   private pixelRatioCap = DESKTOP_PIXEL_RATIO_CAP;
+  private roomReflection = new RoomReflection(this.scene, () => [
+    ...Object.values(this.chars), this.guardian, ...Object.values(this.items), ...Object.values(this.rings),
+    ...(this.exitProps ? [this.exitProps.key] : []),
+  ]);
 
   constructor(container: HTMLElement, level: Level) {
     this.waterAppearance = new WaterAppearance(level.zones.find(z => z.id === "bathwater")?.box);
     this.bathLighting = new BathLighting(level);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.0;
+    if (this.renderer.shadowMap) {
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    }
     this.renderer.setPixelRatio(effectivePixelRatio(window.devicePixelRatio, this.pixelRatioCap));
     container.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SENTO_BACKGROUND_COLOR);
     this.scene.environment = createEnvironmentLight();
-    this.scene.environmentIntensity = .65;
+    this.scene.environmentIntensity = .45;
     // Pale tiles bounce daylight onto downward-facing ceilings and shaded faces.
     // Keep the direct-light contrast, but avoid the old dark blue ground fill.
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b3a8, 1.3));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-    sun.position.set(10, 25, 12);
-    this.scene.add(sun);
+    this.scene.add(new THREE.HemisphereLight(0xeaf5ff, 0xb8b3a8, .8));
+    const sun = new THREE.DirectionalLight(0xfff4e3, 1.65);
+    sun.position.set(16, 22, 8);
+    sun.target.position.set(10, 0, 4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.layers.set(CONTACT_SHADOW_LAYER);
+    Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 18, bottom: -18, near: .5, far: 60 });
+    sun.shadow.normalBias = .018;
+    sun.shadow.bias = -.00015;
+    this.scene.add(sun, sun.target);
     this.scene.add(this.bathLighting.root);
     this.environmentFallback.name = "environment_fallback";
     this.scene.add(this.environmentFallback);
@@ -322,6 +341,7 @@ export class GameScene {
         g.add(towel);
         this.towels[id] = towel;
       }
+      g.add(createPlayerShadow(id, BODY_HEIGHT[id]));
       this.scene.add(g);
       this.chars[id] = g;
 
@@ -343,14 +363,18 @@ export class GameScene {
       const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.025, 20), new THREE.MeshStandardMaterial({ color: 0x2f6fd8 }));
       cap.position.y = 0.18;
       g.add(bottle, cap);
+      g.add(bottleTag(id));
       g.name = "milk_bottle_provisional";
       this.scene.add(g);
       this.items[id] = g;
     }
+    this.exitProps = new ExitProps(level);
+    this.scene.add(this.exitProps.root);
   }
 
   /** Connect loaded assets through the existing, tested model-placement path. */
   useModels(lib: ModelLibrary): void {
+    this.roomReflection?.invalidate();
     this.environmentModels.use(lib);
     // The full world has a different geometry allocation. Keep the playable
     // fallback until every washing-station LOD can satisfy that allocation.
@@ -377,6 +401,7 @@ export class GameScene {
     }
     this.useGuardianModel(lib);
     this.bathVisitors?.use(lib);
+    this.exitProps?.use(lib);
     const milk = lib.get("milk_bottle");
     if (milk) {
       for (const id of MILK_IDS) {
@@ -387,6 +412,22 @@ export class GameScene {
         }
       }
     }
+    // One daylight map draws only the player silhouette and guardian. All
+    // opaque surfaces receive it; full-detail props/NPCs are not drawn twice.
+    this.scene.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      if (object.userData.sentoShadowProxy) return;
+      let guardian = false;
+      for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) {
+        if (parent === this.guardian) guardian = true;
+      }
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      const opaque = materials.every(material => !material.transparent);
+      object.castShadow = opaque && guardian;
+      if (object.castShadow) object.layers.enable(CONTACT_SHADOW_LAYER);
+      else object.layers.disable(CONTACT_SHADOW_LAYER);
+      object.receiveShadow = opaque;
+    });
   }
 
   /** Center wrapper keeps the existing head/hand pose math unchanged. */
@@ -601,6 +642,7 @@ export class GameScene {
       this.items[id].visible = it.visible;
       this.items[id].position.set(it.pos.x, it.pos.y, it.pos.z);
     }
+    this.exitProps?.update(view);
     for (const id of ["kidsGate", "frontExit"] as const) this.highDoors[id].visible = !view.doorsOpen[id];
     // The sauna is never locked in the growth version: hide the authored closed door.
     this.worldEnvironment.setView(overview, false, view.doorsOpen);
@@ -616,6 +658,7 @@ export class GameScene {
     this.worldEnvironment.updateDetail(this.camera.position);
     this.bathVisitors?.updateDetail(this.camera.position, overview);
     this.camera.updateMatrixWorld();
+    this.roomReflection?.captureIfNeeded(this.renderer, overview, this.worldEnvironment.active);
     let place: PromptPlace = "none";
     if (feedback && !overview) {
       const size = this.renderer.getSize(this.size);

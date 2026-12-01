@@ -134,3 +134,14 @@ Provisional decisions follow the brief; the user did not approve individual valu
 3. Child and adult SHALL also use a centered mobile profile with head, feet and towel visible at standard pitch in unobstructed space. Their body proportions do not share the duck's height target.
 4. Rotation and browser-bar resizing SHALL update aspect and framing without resetting manual yaw/pitch or restarting a growth transition. Profile transitions SHALL finish in bounded time. Character dimensions, collisions, movement, growth, assets and rules SHALL remain unchanged.
 5. Walls, closed doors, low fixtures, hole lids and ceilings SHALL retain camera safety through growth and resizing. When obstruction forces the mobile camera too close, the active body's opacity SHALL decrease continuously without disappearing, then return fully after recovery. The position ring SHALL remain outside the body fade and follow its existing projection/depth behavior; strong compression or view angles may move it out of frame. Touch buttons SHALL remain on screen. Unobstructed framing percentages are not required during wall compression or deliberate extreme pitch.
+
+### Requirement 11: Welcoming startup (2026-12-01)
+
+The user requested a loading animation to make the wait when opening the app feel less distracting.
+
+1. Before the game JavaScript and models arrive, show a lightweight duck floating on bath water with gentle ripples and steam. It SHALL require no additional image, font or model download.
+2. Count every registered model once when its load and presentation attempt settles. While any model is pending, keep the loading screen visible and gameplay inactive, even after a long wait. Enter once all outcomes are known and the first scene has drawn successfully. Add no minimum display time.
+3. A failed model keeps its existing fallback and HUD notice. After 15 seconds with models still pending, explain the wait and offer a page reload. Continue the outstanding requests while the player waits.
+4. If WebGL is lost during startup, keep the loader visible with recovery text and a reload action. After restoration, both model settlement and a successful draw are still required. Preserve the existing pause/continue flow after entry. Fatal game import, initialization or first-draw errors keep retry available despite late model callbacks.
+5. Tapping or clicking the SVG duck, or pressing Enter or Space on its button, makes it hop with droplets and changes a short caption and count. Play must leave progress, startup and game input untouched. Stop play effects on success or fatal failure. With reduced motion, respond in text only.
+6. Keep progress, the play caption and the reload action within the safe area in portrait (390×844) and landscape (568×320). Final visual verification belongs to the designated supervisor.

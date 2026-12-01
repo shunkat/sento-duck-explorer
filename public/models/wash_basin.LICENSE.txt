@@ -19,3 +19,8 @@ https://github.com/shunkat/sento-duck-explorer/tree/main/assets/wash_basin
 Retain attribution and the license link, and indicate further changes.
 No endorsement by Meshy is implied. The model license is separate from the
 repository's MIT code license.
+
+2026-12-01 ceramic refresh: source-derived Blender geometry finishing and
+physically based material revision by the Sento Duck Explorer project.
+Original source credits and license obligations above remain applicable.
+Editable masters and production methods: assets/ceramic-refresh/.

@@ -6,7 +6,7 @@ import { CHARACTER_RADIUS } from "../level/layout";
 import { circleOverlapsBox, distance, type AABB } from "../sim/geometry";
 import { wallsFor } from "../sim/movement";
 import { zoneAtOr } from "../sim/zones";
-import { CHARACTER_NAME, MSG } from "./text";
+import { CHARACTER_NAME, MILK_NAME, MSG } from "./text";
 import { REACH } from "./tuning";
 import { MILK_IDS, type GameEvent, type GameState, type HighDoorId, type MilkId, type Stage, type Vec2, type ViolationId } from "./types";
 
@@ -66,6 +66,35 @@ export function milkInReach(s: GameState, level: Level): MilkId | null {
 /** Number already drunk for this growth stage (two completes it). */
 export function milkCountForStage(s: GameState, stage: Stage = s.player.stage): number {
   return MILK_IDS.filter((id) => MILK_STAGE[id].needs === stage && s.milk[id] === "collected").length;
+}
+
+/** The fixed order keeps growth outside the passages the larger body cannot leave. */
+export function milkBlockedReason(s: GameState, id: MilkId): string | null {
+  if (MILK_STAGE[id].needs !== s.player.stage) return MSG.milkWrongStage(MILK_STAGE[id].needs);
+  const missing = MILK_IDS.slice(0, MILK_IDS.indexOf(id)).find((m) => s.milk[m] !== "collected");
+  return missing ? `先に${MILK_NAME[missing]}を飲もう` : null;
+}
+
+function exitItemInReach(s: GameState, level: Level, id: "shoeKey" | "shoeLocker"): boolean {
+  const at = level.exitItems[id];
+  return distance(s.player.pos, at) <= (id === "shoeKey" ? REACH.shoeKey : REACH.shoes)
+    && !segmentBlocked(s.player.pos, at, wallsFor(level, s.doors));
+}
+
+function shoesBlockedReason(s: GameState): string | null {
+  if (s.player.stage !== "adult") return "大人になってから、自分の靴を取り出そう";
+  if (s.belongings.shoeKey === "garden") return "庭の池のほとりで、自分の下足箱の鍵を取ろう";
+  if (s.player.wet === "wet") return "先に浴室の出口で体を拭こう";
+  if (s.player.clothing !== "clothed") return "先に更衣室のロッカーで服を着よう";
+  return null;
+}
+
+function doorBlockedReason(s: GameState, id: HighDoorId): string | null {
+  if (s.player.stage !== "adult") return MSG.handleTooHigh;
+  if (id === "frontExit" && s.belongings.shoes !== "worn") return s.belongings.shoeKey === "garden"
+    ? "庭の池のほとりで下足箱の鍵を取り、玄関で靴を履こう"
+    : "玄関の下足箱で自分の靴を履こう";
+  return null;
 }
 
 /** Talk in person; the adult may hear through the gate they are about to open. */
@@ -131,13 +160,13 @@ interface Candidate {
   /** Short Japanese label for the HUD hint ("E: ..."). */
   label: (c: Ctx) => string;
   applies: (c: Ctx) => boolean;
-  /** A rejected interaction is feedback, not an available control hint. */
+  /** False keeps an explanatory target but prevents advertising a successful action. */
   available?: (c: Ctx) => boolean;
   run: (c: Ctx) => void;
 }
 
 /**
- * The E action, in priority order: milk, guardian request, drying, clothing, high door. The
+ * The E action: milk, guardian request, drying, clothing, personal belongings, high door. The
  * hint, the on-screen target and the action all read this one list. The
  * towel is deliberately not here (explicit `toggleTowel` input instead).
  */
@@ -146,16 +175,16 @@ const CANDIDATES: Candidate[] = [
     // 1. Drink a milk bottle (right stage) or be told which stage it needs.
     label: ({ s, level }) => {
       const m = milkInReach(s, level)!;
-      return MILK_STAGE[m].needs === s.player.stage
-        ? `牛乳びんを飲む（${milkCountForStage(s) + 1}/2本${milkCountForStage(s) === 1 ? `・${CHARACTER_NAME[MILK_STAGE[m].grows]}に育つ` : ""}）`
-        : `牛乳びん（${CHARACTER_NAME[MILK_STAGE[m].needs]}のときに飲める）`;
+      return milkBlockedReason(s, m)
+        ?? `牛乳びんを飲む（${milkCountForStage(s) + 1}/2本${milkCountForStage(s) === 1 ? `・${CHARACTER_NAME[MILK_STAGE[m].grows]}に育つ` : ""}）`;
     },
     applies: ({ s, level }) => milkInReach(s, level) !== null,
-    available: ({ s, level }) => MILK_STAGE[milkInReach(s, level)!].needs === s.player.stage,
+    available: ({ s, level }) => milkBlockedReason(s, milkInReach(s, level)!) === null,
     run: (c) => {
       const m = milkInReach(c.s, c.level)!;
-      if (MILK_STAGE[m].needs !== c.s.player.stage) {
-        c.events.push({ kind: "rejected", reason: MSG.milkWrongStage(MILK_STAGE[m].needs) });
+      const reason = milkBlockedReason(c.s, m);
+      if (reason) {
+        c.events.push({ kind: "rejected", reason });
         return;
       }
       grow(c, m);
@@ -188,18 +217,42 @@ const CANDIDATES: Candidate[] = [
     },
   },
   {
+    label: ({ s }) => s.player.stage === "adult" ? "自分の下足箱の鍵を取る" : "掛け金が高くて届かない。大人になってから取ろう",
+    applies: ({ s, level }) => s.belongings.shoeKey === "garden" && exitItemInReach(s, level, "shoeKey"),
+    available: ({ s }) => s.player.stage === "adult",
+    run: ({ s, events }) => {
+      if (s.player.stage !== "adult") { events.push({ kind: "rejected", reason: "掛け金が高くて届かない。大人になってから取ろう" }); return; }
+      s.belongings.shoeKey = "held";
+      events.push({ kind: "shoeKeyCollected" });
+    },
+  },
+  {
+    label: ({ s }) => shoesBlockedReason(s) ?? "鍵で下足箱を開け、自分の靴を履く",
+    applies: ({ s, level }) => s.belongings.shoes === "locker" && exitItemInReach(s, level, "shoeLocker"),
+    available: ({ s }) => shoesBlockedReason(s) === null,
+    run: ({ s, events }) => {
+      const reason = shoesBlockedReason(s);
+      if (reason) { events.push({ kind: "rejected", reason }); return; }
+      s.belongings.shoeKey = "used";
+      s.belongings.shoes = "worn";
+      events.push({ kind: "shoesWorn" });
+    },
+  },
+  {
     // 4. Open a door with a high handle: Adult only; smaller stages get a hint.
     label: ({ s, level }) => {
       const d = highDoorInReach(s, level)!;
-      if (s.player.stage !== "adult") return "取っ手が高くて届かない";
+      const reason = doorBlockedReason(s, d);
+      if (reason) return reason;
       return d === "frontExit" ? "玄関の戸を開ける" : "高い掛け金を外して戸を開ける";
     },
     applies: ({ s, level }) => highDoorInReach(s, level) !== null,
-    available: ({ s }) => s.player.stage === "adult",
+    available: ({ s, level }) => doorBlockedReason(s, highDoorInReach(s, level)!) === null,
     run: ({ s, level, events }) => {
       const d = highDoorInReach(s, level)!;
-      if (s.player.stage !== "adult") {
-        events.push({ kind: "rejected", reason: MSG.handleTooHigh });
+      const reason = doorBlockedReason(s, d);
+      if (reason) {
+        events.push({ kind: "rejected", reason });
         return;
       }
       s.doors[d] = "open";
@@ -220,12 +273,14 @@ export function interactHint(s: GameState, level: Level): string | null {
   if (s.outcome.kind !== "playing") return null;
   const c: Ctx = { s, level, events: [], pending: [], grew: false };
   const cand = CANDIDATES.find((x) => x.applies(c));
-  return cand && (!cand.available || cand.available(c)) ? cand.label(c) : null;
+  return cand ? cand.label(c) : null;
 }
 
 /** What E would act on right now: identity, label and where it is (for outline and prompt). */
 export interface InteractTarget {
-  kind: "milk" | "guardian" | "dry" | "clothing" | "highDoor";
+  kind: "milk" | "guardian" | "dry" | "clothing" | "shoeKey" | "shoes" | "highDoor";
+  /** False means E explains a prerequisite rather than performing the action. */
+  available?: boolean;
   /** Stable identity: changes when the target changes. */
   id: string;
   label: string;
@@ -233,28 +288,31 @@ export interface InteractTarget {
   pos: Vec2;
   y: number;
 }
-const CANDIDATE_KIND = ["milk", "guardian", "dry", "clothing", "highDoor"] as const;
+const CANDIDATE_KIND = ["milk", "guardian", "dry", "clothing", "shoeKey", "shoes", "highDoor"] as const;
 /**
- * The immediate available E target, chosen by the same list as `interact`.
- * A rejected interaction (wrong-stage bottle, unreachable handle) is not a target.
+ * The immediate E target, chosen by the same list as `interact`.
+ * Blocked targets remain identifiable with an explanatory label and available=false.
  */
 export function interactTarget(s: GameState, level: Level): InteractTarget | null {
   if (s.outcome.kind !== "playing") return null;
   const c: Ctx = { s, level, events: [], pending: [], grew: false };
   const i = CANDIDATES.findIndex((x) => x.applies(c));
   const cand = CANDIDATES[i];
-  if (!cand || (cand.available && !cand.available(c))) return null;
+  if (!cand) return null;
+  const available = !cand.available || cand.available(c);
   const kind = CANDIDATE_KIND[i]!;
   const label = cand.label(c);
   if (kind === "milk") {
     const m = milkInReach(s, level)!;
-    return { kind, id: m, label, pos: { ...level.nodes[m] }, y: 0.6 };
+    return { kind, id: m, label, available, pos: { ...level.nodes[m] }, y: 0.6 };
   }
   if (kind === "guardian") return { kind, id: "guardian", label, pos: { ...s.guardian.pos }, y: 1.6 };
   if (kind === "highDoor") {
     const d = highDoorInReach(s, level)!;
-    return { kind, id: d, label, pos: towardPlayer(level.highDoors[d].handle, s.player.pos), y: level.highDoors[d].handleY };
+    return { kind, id: d, label, available, pos: towardPlayer(level.highDoors[d].handle, s.player.pos), y: level.highDoors[d].handleY };
   }
+  if (kind === "shoeKey") return { kind, id: "shoeKey", label, available, pos: { ...level.exitItems.shoeKey }, y: 1.5 };
+  if (kind === "shoes") return { kind, id: "shoes", label, available, pos: { ...level.exitItems.shoeLocker }, y: 1.0 };
   if (kind === "clothing") return { kind, id: "locker", label, pos: { ...level.locker }, y: 1.2 };
   const door = DRYING_DOORS.map((id) => ({ id, at: doorCenter(level, id) })).sort(
     (a, b) => distance(s.player.pos, a.at) - distance(s.player.pos, b.at))[0]!;

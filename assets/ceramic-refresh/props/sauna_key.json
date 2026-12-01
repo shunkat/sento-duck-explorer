@@ -1,0 +1,41 @@
+{
+  "sha256": "6f5ce054f6e99f871d1d2935128c9bf09a5512bf89e56ab0296705ff77fcab20",
+  "glb_bytes": 21316,
+  "glb_mb": 0.021316,
+  "triangles": 468,
+  "vertices": 530,
+  "materials": 1,
+  "textures": 0,
+  "images": 0,
+  "texture_px": 0,
+  "bounds": {
+    "min": [
+      -0.09000000357627869,
+      0.0,
+      -0.03999999910593033
+    ],
+    "max": [
+      0.09000000357627869,
+      0.03999999910593033,
+      0.03999999910593033
+    ]
+  },
+  "width": 0.18000000715255737,
+  "height": 0.03999999910593033,
+  "depth": 0.07999999821186066,
+  "max_width": 0.18000000715255737,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "91cc1a1ab633cc9d98081a12ee926d7f054a0e411b70576dc22f83b8b256c3a9",
+  "source_sha256": "af26205e80c9ecb4a850e01c1c8169ddecc01858cffa449835587e4eed5a217a",
+  "method": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Retired collectible, not reactivated in gameplay.",
+  "blend_file": "assets/ceramic-refresh/props/sauna_key.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "af26205e80c9ecb4a850e01c1c8169ddecc01858cffa449835587e4eed5a217a",
+  "construction_input": {
+    "asset_id": "sauna_key",
+    "revision": "c132d40",
+    "sha256": "af26205e80c9ecb4a850e01c1c8169ddecc01858cffa449835587e4eed5a217a"
+  }
+}

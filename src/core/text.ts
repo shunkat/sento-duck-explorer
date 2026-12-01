@@ -58,8 +58,8 @@ export const ZONE_NAME: Record<ZoneId, string> = {
 };
 
 export const MILK_NAME: Record<MilkId, string> = {
-  milk1: "牛乳びん（湯船）", milk2: "牛乳びん（浅い湯だまり）",
-  milk3: "牛乳びん（サウナ）", milk4: "牛乳びん（露天風呂）",
+  milk1: "小さな穴の牛乳びん", milk2: "浅い湯だまりの牛乳びん",
+  milk3: "サウナの奥の牛乳びん", milk4: "露天風呂の牛乳びん",
 };
 
 export const CHECKPOINT_NAME: Record<CheckpointId, string> = {
@@ -69,4 +69,6 @@ export const CHECKPOINT_NAME: Record<CheckpointId, string> = {
   escortJoined: "大人に同行をお願いした所",
   childMilkFound: "子どもで牛乳を1本飲んだ所",
   adultGrown: "大人に育った所",
+  shoeKeyFound: "庭で下足箱の鍵を取った所",
+  shoesWorn: "玄関で靴を履いた所",
 };

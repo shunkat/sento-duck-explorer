@@ -33,7 +33,7 @@ export type ZoneId =
   | "pond_entrance"
   | "pond";
 
-/** Two bottles per growth: tub/pool for Duck, sauna/open air for Child. */
+/** Ordered exploration: hole/pool for Duck, sauna/open air for Child. */
 export const MILK_IDS = ["milk1", "milk2", "milk3", "milk4"] as const;
 export type MilkId = typeof MILK_IDS[number];
 export type NodeId = MilkId;
@@ -65,7 +65,7 @@ export interface GuardianState {
 
 export type ViolationId = "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F7" | "F8";
 
-export type CheckpointId = "start" | "duckMilkFound" | "childGrown" | "escortJoined" | "childMilkFound" | "adultGrown";
+export type CheckpointId = "start" | "duckMilkFound" | "childGrown" | "escortJoined" | "childMilkFound" | "adultGrown" | "shoeKeyFound" | "shoesWorn";
 
 export type Outcome =
   | { kind: "playing" }
@@ -78,6 +78,7 @@ export interface CoreState {
   milk: Record<MilkId, "available" | "collected">;
   doors: Record<HighDoorId, "closed" | "open">;
   guardian: GuardianState;
+  belongings: { shoeKey: "garden" | "held" | "used"; shoes: "locker" | "worn" };
   outcome: Outcome;
   lastCheckpoint: CheckpointId;
   tickCount: number;
@@ -106,6 +107,8 @@ export type GameEvent =
   | { kind: "prompt"; text: string }
   | { kind: "milkCollected"; milk: MilkId; collected: number; required: 2 }
   | { kind: "guardianJoined" }
+  | { kind: "shoeKeyCollected" }
+  | { kind: "shoesWorn" }
   | { kind: "grew"; milk: MilkId; from: Stage; to: Stage }
   | { kind: "doorOpened"; id: HighDoorId }
   | { kind: "checkpointSaved"; id: CheckpointId }

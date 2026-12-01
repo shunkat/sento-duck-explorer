@@ -63,6 +63,41 @@ class ElementStub extends EventTarget {
 }
 
 describe("settings HUD", () => {
+  it("queues a live rescue after clearing held input and survives the delayed native close", () => {
+    vi.stubGlobal("document", { createElement: () => new ElementStub() });
+    const root = new ElementStub();
+    const kb = new KeyboardState();
+    const changes = vi.fn(() => kb.blur());
+    const restart = vi.fn(() => { expect(hud.isSettingsOpen).toBe(false); kb.blur(); kb.press("restart"); });
+    const hud = new Hud(root as unknown as HTMLElement, changes, new HelpSettings(memoryStorage()), { onRestart: restart });
+    const state = createInitialState(LEVEL);
+    hud.update(state, LEVEL, 0);
+    const dialog = root.find("hud-settings-dialog")!;
+    dialog.close = () => { dialog.open = false; }; // native close dispatches its event in a later task
+    kb.keyDown("KeyW");
+    kb.keyDown("ShiftLeft");
+    hud.openSettings();
+    const button = root.find("hud-settings-restart")!;
+    expect(button.textContent).toContain("直前の再開地点に戻る");
+    expect(root.find("hud-restart-note")!.textContent).toContain("未保存の操作は元に戻ります");
+    button.dispatchEvent(new Event("click"));
+    expect(hud.isSettingsOpen).toBe(false);
+    expect(restart).toHaveBeenCalledTimes(1);
+    expect(changes).toHaveBeenCalledTimes(2);
+    dialog.dispatchEvent(new Event("close"));
+    expect(changes).toHaveBeenCalledTimes(2);
+    expect(kb.takeFrame()).toMatchObject({ restart: true, move: { x: 0, z: 0 }, run: false, interact: false });
+  });
+
+  it("keeps key and shoes milestones visible over their checkpoint messages", () => {
+    vi.stubGlobal("document", { createElement: () => new ElementStub() });
+    const root = new ElementStub();
+    const hud = new Hud(root as unknown as HTMLElement);
+    hud.onEvents([{ kind: "shoeKeyCollected" }, { kind: "checkpointSaved", id: "shoeKeyFound" }], 1);
+    expect(root.find("hud-toast")!.textContent).toContain("下足箱の鍵を見つけた");
+    hud.onEvents([{ kind: "shoesWorn" }, { kind: "checkpointSaved", id: "shoesWorn" }], 2);
+    expect(root.find("hud-toast")!.textContent).toContain("靴を履いた");
+  });
   it("stays paused if a queued close event arrives after settings were reopened", () => {
     vi.stubGlobal("document", { createElement: () => new ElementStub() });
     const root = new ElementStub();

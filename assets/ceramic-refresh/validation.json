@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-01",
+  "automated_tests": {
+    "files": 47,
+    "passed": 447
+  },
+  "build": "pass",
+  "publication_scan": "pass, zero findings",
+  "geometry": {
+    "conservative_max_color_and_shadow_triangles": 59254,
+    "limit": 60000,
+    "registered_model_bytes": 11936200,
+    "byte_limit": 12000000
+  },
+  "webgl": {
+    "runtime": "isolated headless Chromium",
+    "fixed_camera_samples": [
+      {
+        "stage": "duck",
+        "view": "bath",
+        "triangles": 23939,
+        "calls": 44
+      },
+      {
+        "stage": "duck",
+        "view": "close",
+        "triangles": 8745,
+        "calls": 21
+      },
+      {
+        "stage": "duck",
+        "view": "duck",
+        "triangles": 18567,
+        "calls": 30
+      },
+      {
+        "stage": "duck",
+        "view": "wash",
+        "triangles": 22372,
+        "calls": 69
+      },
+      {
+        "stage": "duck",
+        "view": "sauna",
+        "triangles": 11243,
+        "calls": 18
+      },
+      {
+        "stage": "duck",
+        "view": "garden",
+        "triangles": 6575,
+        "calls": 9
+      },
+      {
+        "stage": "duck",
+        "view": "overview",
+        "triangles": 36279,
+        "calls": 71
+      },
+      {
+        "stage": "child",
+        "view": "bath",
+        "triangles": 22925,
+        "calls": 45
+      },
+      {
+        "stage": "child",
+        "view": "close",
+        "triangles": 14649,
+        "calls": 22
+      },
+      {
+        "stage": "child",
+        "view": "duck",
+        "triangles": 17553,
+        "calls": 31
+      },
+      {
+        "stage": "child",
+        "view": "wash",
+        "triangles": 28276,
+        "calls": 70
+      },
+      {
+        "stage": "child",
+        "view": "sauna",
+        "triangles": 17147,
+        "calls": 19
+      },
+      {
+        "stage": "child",
+        "view": "garden",
+        "triangles": 12479,
+        "calls": 10
+      },
+      {
+        "stage": "child",
+        "view": "overview",
+        "triangles": 35265,
+        "calls": 72
+      },
+      {
+        "stage": "adult",
+        "view": "bath",
+        "triangles": 23125,
+        "calls": 45
+      },
+      {
+        "stage": "adult",
+        "view": "close",
+        "triangles": 14849,
+        "calls": 22
+      },
+      {
+        "stage": "adult",
+        "view": "duck",
+        "triangles": 17457,
+        "calls": 29
+      },
+      {
+        "stage": "adult",
+        "view": "wash",
+        "triangles": 28476,
+        "calls": 70
+      },
+      {
+        "stage": "adult",
+        "view": "sauna",
+        "triangles": 17347,
+        "calls": 19
+      },
+      {
+        "stage": "adult",
+        "view": "garden",
+        "triangles": 12679,
+        "calls": 10
+      },
+      {
+        "stage": "adult",
+        "view": "overview",
+        "triangles": 35465,
+        "calls": 72
+      }
+    ],
+    "max_triangles": 36279,
+    "max_calls": 72,
+    "errors": [],
+    "warnings": "Screenshot readback caused driver ReadPixels stalls; no shader or texture error.",
+    "first_frame_ms_in_test_environment": 11252.80375
+  },
+  "not_performed_at_asset_verification": [
+    "normal-input end-to-end playthrough",
+    "physical mobile device performance",
+    "user acceptance",
+    "deployment"
+  ]
+}

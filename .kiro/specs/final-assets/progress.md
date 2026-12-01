@@ -288,3 +288,24 @@ completion still requires workflow success and comparison with its artifact.
 ## PR #5 merge with main
 
 The PR #5 branch (web/unify-hat-placement) was merged with main and the conflict in tests/models.test.ts was resolved. Only automated checks ran (npm test, npm run build, check-publication.py on the repo and on dist). No browser check was performed.
+
+## NPC neck proportions — 2026-12-01
+
+After the user reported thick human necks, Codex narrowed the four affected
+background adults and their matching far-distance meshes from ceramic release
+`39b55e0`. A local smooth deformation reduces the neck-center width by about
+one third, preserves jaw/face-front and shoulder boundaries, and transforms
+the detailed normals with the local inverse transpose. The existing playable
+child/adult meshes remain unchanged. Seven embedded NPCs in the environment
+receive the same correction; exact-payload audits preserve all architecture,
+textures, UVs, topology, materials and node transforms.
+
+The [model record and before/after comparisons](../../../assets/human-neck/README.md)
+include eight editable packed Blender sources, fixed-view renders, source/output
+hashes and preservation evidence. Independent model/code review found no
+required issues. Relevant automated checks passed: 71 tests across eight files,
+production build and publication preflight. This is a local implementation and
+offline model verification, not normal-input play, user appearance acceptance,
+new Kiro execution, production publication or a new full-route result. The
+existing final-play owner should include NPC appearance and near/far transitions
+in the combined final verification.

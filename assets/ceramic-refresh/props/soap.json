@@ -1,0 +1,41 @@
+{
+  "sha256": "7eb1d414f8261616448a9f6ffb13b359672d7a9dac75e7030661a235d482ec13",
+  "glb_bytes": 9280,
+  "glb_mb": 0.00928,
+  "triangles": 284,
+  "vertices": 222,
+  "materials": 2,
+  "textures": 0,
+  "images": 0,
+  "texture_px": 0,
+  "bounds": {
+    "min": [
+      -0.15000000596046448,
+      0.0,
+      -0.09000000357627869
+    ],
+    "max": [
+      0.15000000596046448,
+      0.07999999821186066,
+      0.09000000357627869
+    ]
+  },
+  "width": 0.30000001192092896,
+  "height": 0.07999999821186066,
+  "depth": 0.18000000715255737,
+  "max_width": 0.30000001192092896,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "88bbf05fdf644dfa7cafdbd33b630eed5f6af8ba8390ade30c62e862bda6f9d1",
+  "source_sha256": "8875676814433e81ddb46cda32be494a5cc047aa6462064fdefe33ec3e763c45",
+  "method": "Slightly concave manufactured shoulder and polished damp soap finish; original pressed top mark and exact slip-hazard visual frame preserved.",
+  "blend_file": "assets/ceramic-refresh/props/soap.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "8875676814433e81ddb46cda32be494a5cc047aa6462064fdefe33ec3e763c45",
+  "construction_input": {
+    "asset_id": "soap",
+    "revision": "c132d40",
+    "sha256": "8875676814433e81ddb46cda32be494a5cc047aa6462064fdefe33ec3e763c45"
+  }
+}

@@ -109,3 +109,25 @@ normal-input checklist are in `docs/exploration-growth-verification.md`. No
 browser was operated, server started, merge, push or deployment performed by
 this implementation session. The contest/readiness limitations in
 `docs/kiroween-review.md` remain open.
+
+
+## Required exploration and safe returns — 2026-12-01
+
+Codex implemented the user's requested route change after the current route
+was audited. Four bottles now form a safe sequence through the narrow water
+hole, shallow pool, Child passage, sauna crowd and open-air bath. Adult must
+retrieve its own shoe-locker key on the garden bank and put on shoes before
+leaving. Partial saves keep Duck in the hole and Child behind the sauna crowd;
+settings and R can restore during play. Physical notices, bottle numbering,
+key/locker map markers and local prerequisite feedback accompany the new route.
+The current Requirement 11 and design describe the contracts and adopted choices.
+
+Existing approved model files, geometry and attribution remain unchanged; the
+key model is reused for the player's shoe locker. No Kiro execution, new asset
+production, user acceptance or contest submission is claimed for this batch.
+Automated verification and independent review cover the new route and recovery.
+After the user's explicit handoff, this Codex session completed one fixed-version
+normal-input route through the clear screen, including live recovery after the
+third bottle. Task 20 is complete. The exact version, observed scope and limits
+are recorded in [the route verification](../../../docs/exploration-route-verification.md).
+Older route playthroughs are not used as evidence for this changed route.

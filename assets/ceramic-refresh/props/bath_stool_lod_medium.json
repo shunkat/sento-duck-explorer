@@ -1,0 +1,41 @@
+{
+  "sha256": "46dbb9ae6ee1cbca6161b6dba438ec11bc25924bee7c57207e6a25617ceaef3b",
+  "glb_bytes": 30216,
+  "glb_mb": 0.030216,
+  "triangles": 1600,
+  "vertices": 800,
+  "materials": 1,
+  "textures": 0,
+  "images": 0,
+  "texture_px": 0,
+  "bounds": {
+    "min": [
+      -0.18000000715255737,
+      0.0,
+      -0.18000000715255737
+    ],
+    "max": [
+      0.18000000715255737,
+      0.30000001192092896,
+      0.18000000715255737
+    ]
+  },
+  "width": 0.36000001430511475,
+  "height": 0.30000001192092896,
+  "depth": 0.36000001430511475,
+  "max_width": 0.36000001430511475,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "e0d06227a7f766112bba9864a2d70c70cec2c5c49bf09a20fafb3b6be361f29d",
+  "source_sha256": "9ad24bbe57e5596fd4f46177fbd6192833d9e6e1e93eb4b0e3191b2a846cd247",
+  "method": "Feature-constrained sculpt fairing of all distance variants, locked drain and contact bands; warm ivory polished plastic with softened reflection.",
+  "blend_file": "assets/ceramic-refresh/props/bath_stool_lod_medium.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "9ad24bbe57e5596fd4f46177fbd6192833d9e6e1e93eb4b0e3191b2a846cd247",
+  "construction_input": {
+    "asset_id": "bath_stool_lod_medium",
+    "revision": "c132d40",
+    "sha256": "9ad24bbe57e5596fd4f46177fbd6192833d9e6e1e93eb4b0e3191b2a846cd247"
+  }
+}

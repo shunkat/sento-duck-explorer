@@ -19,6 +19,10 @@ SPEC.loader.exec_module(PATCH)
 MEASURE_SPEC = importlib.util.spec_from_file_location('world_measure', Path(__file__).with_name('measure-replaced-world.py'))
 MEASURE = importlib.util.module_from_spec(MEASURE_SPEC); MEASURE_SPEC.loader.exec_module(MEASURE)
 ROOT = Path(__file__).resolve().parents[1]
+# The one-off v03 producer expects the original single-atlas visitors. Runtime
+# models can evolve independently; this checked-in snapshot keeps its fixtures
+# at the format/revision that the historical producer actually accepts.
+HISTORICAL_MODELS = ROOT / 'assets/ceramic-refresh/baseline'
 
 
 class BackgroundNpcReplacementTests(unittest.TestCase):
@@ -30,7 +34,7 @@ class BackgroundNpcReplacementTests(unittest.TestCase):
         for role in PATCH.NEAR_LIMITS:
             for suffix in ('', '_lod_far'):
                 name = role + suffix + '.glb'
-                shutil.copyfile(ROOT / 'public/models' / name, self.models / name)
+                shutil.copyfile(HISTORICAL_MODELS / name, self.models / name)
         # This suite exercises the historical three-role replacement producer.
         # Later appearance variants use their own producer and preservation tests.
         self.world = ROOT / 'assets/sento_environment/blend/sento_environment__v03.glb'

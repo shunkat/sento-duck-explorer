@@ -23,10 +23,12 @@ describe("production soap", () => {
   it("loads the integrated sculpted bar within its unchanged dimensions, origin and source budget", async () => {
     const bytes = file(ENVIRONMENT_MODEL_URLS.soap!);
     const asset = JSON.parse(readFileSync(new URL("../assets/manifest.json", import.meta.url), "utf8")).assets.soap;
+    const production = JSON.parse(readFileSync(new URL("../assets/ceramic-refresh/props/soap.json", import.meta.url), "utf8"));
     expect(createHash("sha256").update(bytes).digest("hex"))
-      .toBe("8875676814433e81ddb46cda32be494a5cc047aa6462064fdefe33ec3e763c45");
+      .toBe(production.sha256);
+    expect(production.source_sha256).toBe("8875676814433e81ddb46cda32be494a5cc047aa6462064fdefe33ec3e763c45");
     expect(asset.measured.sha256).toBe(createHash("sha256").update(bytes).digest("hex"));
-    expect(bytes.length).toBe(8928);
+    expect(bytes.length).toBe(production.glb_bytes);
     expect(bytes.length).toBe(asset.measured.glb_bytes);
     expect(asset.limits).toEqual({ triangles: 300, materials: 2, texture_px: 0, glb_mb: 0.05 });
     expect(bytes.length / 1_000_000).toBeLessThanOrEqual(asset.limits.glb_mb);
@@ -168,16 +170,18 @@ describe("production washing-station assets", () => {
 });
 
 describe("connected models (shoulder-view Req 6)", () => {
-  it("lists all three stage models and the milk bottle; the retired coin/key/hat are not loaded", () => {
+  it("lists all three stage models, the milk bottle and the approved key reused for the shoe locker", () => {
     expect(Object.keys(CHARACTER_MODEL_URLS)).toEqual(["duck", "child", "adult"]);
-    expect(ITEM_MODEL_URLS).toEqual({ milk_bottle: MILK_MODEL_URL });
+    expect(ITEM_MODEL_URLS).toEqual({ milk_bottle: MILK_MODEL_URL, shoe_key: "models/sauna_key.glb" });
     expect(MILK_MODEL_URL).toBe("models/milk_bottle.glb");
   });
 
   it("the milk bottle GLB meets its asset contract: size, origin, triangles, materials, hash", async () => {
     const b = file(MILK_MODEL_URL);
-    expect(b.length).toBe(43916);
-    expect(createHash("sha256").update(b).digest("hex")).toBe("cdc89960e175a49a8402b2e279eee0a245fd272096efc0c5c3712c0e5d7a8f93");
+    const production = JSON.parse(readFileSync(new URL("../assets/ceramic-refresh/props/milk_bottle.json", import.meta.url), "utf8"));
+    expect(b.length).toBe(production.glb_bytes);
+    expect(createHash("sha256").update(b).digest("hex")).toBe(production.sha256);
+    expect(production.source_sha256).toBe("cdc89960e175a49a8402b2e279eee0a245fd272096efc0c5c3712c0e5d7a8f93");
     const root = await parse(b);
     const box = new Box3().setFromObject(root);
     const s = box.getSize(new Vector3());
@@ -239,7 +243,8 @@ describe("connected models (shoulder-view Req 6)", () => {
       nodes: { name?: string; translation?: number[] }[];
       meshes: { primitives: { indices: number }[] }[];
       accessors: { count: number }[];
-      materials: object[];
+      materials: { pbrMetallicRoughness: { baseColorTexture: { index: number }; metallicRoughnessTexture: { index: number } } }[];
+      textures: { source: number }[];
       buffers: { uri?: string }[];
       images: { uri?: string; bufferView: number; mimeType: string }[];
       bufferViews: { byteOffset?: number; byteLength: number }[];
@@ -248,7 +253,7 @@ describe("connected models (shoulder-view Req 6)", () => {
     const names = g.nodes.map((n) => n.name);
     for (const name of [id, "outfit_clothed", "outfit_bath", "socket_hand_r", "socket_label"]) expect(names).toContain(name);
     expect(g.materials).toHaveLength(2);
-    expect(g.images).toHaveLength(2);
+    expect(g.images).toHaveLength(4); // Each outfit has an albedo and its own surface roughness map.
     expect(g.buffers.every((buffer) => buffer.uri === undefined)).toBe(true);
     const triangles = g.meshes.flatMap((mesh) => mesh.primitives).reduce((n, p) => n + g.accessors[p.indices]!.count / 3, 0);
     expect(triangles).toBeLessThanOrEqual(12000);
@@ -258,8 +263,18 @@ describe("connected models (shoulder-view Req 6)", () => {
       expect(img.uri).toBeUndefined();
       expect(img.mimeType).toBe("image/png");
       const imageStart = binaryStart + (g.bufferViews[img.bufferView]!.byteOffset ?? 0);
-      expect(b.readUInt32BE(imageStart + 16)).toBe(1024);
-      expect(b.readUInt32BE(imageStart + 20)).toBe(1024);
+      const width = b.readUInt32BE(imageStart + 16), height = b.readUInt32BE(imageStart + 20);
+      expect([512, 1024]).toContain(width);
+      expect(height).toBe(width);
+    }
+    for (const material of g.materials) {
+      const pbr = material.pbrMetallicRoughness;
+      expect(pbr.baseColorTexture.index).not.toBe(pbr.metallicRoughnessTexture.index);
+      for (const [map, expectedSize] of [[pbr.baseColorTexture, 1024], [pbr.metallicRoughnessTexture, 512]] as const) {
+        const img = g.images[g.textures[map.index]!.source]!;
+        const imageStart = binaryStart + (g.bufferViews[img.bufferView]!.byteOffset ?? 0);
+        expect(b.readUInt32BE(imageStart + 16)).toBe(expectedSize);
+      }
     }
     if (id === "adult") {
       const carry = g.nodes.find((n) => n.name === "socket_carry")!.translation!;

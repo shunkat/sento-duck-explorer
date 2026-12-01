@@ -24,11 +24,19 @@
         "height": 0.2985098659992218,
         "width": 0.1918867826461792,
         "depth": 0.3024212270975113,
+        "max_width": 0.3024212270975113,
         "triangles": 7214,
-        "vertices": 4762,
+        "vertices": 4875,
         "materials": 2,
         "textures": 1,
-        "glb_bytes": 337204,
+        "images": 1,
+        "texture_px": 1024,
+        "image_sizes": [
+          [
+            1024,
+            1024
+          ]
+        ],
         "bounds": {
           "min": [
             -0.09589888155460358,
@@ -41,12 +49,12 @@
             0.15113013982772827
           ]
         },
-        "sha256": "43d385d81d6f2e1f520972db33426ddaf64b33250ca89b9f50d33a14fa17b779",
-        "texture_px": 1024,
-        "glb_mb": 0.337204,
-        "measured_date": "2026-11-21",
-        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped",
-        "max_width": 0.3024212270975113
+        "glb_bytes": 340644,
+        "glb_mb": 0.340644,
+        "sha256": "2f10a39f04679f160e212acc62eac2752ddace0fa57d4139fed6b46ba99de62e",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "root_rule": "rootY = centerY - 0.15 (land 0.00, pond -0.05, carried 0.90)",
       "socket_positions": {
@@ -63,8 +71,8 @@
           "meaning": "label anchor above the equipped hat (provisional 0.46 m); empty excluded from mesh bounds"
         }
       },
-      "revision": "v04",
-      "notes": "v04: User-requested footless rubber duck. Removed legs/feet and faired the lower belly into a continuous rounded yellow underside. Head, eyes, beak, upper wing detail, texture and exact sockets retained. Actual GLB multi-view review and shape checks; normal-input play remains deferred."
+      "revision": "ceramic-v01",
+      "notes": "Source-derived rubber-body sculpt fairing removes torso reconstruction ripples while preserving face, footless underside and exact attachment sockets; separate glossy eyes and rubber clearcoat."
     },
     "hat_sauna_duck": {
       "stage": 2,
@@ -88,15 +96,23 @@
         "height": 0.16515982151031494,
         "width": 0.179438054561615,
         "depth": 0.179438054561615,
+        "max_width": 0.179438054561615,
         "triangles": 2064,
         "vertices": 1034,
         "materials": 1,
-        "textures": 0,
-        "glb_bytes": 38676,
+        "textures": 1,
+        "images": 1,
+        "texture_px": 256,
+        "image_sizes": [
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.0897190272808075,
-            0.0,
+            0,
             -0.0897190272808075
           ],
           "max": [
@@ -105,15 +121,15 @@
             0.0897190272808075
           ]
         },
-        "sha256": "e6362a9bdffa39b987d30540dbc8bce061b6c867bdddee563ebd0a1bcba7bce6",
-        "texture_px": 0,
-        "glb_mb": 0.038676,
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB",
-        "base_diameter": 0.179438054561615
+        "glb_bytes": 68316,
+        "glb_mb": 0.068316,
+        "sha256": "ffeda84d10cbfcb7aacc9a0353cb4cf842be1cbd05a2d175cdd6a1939fd4d207",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "revision": "v02",
-      "notes": "v02: Uniform source scale; measured inner/outer profile retopology and source-fitted hanging loop; retained hollow interior. Fixed-condition asset comparison and separate material critique; Crew B code review and deferred game-lighting/play checks remain pending."
+      "revision": "ceramic-v01",
+      "notes": "Retained hollow fitted profile, smoothed crown transitions and packed tangent-space fibre normal with cloth sheen."
     },
     "bath_section_kit": {
       "stage": 2,
@@ -167,88 +183,52 @@
         "bath"
       ],
       "measured": {
-        "height": 1.1999963521957397,
-        "width": 0.6183794736862183,
-        "depth": 0.4132547378540039,
+        "height": 1.1999963791015151,
+        "width": 0.6183793908871329,
+        "depth": 0.4132547393536413,
+        "max_width": 0.6183793908871329,
         "triangles": 11200,
-        "vertices": 8888,
+        "vertices": 8905,
         "materials": 2,
-        "textures": 2,
-        "glb_bytes": 906716,
+        "textures": 4,
+        "images": 4,
+        "texture_px": 1024,
+        "image_sizes": [
+          [
+            1024,
+            1024
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            512,
+            512
+          ]
+        ],
         "bounds": {
           "min": [
-            -0.30918973684310913,
-            0.0,
-            -0.20662736892700195
+            -0.30918975174523816,
+            -2.6679847309866634e-08,
+            -0.20662735926059123
           ],
           "max": [
-            0.30918973684310913,
-            1.1999963521957397,
-            0.20662736892700195
+            0.3091896391418948,
+            1.199996352421668,
+            0.2066273800930501
           ]
         },
-        "sha256": "32e09215c68721545ff240b57927d53f29e01b896c865b04e2529d6d3034ca88",
-        "texture_px": 1024,
-        "glb_mb": 0.906716,
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported rigged GLB, rest-pose geometry preserved",
-        "variants": {
-          "outfit_bath": {
-            "bounds": {
-              "min": [
-                -0.3084936738014221,
-                0.0,
-                -0.20662736892700195
-              ],
-              "max": [
-                0.3074663281440735,
-                1.1999963521957397,
-                0.20662736892700195
-              ]
-            },
-            "triangles": 5600,
-            "shoulder_band_y": [
-              0.64,
-              0.8
-            ],
-            "shoulder_width": 0.4536827504634857,
-            "hand_nearest_vertex_distance": 0.003301549928099702,
-            "nonmanifold_edges_after_uv_seam_weld": 0,
-            "head_triangles": 3046
-          },
-          "outfit_clothed": {
-            "bounds": {
-              "min": [
-                -0.30918973684310913,
-                0.0,
-                -0.20662736892700195
-              ],
-              "max": [
-                0.30918973684310913,
-                1.1999963521957397,
-                0.20662736892700195
-              ]
-            },
-            "triangles": 5600,
-            "shoulder_band_y": [
-              0.64,
-              0.8
-            ],
-            "shoulder_width": 0.4624243676662445,
-            "hand_nearest_vertex_distance": 0.003298384146525936,
-            "nonmanifold_edges_after_uv_seam_weld": 0,
-            "head_triangles": 2977
-          }
-        },
-        "shoulder_width": 0.4624243676662445,
-        "shoulder_width_range": [
-          0.4536827504634857,
-          0.4624243676662445
-        ],
-        "shoulder_measurement": "Outer upper-arm and shoulder silhouette in recorded variant Y band",
-        "triangles_per_visible_variant": 5600,
-        "materials_per_visible_variant": 1,
-        "bones": 13
+        "glb_bytes": 955540,
+        "glb_mb": 0.95554,
+        "sha256": "b01c51ab0d2edaa567082524feafd4d0fb3668ba8cb953a390525b5b6b2ff544",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "outfit_nodes": {
         "clothed": "outfit_clothed",
@@ -270,8 +250,8 @@
           "meaning": "label anchor above the head; excluded from mesh bounds"
         }
       },
-      "revision": "v03",
-      "notes": "v03: Preserve v02 geometry and add source-space weighted shared skeleton. Preserve v02 embedded PNG bytes. Actual skinned-vertex, attachment and game-render checks recorded in docs/human-face-walk-verification.md; full normal-input play remains deferred.",
+      "revision": "ceramic-v01",
+      "notes": "Preserved skinned hero geometry and UVs; material-aware roughness atlases",
       "animation_status": "Distance-driven skeletal walking in view code; stop/held-arm constraints and support-foot height correction. No baked glTF clips; authored drying/pickup/carry transitions remain open."
     },
     "adult": {
@@ -302,88 +282,52 @@
         "bath"
       ],
       "measured": {
-        "height": 1.7001031637191772,
-        "width": 0.7722078561782837,
-        "depth": 0.548681378364563,
+        "height": 1.700103602292147,
+        "width": 0.7722074171950424,
+        "depth": 0.5486820125596268,
+        "max_width": 0.7722074171950424,
         "triangles": 11600,
-        "vertices": 8979,
+        "vertices": 9000,
         "materials": 2,
-        "textures": 2,
-        "glb_bytes": 960660,
+        "textures": 4,
+        "images": 4,
+        "texture_px": 1024,
+        "image_sizes": [
+          [
+            1024,
+            1024
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            512,
+            512
+          ]
+        ],
         "bounds": {
           "min": [
-            -0.38610392808914185,
-            0.0,
-            -0.2743406891822815
+            -0.3861035423965371,
+            -4.405990112474328e-07,
+            -0.2743406623627991
           ],
           "max": [
-            0.38610392808914185,
-            1.7001031637191772,
-            0.2743406891822815
+            0.3861038747985053,
+            1.7001031616931357,
+            0.2743413501968277
           ]
         },
-        "sha256": "0ec65252a0554fcefcf36b55d3871788367440e215d40fb8040fbbf691bcb867",
-        "texture_px": 1024,
-        "glb_mb": 0.96066,
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported rigged GLB, rest-pose geometry preserved",
-        "variants": {
-          "outfit_clothed": {
-            "bounds": {
-              "min": [
-                -0.38610392808914185,
-                0.0,
-                -0.2743406891822815
-              ],
-              "max": [
-                0.38610392808914185,
-                1.7001031637191772,
-                0.2743406891822815
-              ]
-            },
-            "triangles": 5800,
-            "shoulder_band_y": [
-              1.15,
-              1.25
-            ],
-            "shoulder_width": 0.656090259552002,
-            "hand_nearest_vertex_distance": 0.008024517531400394,
-            "nonmanifold_edges_after_uv_seam_weld": 0,
-            "head_triangles": 2218
-          },
-          "outfit_bath": {
-            "bounds": {
-              "min": [
-                -0.384249210357666,
-                0.0,
-                -0.2743406891822815
-              ],
-              "max": [
-                0.3806253671646118,
-                1.7001031637191772,
-                0.2743406891822815
-              ]
-            },
-            "triangles": 5800,
-            "shoulder_band_y": [
-              1.15,
-              1.25
-            ],
-            "shoulder_width": 0.6565626859664917,
-            "hand_nearest_vertex_distance": 0.008024517531400394,
-            "nonmanifold_edges_after_uv_seam_weld": 0,
-            "head_triangles": 2299
-          }
-        },
-        "shoulder_width": 0.6565626859664917,
-        "shoulder_width_range": [
-          0.656090259552002,
-          0.6565626859664917
-        ],
-        "shoulder_measurement": "Outer upper-arm and shoulder silhouette in recorded variant Y band",
-        "triangles_per_visible_variant": 5800,
-        "materials_per_visible_variant": 1,
-        "bones": 13
+        "glb_bytes": 1010100,
+        "glb_mb": 1.0101,
+        "sha256": "81d41bb4557bd221ce48e29b4411b96811ac2390409eabfa18392259ca41168e",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "socket_positions": {
         "socket_carry": {
@@ -412,8 +356,8 @@
       "default_outfit": "clothed",
       "visibility_policy": "Exactly one outfit mesh visible before first draw; both share one 13-bone skeleton.",
       "animation_status": "Distance-driven skeletal walking in view code; stop/held-arm constraints and support-foot height correction. No baked glTF clips; authored drying/pickup/carry transitions remain open.",
-      "revision": "v03",
-      "notes": "v03: Preserve v02 geometry and add source-space weighted shared skeleton. Correct face UV allocation and ear mask; rebake both 1024-square outfit textures. Actual skinned-vertex, attachment and game-render checks recorded in docs/human-face-walk-verification.md; full normal-input play remains deferred."
+      "revision": "ceramic-v01",
+      "notes": "Preserved skinned hero geometry and UVs; material-aware roughness atlases"
     },
     "bath_stool": {
       "stage": 2,
@@ -432,21 +376,20 @@
       "sockets": [],
       "measured": {
         "height": 0.30000001192092896,
-        "max_width": 0.36000001430511475,
         "width": 0.36000001430511475,
         "depth": 0.36000001430511475,
+        "max_width": 0.36000001430511475,
         "triangles": 4610,
         "vertices": 2305,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "nonmanifold_edges": 0,
-        "glb_bytes": 84676,
-        "glb_mb": 0.084676,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.18000000715255737,
-            0.0,
+            0,
             -0.18000000715255737
           ],
           "max": [
@@ -455,20 +398,15 @@
             0.18000000715255737
           ]
         },
-        "sha256": "1df13475185623882db1d63d99cc52f9ebff03cc40d62fb5136672a4f7515e55",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB",
-        "center_drain_clear": true,
-        "separate_legs_below_14cm": 4,
-        "foot_contact_heights_m": [
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "glb_bytes": 84392,
+        "glb_mb": 0.084392,
+        "sha256": "ccd472fd620392e82da86d2a5ecd8878125b262afe54a796d3e27c86ee1631df",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "v02 source-derived supported retopology, separate detail master, curvature-aware simplification and transferred normals. Fixed-condition visual comparison and separate material critique; local runtime candidate. Crew B code review and deferred in-game appearance checks remain pending.",
-      "revision": "v02"
+      "notes": "Feature-constrained sculpt fairing of all distance variants, locked drain and contact bands; warm ivory polished plastic with softened reflection.",
+      "revision": "ceramic-v01"
     },
     "wash_basin": {
       "stage": 2,
@@ -486,45 +424,44 @@
       },
       "sockets": [],
       "measured": {
-        "height": 0.09051680564880371,
-        "max_width": 0.19999998807907104,
-        "width": 0.19999998807907104,
-        "depth": 0.19999998807907104,
-        "triangles": 2816,
-        "vertices": 1410,
+        "height": 0.09000000357627869,
+        "width": 0.20000000298023224,
+        "depth": 0.20000000298023224,
+        "max_width": 0.20000000298023224,
+        "triangles": 2688,
+        "vertices": 1346,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "nonmanifold_edges": 0,
-        "glb_bytes": 52320,
-        "glb_mb": 0.05232,
+        "image_sizes": [],
         "bounds": {
           "min": [
-            -0.09999999403953552,
-            0.0,
-            -0.09999999403953552
+            -0.10000000149011612,
+            0,
+            -0.10000000149011612
           ],
           "max": [
-            0.09999999403953552,
-            0.09051680564880371,
-            0.09999999403953552
+            0.10000000149011612,
+            0.09000000357627869,
+            0.10000000149011612
           ]
         },
-        "sha256": "29196b8bc4b62edec5f81a4831b183472f34f86cc2477ae1cd7653386be80111",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB",
-        "center_interior_floor_height_m": 0.00568467378616333,
-        "cavity_depth_m": 0.08483213186264038,
-        "center_floor_thickness_m": 0.00568467378616333
+        "glb_bytes": 66052,
+        "glb_mb": 0.066052,
+        "sha256": "252c9c24e566e737e51f3f45372cbc27cf79a981088df421951ca30d545f0f90",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "v02 source-derived supported retopology, separate detail master, curvature-aware simplification and transferred normals. Fixed-condition visual comparison and separate material critique; local runtime candidate. Crew B code review and deferred in-game appearance checks remain pending.",
-      "revision": "v02"
+      "notes": "Original revolved manufactured profile with thick rolled rim, continuous concave interior, supported heel and warm two-tone mould line; three authored LOD profiles.",
+      "revision": "ceramic-v01"
     },
     "bath_stool_lod_medium": {
       "stage": 2,
       "status": "exported",
       "parent_asset": "bath_stool",
-      "revision": "lod_v01",
+      "revision": "ceramic-v01",
       "limits": {
         "triangles": 1600,
         "materials": 1,
@@ -540,13 +477,13 @@
         "vertices": 800,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 30648,
-        "glb_mb": 0.030648,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.18000000715255737,
-            0.0,
+            0,
             -0.18000000715255737
           ],
           "max": [
@@ -555,17 +492,20 @@
             0.18000000715255737
           ]
         },
-        "sha256": "9ad24bbe57e5596fd4f46177fbd6192833d9e6e1e93eb4b0e3191b2a846cd247",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB"
+        "glb_bytes": 30216,
+        "glb_mb": 0.030216,
+        "sha256": "46dbb9ae6ee1cbca6161b6dba438ec11bc25924bee7c57207e6a25617ceaef3b",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Source-derived distance LOD; source geometry and metrics retained. Material QA accepted only with medium through 4.5 m and far beyond 4.5 m or Overview. Runtime registry and whole-environment acceptance pending."
+      "notes": "Feature-constrained sculpt fairing of all distance variants, locked drain and contact bands; warm ivory polished plastic with softened reflection."
     },
     "bath_stool_lod_far": {
       "stage": 2,
       "status": "exported",
       "parent_asset": "bath_stool",
-      "revision": "lod_v01",
+      "revision": "ceramic-v01",
       "limits": {
         "triangles": 1000,
         "materials": 1,
@@ -581,13 +521,13 @@
         "vertices": 500,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 19844,
-        "glb_mb": 0.019844,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.18000000715255737,
-            0.0,
+            0,
             -0.18000000715255737
           ],
           "max": [
@@ -596,17 +536,20 @@
             0.18000000715255737
           ]
         },
-        "sha256": "a1a03c2b128fd4405bc97ce12551acc6892681f93a16b80356fd762684acbff1",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB"
+        "glb_bytes": 19412,
+        "glb_mb": 0.019412,
+        "sha256": "137508a9b1df4601c7af6d45537e64c0b447ca41c62ba4d436b446a32d81598c",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Source-derived distance LOD; source geometry and metrics retained. Material QA accepted only with medium through 4.5 m and far beyond 4.5 m or Overview. Runtime registry and whole-environment acceptance pending."
+      "notes": "Feature-constrained sculpt fairing of all distance variants, locked drain and contact bands; warm ivory polished plastic with softened reflection."
     },
     "wash_basin_lod_medium": {
       "stage": 2,
       "status": "exported",
       "parent_asset": "wash_basin",
-      "revision": "lod_v01",
+      "revision": "ceramic-v01",
       "limits": {
         "triangles": 896,
         "materials": 1,
@@ -614,40 +557,43 @@
         "glb_mb": 0.05
       },
       "measured": {
-        "height": 0.09051680564880371,
-        "width": 0.19999998807907104,
-        "depth": 0.19999998807907104,
-        "max_width": 0.19999998807907104,
-        "triangles": 896,
-        "vertices": 450,
+        "height": 0.09000000357627869,
+        "width": 0.20000000298023224,
+        "depth": 0.20000000298023224,
+        "max_width": 0.20000000298023224,
+        "triangles": 832,
+        "vertices": 418,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 17580,
-        "glb_mb": 0.01758,
+        "image_sizes": [],
         "bounds": {
           "min": [
-            -0.09999999403953552,
-            0.0,
-            -0.09999999403953552
+            -0.10000000149011612,
+            0,
+            -0.10000000149011612
           ],
           "max": [
-            0.09999999403953552,
-            0.09051680564880371,
-            0.09999999403953552
+            0.10000000149011612,
+            0.09000000357627869,
+            0.10000000149011612
           ]
         },
-        "sha256": "7e56897fb6acbf2d736e68da15335d72f966dcdc4b292a9a42262ee5edcf260a",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB"
+        "glb_bytes": 21524,
+        "glb_mb": 0.021524,
+        "sha256": "181de5d0a76cab75dad697255913799e447aca5dfb8736d7e4139c55ee726609",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Source-derived distance LOD; source geometry and metrics retained. Material QA accepted only with medium through 4.5 m and far beyond 4.5 m or Overview. Runtime registry and whole-environment acceptance pending."
+      "notes": "Original revolved manufactured profile with thick rolled rim, continuous concave interior, supported heel and warm two-tone mould line; three authored LOD profiles."
     },
     "wash_basin_lod_far": {
       "stage": 2,
       "status": "exported",
       "parent_asset": "wash_basin",
-      "revision": "lod_v01",
+      "revision": "ceramic-v01",
       "limits": {
         "triangles": 384,
         "materials": 1,
@@ -655,40 +601,43 @@
         "glb_mb": 0.05
       },
       "measured": {
-        "height": 0.09051680564880371,
-        "width": 0.19999998807907104,
-        "depth": 0.19999998807907104,
-        "max_width": 0.19999998807907104,
-        "triangles": 384,
-        "vertices": 194,
+        "height": 0.09000000357627869,
+        "width": 0.20000000298023224,
+        "depth": 0.20000000298023224,
+        "max_width": 0.20000000298023224,
+        "triangles": 320,
+        "vertices": 162,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 8352,
-        "glb_mb": 0.008352,
+        "image_sizes": [],
         "bounds": {
           "min": [
-            -0.09999999403953552,
-            0.0,
-            -0.09999999403953552
+            -0.10000000149011612,
+            0,
+            -0.10000000149011612
           ],
           "max": [
-            0.09999999403953552,
-            0.09051680564880371,
-            0.09999999403953552
+            0.10000000149011612,
+            0.09000000357627869,
+            0.10000000149011612
           ]
         },
-        "sha256": "5640740cb9f79996b1443e994c16e3533a3c012bcef679d932e04e2efbd53468",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 LTS; reimported exported GLB"
+        "glb_bytes": 9224,
+        "glb_mb": 0.009224,
+        "sha256": "a6810108485abf6d84f23ff1ecf48dc777b5e5b5cb3163c4b150777115eaa9e3",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Source-derived distance LOD; source geometry and metrics retained. Material QA accepted only with medium through 4.5 m and far beyond 4.5 m or Overview. Runtime registry and whole-environment acceptance pending."
+      "notes": "Original revolved manufactured profile with thick rolled rim, continuous concave interior, supported heel and warm two-tone mould line; three authored LOD profiles."
     },
     "npc_staff": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "quaternius_universal_base",
-      "revision": "quaternius_v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 1600,
         "materials": 1,
@@ -703,14 +652,23 @@
         "triangles": 1593,
         "vertices": 851,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 512,
-        "glb_bytes": 84176,
-        "glb_mb": 0.084176,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.22932976484298706,
-            0.0,
+            0,
             -0.13794676959514618
           ],
           "max": [
@@ -719,17 +677,20 @@
             0.13794676959514618
           ]
         },
-        "sha256": "e479a4a9012e7de52216087cd18a706376e274f15589e576e473449110eac926",
-        "measured_date": "2026-11-21",
-        "tool": "Actual glTF binary attributes and world-space triangle measurements; Blender reimport review"
+        "glb_bytes": 92244,
+        "glb_mb": 0.092244,
+        "sha256": "9e0ac39f2a4ab525c7c4308c66e79f914a9c4ce3c3fb2000b05dec42a03ca3ee",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Independent Quaternius CC0 source; project modifications MIT. Actual exported geometry, multi-view review and source preservation recorded in assets/sento_visitors. Static background adult; no playable father geometry reused. Seven existing world placements retain their transforms."
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_bath_standing": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "quaternius_universal_base",
-      "revision": "quaternius_v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 1600,
         "materials": 1,
@@ -744,14 +705,23 @@
         "triangles": 1594,
         "vertices": 847,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 512,
-        "glb_bytes": 83996,
-        "glb_mb": 0.083996,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.22558753192424774,
-            0.0,
+            0,
             -0.13539397716522217
           ],
           "max": [
@@ -760,17 +730,20 @@
             0.13539397716522217
           ]
         },
-        "sha256": "0446e67bb93dbb2e0307b77732a490f96d654477d6dbf2bbae39fb753dc162cb",
-        "measured_date": "2026-11-21",
-        "tool": "Actual glTF binary attributes and world-space triangle measurements; Blender reimport review"
+        "glb_bytes": 91192,
+        "glb_mb": 0.091192,
+        "sha256": "40723ddde411b0bc1c7024a2267f3ff3ca8ecae266c6ceda5f77349d06735e5a",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Independent Quaternius CC0 source; project modifications MIT. Actual exported geometry, multi-view review and source preservation recorded in assets/sento_visitors. Static background adult; no playable father geometry reused. Seven existing world placements retain their transforms."
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_seated": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "quaternius_universal_base",
-      "revision": "quaternius_v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 1800,
         "materials": 1,
@@ -785,14 +758,23 @@
         "triangles": 1794,
         "vertices": 972,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 512,
-        "glb_bytes": 89504,
-        "glb_mb": 0.089504,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.24399366974830627,
-            0.0,
+            0,
             0.025318093597888947
           ],
           "max": [
@@ -801,18 +783,21 @@
             0.6146818995475769
           ]
         },
-        "sha256": "9580c0fdded4e8dd0a9c2559eeae16af2d2c8f75aa7011d3f009567ac781be57",
-        "measured_date": "2026-11-21",
-        "tool": "Actual glTF binary attributes and world-space triangle measurements; Blender reimport review"
+        "glb_bytes": 96724,
+        "glb_mb": 0.096724,
+        "sha256": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Independent Quaternius CC0 source; project modifications MIT. Actual exported geometry, multi-view review and source preservation recorded in assets/sento_visitors. Static background adult; no playable father geometry reused. Seven existing world placements retain their transforms.",
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained.",
       "origin": "Existing bench placement frame; floor Y=0 and +Z forward offset for actual seat-board clearance. Do not recenter."
     },
     "npc_staff_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_staff",
-      "revision": "quaternius_v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 600,
         "materials": 1,
@@ -827,14 +812,23 @@
         "triangles": 593,
         "vertices": 351,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 512,
-        "glb_bytes": 62448,
-        "glb_mb": 0.062448,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.22802188992500305,
-            0.0,
+            0,
             -0.14741021394729614
           ],
           "max": [
@@ -843,17 +837,20 @@
             0.13794676959514618
           ]
         },
-        "sha256": "dbb8deaf1319f0c330185d7fb83e39167c1172481f837145d683faed5ba4c3bc",
-        "measured_date": "2026-11-21",
-        "tool": "Actual glTF binary attributes and world-space triangle measurements; Blender reimport review"
+        "glb_bytes": 70592,
+        "glb_mb": 0.070592,
+        "sha256": "04eaef1586a9411db3ae571260da5d47698abd6388560a017bf173491cf019e4",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Independent Quaternius CC0 source; project modifications MIT. Actual exported geometry, multi-view review and source preservation recorded in assets/sento_visitors. Distant use only beyond 6m camera-to-center or Overview; same atlas and authored frame as near."
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_bath_standing_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_bath_standing",
-      "revision": "quaternius_v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 600,
         "materials": 1,
@@ -868,14 +865,23 @@
         "triangles": 594,
         "vertices": 347,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 512,
-        "glb_bytes": 62284,
-        "glb_mb": 0.062284,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.22430099546909332,
-            0.0,
+            0,
             -0.14484114944934845
           ],
           "max": [
@@ -884,17 +890,20 @@
             0.13539397716522217
           ]
         },
-        "sha256": "d2bc8e2d2920d9d068ddd95772e9d516ff56bda17c87ab8004913b484dbd4bbe",
-        "measured_date": "2026-11-21",
-        "tool": "Actual glTF binary attributes and world-space triangle measurements; Blender reimport review"
+        "glb_bytes": 69556,
+        "glb_mb": 0.069556,
+        "sha256": "546af63a42532a22684a2c328f1a69780c3c0ef871669a78e8d6f23a14cf28d9",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Independent Quaternius CC0 source; project modifications MIT. Actual exported geometry, multi-view review and source preservation recorded in assets/sento_visitors. Distant use only beyond 6m camera-to-center or Overview; same atlas and authored frame as near."
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_seated_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_seated",
-      "revision": "quaternius_v01",
+      "revision": "human-neck-v01",
       "limits": {
         "triangles": 600,
         "materials": 1,
@@ -907,16 +916,25 @@
         "depth": 0.5783245470374823,
         "max_width": 0.5783245470374823,
         "triangles": 594,
-        "vertices": 552,
+        "vertices": 582,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 512,
-        "glb_bytes": 69144,
-        "glb_mb": 0.069144,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.2299054116010666,
-            0.0,
+            0,
             0.022772083058953285
           ],
           "max": [
@@ -925,17 +943,20 @@
             0.6010966300964355
           ]
         },
-        "sha256": "df793665d019e376347ddc5105e93d0961d3b1f0568c8530c2971d5dade1e8e4",
-        "measured_date": "2026-11-21",
-        "tool": "Actual glTF binary attributes and world-space triangle measurements; Blender reimport review"
+        "glb_bytes": 77396,
+        "glb_mb": 0.077396,
+        "sha256": "751036ca369d6fe7ad9f840dd5b4ef5f992fa62bd1e40abc4f8c332927b5a73f",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Independent Quaternius CC0 source; project modifications MIT. Actual exported geometry, multi-view review and source preservation recorded in assets/sento_visitors. Distant use only beyond 6m camera-to-center or Overview; same atlas and authored frame as near.",
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained.",
       "origin": "Existing bench placement frame; floor Y=0 and +Z forward offset for actual seat-board clearance. Do not recenter."
     },
     "soap": {
       "stage": 3,
       "status": "exported",
-      "revision": "v02-handoff",
+      "revision": "ceramic-v01",
       "parent_asset": "sento_environment",
       "limits": {
         "triangles": 300,
@@ -952,13 +973,13 @@
         "vertices": 222,
         "materials": 2,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 8928,
-        "glb_mb": 0.008928,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.15000000596046448,
-            0.0,
+            0,
             -0.09000000357627869
           ],
           "max": [
@@ -967,22 +988,25 @@
             0.09000000357627869
           ]
         },
-        "sha256": "8875676814433e81ddb46cda32be494a5cc047aa6462064fdefe33ec3e763c45",
-        "measured_date": "2026-11-23",
-        "tool": "Actual GLB binary accessors; Three.js regression (image-free); handoff generator Khronos glTF Blender I/O v4.3.47"
+        "glb_bytes": 9280,
+        "glb_mb": 0.00928,
+        "sha256": "7eb1d414f8261616448a9f6ffb13b359672d7a9dac75e7030661a235d482ec13",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "quality_record": "assets/sento_small_items/quality/soap-v02/integration.json",
-      "notes": "Local integration candidate: exact supplied Blender soap with unchanged metric frame. Editable mesh/material reimport retained in soap__v02_reimport.blend; original authoring history was not supplied. Final normal-input and game-view acceptance pending; see docs/blender-asset-rollout.md."
+      "notes": "Slightly concave manufactured shoulder and polished damp soap finish; original pressed top mark and exact slip-hazard visual frame preserved."
     },
     "towel": {
       "stage": 3,
       "status": "exported",
-      "revision": "v01",
+      "revision": "ceramic-v01",
       "parent_asset": "sento_environment",
       "limits": {
         "triangles": 350,
         "materials": 2,
-        "texture_px": 0,
+        "texture_px": 256,
         "glb_mb": 0.05
       },
       "measured": {
@@ -991,16 +1015,21 @@
         "depth": 0.18000000715255737,
         "max_width": 0.25999999046325684,
         "triangles": 296,
-        "vertices": 194,
+        "vertices": 325,
         "materials": 2,
-        "textures": 0,
-        "texture_px": 0,
-        "glb_bytes": 8536,
-        "glb_mb": 0.008536,
+        "textures": 2,
+        "images": 1,
+        "texture_px": 256,
+        "image_sizes": [
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.12999999523162842,
-            0.0,
+            0,
             -0.09000000357627869
           ],
           "max": [
@@ -1009,15 +1038,19 @@
             0.09000000357627869
           ]
         },
-        "sha256": "6e62f7d6670f3dcacb256c473bf5f0524c6acec6afc188e90bf81eff34913af2",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 actual GLB reimport"
-      }
+        "glb_bytes": 44660,
+        "glb_mb": 0.04466,
+        "sha256": "b9a1aa897fb4b81dcf3430c40b1d320cb7998a85176f8eb13d58736f1d5363b1",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+      },
+      "notes": "Re-sculpted folded cloth crown and hems; physically scaled UVs, packed interlaced cotton normal and cloth sheen."
     },
     "coin_500": {
       "stage": 3,
       "status": "exported",
-      "revision": "v01",
+      "revision": "ceramic-v01",
       "parent_asset": "quaternius_coin",
       "limits": {
         "triangles": 650,
@@ -1034,13 +1067,13 @@
         "vertices": 432,
         "materials": 2,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 16264,
-        "glb_mb": 0.016264,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.10000000149011612,
-            0.0,
+            0,
             -0.10000000149011612
           ],
           "max": [
@@ -1049,15 +1082,19 @@
             0.10000000149011612
           ]
         },
-        "sha256": "dbe1edb0df17fc89c2cf0bda731cfffc0d34532354e8c3189c6e80e0e9cca728",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 actual GLB reimport"
-      }
+        "glb_bytes": 16360,
+        "glb_mb": 0.01636,
+        "sha256": "d649fa280b9b2f8279c8e6dfd02197a71638fca35dfe27c053336adb5f2ecde5",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+      },
+      "notes": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Retired collectible, not reactivated in gameplay."
     },
     "sauna_key": {
       "stage": 3,
       "status": "exported",
-      "revision": "v01",
+      "revision": "ceramic-v01",
       "parent_asset": "quaternius_key",
       "limits": {
         "triangles": 500,
@@ -1074,13 +1111,13 @@
         "vertices": 530,
         "materials": 1,
         "textures": 0,
+        "images": 0,
         "texture_px": 0,
-        "glb_bytes": 21348,
-        "glb_mb": 0.021348,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.09000000357627869,
-            0.0,
+            0,
             -0.03999999910593033
           ],
           "max": [
@@ -1089,23 +1126,27 @@
             0.03999999910593033
           ]
         },
-        "sha256": "af26205e80c9ecb4a850e01c1c8169ddecc01858cffa449835587e4eed5a217a",
-        "measured_date": "2026-11-21",
-        "tool": "Blender 5.2.4 actual GLB reimport"
-      }
+        "glb_bytes": 21316,
+        "glb_mb": 0.021316,
+        "sha256": "6f5ce054f6e99f871d1d2935128c9bf09a5512bf89e56ab0296705ff77fcab20",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+      },
+      "notes": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Reused unchanged in the 2026-12-01 exploration route as the player's personal shoe-locker key on the garden hook; the retired paid-sauna key mechanic remains unused."
     },
     "sento_environment": {
       "stage": 3,
       "status": "exported",
-      "revision": "v05",
+      "revision": "human-neck-v01",
       "origin": "Identity root; authored world coordinates from LEVEL, not normalized",
       "limits": {
         "triangles": 22200,
         "architecture_triangles": 10000,
         "materials": 18,
-        "textures": 11,
+        "textures": 30,
         "texture_px": 2172,
-        "glb_mb": 7
+        "glb_mb": 9
       },
       "measured": {
         "height": 3.0399999916553497,
@@ -1113,14 +1154,113 @@
         "depth": 21.200000762939453,
         "max_width": 39.29999852180481,
         "triangles": 22064,
-        "architecture_triangles": 9907,
-        "npc_triangles": 12157,
-        "vertices": 29834,
+        "vertices": 29963,
         "materials": 17,
-        "textures": 11,
-        "texture_px": 2172,
-        "glb_bytes": 6850416,
-        "glb_mb": 6.850416,
+        "textures": 31,
+        "images": 25,
+        "texture_px": 1536,
+        "image_sizes": [
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            256,
+            256
+          ],
+          [
+            1536,
+            512
+          ],
+          [
+            1536,
+            512
+          ],
+          [
+            1536,
+            512
+          ]
+        ],
         "bounds": {
           "min": [
             -3.200000047683716,
@@ -1133,18 +1273,24 @@
             12.100000381469727
           ]
         },
-        "sha256": "98f43e692fa430c2595acdf7c879a004735b4d0bc1b503a00fa69889b6cdde46",
-        "measured_date": "2026-11-22",
-        "tool": "Actual v05 accessor-area measurement; both parent geometry/payload preservation; Blender reimport"
+        "glb_bytes": 8560196,
+        "glb_mb": 8.560196,
+        "sha256": "27b49962cbd576db8c7bd350231168935a3176017a97ef629b26d28ce7320bf3",
+        "finite_vertices": true,
+        "architecture_triangles": 9907,
+        "npc_triangles": 12157,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "layout_sha256": "01d4ef0eda8966fe87ec3ac4551bcce129bd697040ae6dd201a0cff50e9ceba8",
-      "quality_record": "assets/sento_environment/quality/measurements.json"
+      "quality_record": "assets/sento_environment/quality/measurements.json",
+      "notes": "Exact-payload integration of seven corrected NPC necks from the standalone Blender assets; all architecture, materials, textures, UVs, indices and node transforms retained."
     },
     "npc_bath_tattooed": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_bath_standing",
-      "revision": "tattoo_v01",
+      "revision": "human-neck-v01",
       "origin": "Parent standing visitor frame; bottom center, +Y up, +Z forward",
       "limits": {
         "triangles": 1600,
@@ -1158,12 +1304,21 @@
         "depth": 0.27078795433044434,
         "max_width": 0.4511750638484955,
         "triangles": 1594,
-        "vertices": 971,
+        "vertices": 975,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 1024,
-        "glb_bytes": 398704,
-        "glb_mb": 0.398704,
+        "image_sizes": [
+          [
+            1024,
+            1024
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.22558753192424774,
@@ -1176,18 +1331,21 @@
             0.13539397716522217
           ]
         },
-        "sha256": "83f2ea50218978cac3f16e78483ff04e4b187b822fc89308ea7094b7e3d8d040",
-        "measured_date": "2026-11-22",
-        "tool": "Actual indexed GLB triangle samples; native-pixel atlas comparison; Blender reimport"
+        "glb_bytes": 457328,
+        "glb_mb": 0.457328,
+        "sha256": "8b6ac16acf511928749066907fadfc43f8d0006e5a5c6b4fed1b7cc32608fa60",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "quality_record": "assets/sento_visitors/tattoo/quality/measurements.json",
-      "notes": "Quaternius CC0 geometry; original project-generated tattoo art and material/UV modifications MIT. Shape/normals unchanged; shared1024 atlas preserves native face pixels."
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "npc_bath_tattooed_lod_far": {
       "stage": 3,
       "status": "exported",
       "parent_asset": "npc_bath_standing_lod_far",
-      "revision": "tattoo_v01",
+      "revision": "human-neck-v01",
       "origin": "Parent standing visitor frame; bottom center, +Y up, +Z forward",
       "limits": {
         "triangles": 600,
@@ -1201,12 +1359,21 @@
         "depth": 0.2802351266145706,
         "max_width": 0.44860193133354187,
         "triangles": 594,
-        "vertices": 401,
+        "vertices": 405,
         "materials": 1,
-        "textures": 1,
+        "textures": 2,
+        "images": 2,
         "texture_px": 1024,
-        "glb_bytes": 374692,
-        "glb_mb": 0.374692,
+        "image_sizes": [
+          [
+            1024,
+            1024
+          ],
+          [
+            256,
+            256
+          ]
+        ],
         "bounds": {
           "min": [
             -0.22430099546909332,
@@ -1219,17 +1386,20 @@
             0.13539397716522217
           ]
         },
-        "sha256": "bea4ad32b9285f36b00dac523550ab7c7e7b65701a7e9f04ae051f92aa9572a3",
-        "measured_date": "2026-11-22",
-        "tool": "Actual indexed GLB triangle samples; native-pixel atlas comparison; Blender reimport"
+        "glb_bytes": 433324,
+        "glb_mb": 0.433324,
+        "sha256": "e207e47444363c60e1087a5dd2dc25cb1474e1d26c431a489094c2daafdb1e3c",
+        "finite_vertices": true,
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
       "quality_record": "assets/sento_visitors/tattoo/quality/measurements.json",
-      "notes": "Quaternius CC0 geometry; original project-generated tattoo art and material/UV modifications MIT. Shape/normals unchanged; shared1024 atlas preserves native face pixels. Distant use only beyond6m or Overview."
+      "notes": "Localized smooth neck narrowing in Blender; matching near/far profiles; exact UVs, textures, topology, head/hand shapes and placement envelope retained."
     },
     "milk_bottle": {
       "stage": 3,
       "status": "exported",
-      "revision": "v01",
+      "revision": "ceramic-v01",
       "source": "Original project-authored mesh",
       "method": "Original authored lathed profile, continuous closed body and paper closure; vertex-colored opaque PBR materials",
       "license": "MIT",
@@ -1255,10 +1425,21 @@
         "glb_mb": 0.1
       },
       "measured": {
+        "height": 0.20000000298023224,
+        "width": 0.07199999690055847,
+        "depth": 0.07199999690055847,
+        "max_width": 0.07199999690055847,
+        "triangles": 1340,
+        "vertices": 937,
+        "materials": 2,
+        "textures": 0,
+        "images": 0,
+        "texture_px": 0,
+        "image_sizes": [],
         "bounds": {
           "min": [
             -0.035999998450279236,
-            0.0,
+            0,
             -0.035999998450279236
           ],
           "max": [
@@ -1267,33 +1448,14 @@
             0.035999998450279236
           ]
         },
-        "width": 0.07199999690055847,
-        "height": 0.20000000298023224,
-        "depth": 0.07199999690055847,
-        "max_width": 0.07199999690055847,
-        "triangles": 1340,
-        "vertices": 928,
-        "welded_vertices": 672,
-        "connected_components": 1,
-        "nonmanifold_edges_after_seam_weld": 0,
-        "degenerate_faces": 0,
-        "signed_volume_m3": 0.0006725263746513569,
+        "glb_bytes": 44240,
+        "glb_mb": 0.04424,
+        "sha256": "dff130719e43aaedcae28725d03b094e99594f82c0cf751cc9117194127aa83b",
         "finite_vertices": true,
-        "bottom_contact_y_m": 0.0,
-        "origin_bottom_center": true,
-        "front_thumb_edge_gltf_positive_z": true,
-        "materials": 2,
-        "textures": 0,
-        "texture_px": 0,
-        "alpha_mode": "OPAQUE",
-        "external_uris": 0,
-        "private_metadata_markers": 0,
-        "glb_bytes": 43916,
-        "glb_mb": 0.043916,
-        "sha256": "cdc89960e175a49a8402b2e279eee0a245fd272096efc0c5c3712c0e5d7a8f93",
-        "measured_date": "2026-11-22",
-        "tool": "Blender 5.2.4 LTS actual exported GLB reimport"
-      }
+        "measured_date": "2026-12-01",
+        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+      },
+      "notes": "Fairer bottle shoulder and glass-coated milk body with separate matte paper seal; original continuous lathed shell and thumb edge preserved."
     }
   },
   "scene_limits": {

@@ -134,9 +134,9 @@ export class TouchUi {
     }
   }
   /** Action name of the current E target (Japanese, no key); a neutral label when there is none. */
-  setLabel(label: string | null): void {
+  setLabel(label: string | null, available = true): void {
     this.primary.textContent = label ?? "調べる";
-    this.primary.setAttribute("data-has-target", String(label !== null));
+    this.primary.setAttribute("data-has-target", String(label !== null && available));
   }
   /** Run and the human actions exist only for humans. */
   setStage(stage: CharacterId): void {

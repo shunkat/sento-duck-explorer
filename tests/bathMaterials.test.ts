@@ -21,7 +21,7 @@ function compiled(material: THREE.Material) {
   return shader;
 }
 
-describe("bath tile material pilot", () => {
+describe("bath tile surface integration", () => {
   it("shares refinements across world batches without changing source materials, geometry or other surfaces", () => {
     const bath = new BathMaterials(bounds());
     const source = tile("ceramic_teal");
@@ -110,7 +110,26 @@ describe("bath tile material pilot", () => {
     expect(compiled(wall.material).uniforms.sentoBathIsFloor!.value).toBe(0);
   });
 
-  it("matches the actual GLB tile-map contract used for the grout relief", () => {
+  it("preserves the authored PBR maps and coat while adding only local wetness", () => {
+    const material = new THREE.MeshPhysicalMaterial({ map: new THREE.Texture(),
+      normalMap: new THREE.Texture(), roughnessMap: new THREE.Texture(), roughness: .55,
+      clearcoat: .22, clearcoatRoughness: .18 });
+    material.name = "bath_floor";
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), material);
+    const bath = new BathMaterials(bounds());
+    bath.apply(mesh);
+    expect(mesh.material).toBeInstanceOf(THREE.MeshPhysicalMaterial);
+    expect(mesh.material.normalMap).toBe(material.normalMap);
+    expect(mesh.material.roughnessMap).toBe(material.roughnessMap);
+    expect(mesh.material.clearcoat).toBe(material.clearcoat);
+    const shader = compiled(mesh.material);
+    expect(shader.fragmentShader).not.toContain("float sentoBathHeight =");
+    expect(shader.fragmentShader).not.toContain("float sentoBathRoughness =");
+    expect(shader.fragmentShader).toContain("min(roughnessFactor, 0.18), sentoBathWet * sentoBathMask");
+    bath.dispose();
+  });
+
+  it("ships the actual GLB ceramic diffuse, normal and roughness maps with repeat UVs", () => {
     const bytes = readFileSync(new URL("../public/models/sento_environment.glb", import.meta.url));
     const jsonLength = bytes.readUInt32LE(12);
     const gltf = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString());
@@ -124,7 +143,9 @@ describe("bath tile material pilot", () => {
       expect(sampler.wrapS ?? 10497).toBe(10497);
       expect(sampler.wrapT ?? 10497).toBe(10497);
       expect(map.texCoord ?? 0).toBe(0);
-      expect(material.normalTexture).toBeUndefined();
+      expect(material.normalTexture.index).toBeTypeOf("number");
+      expect(material.pbrMetallicRoughness.metallicRoughnessTexture.index).toBeTypeOf("number");
+      expect(material.extensions.KHR_materials_clearcoat.clearcoatFactor).toBeGreaterThan(0);
       const image = gltf.images[texture.source];
       expect(image.mimeType).toBe("image/png");
       const view = gltf.bufferViews[image.bufferView];

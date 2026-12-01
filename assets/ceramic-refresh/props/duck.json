@@ -1,0 +1,41 @@
+{
+  "sha256": "2f10a39f04679f160e212acc62eac2752ddace0fa57d4139fed6b46ba99de62e",
+  "glb_bytes": 340644,
+  "glb_mb": 0.340644,
+  "triangles": 7214,
+  "vertices": 4875,
+  "materials": 2,
+  "textures": 1,
+  "images": 1,
+  "texture_px": 1024,
+  "bounds": {
+    "min": [
+      -0.09589888155460358,
+      0.0,
+      -0.15129108726978302
+    ],
+    "max": [
+      0.09598790109157562,
+      0.2985098659992218,
+      0.15113013982772827
+    ]
+  },
+  "width": 0.1918867826461792,
+  "height": 0.2985098659992218,
+  "depth": 0.3024212270975113,
+  "max_width": 0.3024212270975113,
+  "finite_vertices": true,
+  "measured_date": "2026-12-01",
+  "tool": "Blender 5.2.4 actual exported GLB reimport",
+  "blend_sha256": "32399d911e68f0794162c91b15b6c6d530b96510cb356760aa057bd5381db1bc",
+  "source_sha256": "43d385d81d6f2e1f520972db33426ddaf64b33250ca89b9f50d33a14fa17b779",
+  "method": "Source-derived rubber-body sculpt fairing removes torso reconstruction ripples while preserving face, footless underside and exact attachment sockets; separate glossy eyes and rubber clearcoat.",
+  "blend_file": "assets/ceramic-refresh/props/duck.blend",
+  "revision": "ceramic-refresh",
+  "replaced_asset_sha256": "43d385d81d6f2e1f520972db33426ddaf64b33250ca89b9f50d33a14fa17b779",
+  "construction_input": {
+    "asset_id": "duck",
+    "revision": "c132d40",
+    "sha256": "43d385d81d6f2e1f520972db33426ddaf64b33250ca89b9f50d33a14fa17b779"
+  }
+}

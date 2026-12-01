@@ -49,7 +49,7 @@ describe("shared water appearance", () => {
     expect(pond.uniforms.sentoWaterTime!.value).toBe(0);
   });
 
-  it("restricts the detailed normal and Fresnel response to the named bath's upper face", () => {
+  it("shades every vessel's upper face while restricting the moving wake to the named bath", () => {
     const bath = { minX: 1, minZ: 2, maxX: 8, maxZ: 9 };
     const appearance = new WaterAppearance(bath);
     const shader = compiled(appearance.material("bath", .9));
@@ -59,14 +59,30 @@ describe("shared water appearance", () => {
     expect(shader.uniforms.sentoHeroBounds!.value.x).toBe(1);
     expect(shader.vertexShader).toContain("vSentoWaterTop = normalize(mat3(modelMatrix) * normal).y;");
     expect(shader.fragmentShader).toContain("step(0.9, vSentoWaterTop)");
-    expect(shader.fragmentShader).toContain("normal = normalize(mix(normal, sentoWaveNormal, sentoHero));");
-    expect(shader.fragmentShader).toContain("roughnessFactor = mix(roughnessFactor, 0.22, sentoHero);");
-    expect(shader.fragmentShader).toContain("material.specularColorBlended = mix(material.specularColorBlended, vec3(0.02), sentoHero);");
+    expect(shader.fragmentShader).toContain("normal = normalize(mix(normal, sentoWaveNormal, sentoSurface));");
+    expect(shader.fragmentShader).toContain("if (sentoHero > 0.0 && wake.w > 0.0");
+    expect(shader.fragmentShader).toContain("material.specularColorBlended = mix(material.specularColorBlended, vec3(0.0204), sentoSurface);");
+    expect(shader.fragmentShader).toContain("diffuseColor.a *= mix(1.0, 0.58 + 0.42 * sentoFresnel, sentoSurface);");
     for (const kind of ["pond", "plunge"] as const) {
       expect(compiled(appearance.material(kind, .9)).uniforms.sentoHeroEnabled!.value).toBe(0);
     }
     for (const invalid of [undefined, { ...bath, maxX: -101 }, { ...bath, maxZ: Number.NaN }]) {
       expect(compiled(new WaterAppearance(invalid).material("bath", .9)).uniforms.sentoHeroEnabled!.value).toBe(0);
+    }
+  });
+
+  it("keeps wave scale in world metres with a calm plunge and filters distant wavelets", () => {
+    const appearance = new WaterAppearance();
+    const bath = compiled(appearance.material("bath", .9));
+    const plunge = compiled(appearance.material("plunge", .9));
+    const pond = compiled(appearance.material("pond", .75));
+    expect(plunge.uniforms.sentoWaveScale!.value).toBeLessThan(bath.uniforms.sentoWaveScale!.value);
+    expect(pond.uniforms.sentoWaveScale!.value).toBeGreaterThan(bath.uniforms.sentoWaveScale!.value);
+    for (const kind of ["bath", "plunge", "pond"] as const) {
+      const material = appearance.material(kind, .9);
+      expect(material.metalness).toBe(0);
+      expect(material.roughness).toBeLessThan(.2);
+      expect(compiled(material).fragmentShader).toContain("float footprint = max(length(dFdx(p)), length(dFdy(p)));");
     }
   });
 });

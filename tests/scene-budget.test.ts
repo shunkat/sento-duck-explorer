@@ -1,5 +1,5 @@
 // Real exported geometry and runtime visibility, without a GPU. This all-visible
-// material-pass bound does not claim to measure frame time or shadow rendering.
+// color + single-light shadow-pass bound does not claim to measure frame time.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
@@ -18,6 +18,7 @@ import { NPC_SLOTS } from "../src/view/backgroundNpcs";
 import { OVERVIEW, type Pose } from "../src/view/camera";
 import { deriveView } from "../src/view/deriveView";
 import { FacingTracker } from "../src/view/shoulder";
+import { CONTACT_SHADOW_LAYER } from "../src/view/shadowProxy";
 
 vi.mock("three", async () => {
   const actual = await vi.importActual<typeof import("three")>("three");
@@ -61,7 +62,11 @@ function triangleCounter(scene: THREE.Scene): () => number {
           // forceSinglePass is set. For multi-material meshes use the maximum.
           const passes = Math.max(1, ...materials.map(m =>
             m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass ? 2 : 1));
-          cost = (o.geometry.index?.count ?? o.geometry.getAttribute("position").count) / 3 * passes;
+          const triangles = (o.geometry.index?.count ?? o.geometry.getAttribute("position").count) / 3;
+          // Layer 0 is the player camera. Layer 1 is the one directional
+          // shadow camera; count every visible caster without frustum savings.
+          cost = triangles * ((o.layers.isEnabled(0) ? passes : 0)
+            + (o.castShadow && o.layers.isEnabled(CONTACT_SHADOW_LAYER) ? 1 : 0));
           if (o instanceof THREE.InstancedMesh) cost *= o.count;
         } else if (o instanceof THREE.Sprite) cost = 2;
         costs.set(o, cost);
@@ -97,8 +102,8 @@ describe("connected scene geometry budget", () => {
     const manifest = JSON.parse(readFileSync(new URL("../assets/manifest.json", import.meta.url), "utf8"));
     expect(manifest.scene_limits.stage2_triangles_drawn).toBe(LIMIT);
     // Fail rather than silently count placeholder geometry if promotion regresses.
-    // Growth version: the only item GLB is the milk bottle, shared by four separate pickups.
-    expect(Object.keys(ITEM_MODEL_URLS)).toEqual(["milk_bottle"]);
+    // Four bottle instances and the existing key reused at the garden hook.
+    expect(Object.keys(ITEM_MODEL_URLS)).toEqual(["milk_bottle", "shoe_key"]);
     for (const id of ["sento_environment", "soap", "towel", "bath_stool", "wash_basin",
       "bath_stool_lod_medium", "bath_stool_lod_far", "wash_basin_lod_medium", "wash_basin_lod_far",
       "npc_staff_lod_far", "npc_seated_lod_far", "npc_bath_standing_lod_far", "npc_bath_tattooed_lod_far", "npc_bath_standing"] as const) {
@@ -119,6 +124,16 @@ describe("connected scene geometry budget", () => {
     game.useModels(library);
     const internal = game as unknown as Internals;
     const { scene } = internal;
+    const shadowLights = scene.children.filter((o): o is THREE.DirectionalLight => o instanceof THREE.DirectionalLight && o.castShadow);
+    expect(shadowLights).toHaveLength(1);
+    expect(shadowLights[0]!.shadow.camera.layers.mask).toBe(1 << CONTACT_SHADOW_LAYER);
+    for (const id of CHARACTERS) {
+      const proxy = internal.chars[id].getObjectByName(`player_shadow_${id}`) as THREE.Mesh;
+      expect(proxy).toBeInstanceOf(THREE.Mesh);
+      expect(proxy.layers.isEnabled(0)).toBe(false);
+      expect(proxy.layers.isEnabled(CONTACT_SHADOW_LAYER)).toBe(true);
+      expect((proxy.material as THREE.Material).depthWrite).toBe(false);
+    }
     const guests = scene.getObjectByName("bath_visitors")!;
     expect(guests.children).toHaveLength(4);
     for (const guest of guests.children) {
@@ -286,7 +301,7 @@ describe("connected scene geometry budget", () => {
     const withTarget = triangleCounter(scene)() + 2 * sprites.length; // a sprite is one quad
     expect(withTarget - before).toBeGreaterThan(0);
     expect(withTarget, "worst camera + target ring and sprite").toBeLessThanOrEqual(LIMIT);
-    console.info("All-visible submitted triangles (material passes; no frustum culling):",
+    console.info("All-visible submitted triangles (color + shadow passes; no frustum culling):",
       JSON.stringify({ gridSamples, bounds, nearSamples, nearBounds, nearMaxima, candidates, totals }));
   }, 30_000);
 });

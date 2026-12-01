@@ -199,6 +199,27 @@ describe("labels", () => {
 // DOM structure and display
 // ---------------------------------------------------------------------------
 describe("MiniMap DOM", () => {
+  it("shows the garden key, then the shoe locker, and restores both from checkpoint state", () => {
+    const { host, map } = setup();
+    const state = freshState();
+    const key = byClass(host, "minimap-shoeKey");
+    const shoes = byClass(host, "minimap-shoeLocker");
+    expect(key).toHaveLength(2);
+    expect(shoes).toHaveLength(2);
+    map.update(state, 0);
+    expect(key.every(m => m.getAttribute("display") === null)).toBe(true);
+    expect(shoes.every(m => m.getAttribute("display") === "none")).toBe(true);
+    state.belongings.shoeKey = "held";
+    map.update(state, 0);
+    expect(key.every(m => m.getAttribute("display") === "none")).toBe(true);
+    expect(shoes.every(m => m.getAttribute("display") === null)).toBe(true);
+    state.belongings = { shoeKey: "used", shoes: "worn" };
+    map.update(state, 0);
+    expect(shoes.every(m => m.getAttribute("display") === "none")).toBe(true);
+    map.update(freshState(), 0);
+    expect(key.every(m => m.getAttribute("display") === null)).toBe(true);
+    expect(shoes.every(m => m.getAttribute("display") === "none")).toBe(true);
+  });
   it("builds a mini button, a labelled dialog and a large map with the expected hooks", () => {
     const { host, button, dialog, close } = setup();
     expect(one(button, "minimap-title").textContent).toBe("館内マップ");

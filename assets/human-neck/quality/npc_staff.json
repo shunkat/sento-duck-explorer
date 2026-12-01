@@ -1,0 +1,25 @@
+{
+  "asset": "npc_staff",
+  "source_revision": "39b55e0",
+  "source_sha256": "efa4e6bfcfd03e3b955461dadbea3bd18e2533c19599d80abd71cee318fbec6a",
+  "sha256": "9e0ac39f2a4ab525c7c4308c66e79f914a9c4ce3c3fb2000b05dec42a03ca3ee",
+  "glb_bytes": 92244,
+  "changed_vertices": 158,
+  "vertices": 851,
+  "triangles": 1593,
+  "max_displacement_m": 0.03184620404811685,
+  "neck_band_width_before_m": 0.18716563284397125,
+  "neck_band_width_after_m": 0.12410591728025733,
+  "bounds_preserved": true,
+  "non_geometry_payloads_identical": true,
+  "profile": [
+    1.215,
+    1.315,
+    1.385,
+    -0.035
+  ],
+  "blend": {
+    "file": "assets/human-neck/blend/npc_staff__neck_v01.blend",
+    "sha256": "971e10e631f5e3c739e4607d8e83c0d3da037f86b27fdc402446e27f13979c8d"
+  }
+}

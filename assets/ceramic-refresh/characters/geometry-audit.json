@@ -1,0 +1,215 @@
+{
+  "method": "Actual Three.js GLTFLoader; only texture decoding stubbed; actual image decoding verified by Blender reimport renders",
+  "models": {
+    "child": {
+      "bounds": {
+        "min": [
+          -0.30918975174523816,
+          -2.6679847309866634e-8,
+          -0.20662735926059123
+        ],
+        "max": [
+          0.3091896391418948,
+          1.199996352421668,
+          0.2066273800930501
+        ]
+      },
+      "width": 0.6183793908871329,
+      "height": 1.1999963791015151,
+      "depth": 0.4132547393536413,
+      "triangles": 11200,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 7.374914566819867e-8
+    },
+    "adult": {
+      "bounds": {
+        "min": [
+          -0.3861035423965371,
+          -4.405990112474328e-7,
+          -0.2743406623627991
+        ],
+        "max": [
+          0.3861038747985053,
+          1.7001031616931357,
+          0.2743413501968277
+        ]
+      },
+      "width": 0.7722074171950424,
+      "height": 1.700103602292147,
+      "depth": 0.5486820125596268,
+      "triangles": 11600,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 6.35209888887997e-7
+    },
+    "npc_staff": {
+      "bounds": {
+        "min": [
+          -0.22932976484298706,
+          0,
+          -0.13794676959514618
+        ],
+        "max": [
+          0.22932976484298706,
+          1.5999999046325684,
+          0.13794676959514618
+        ]
+      },
+      "width": 0.4586595296859741,
+      "height": 1.5999999046325684,
+      "depth": 0.27589353919029236,
+      "triangles": 1593,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_staff_lod_far": {
+      "bounds": {
+        "min": [
+          -0.22802188992500305,
+          0,
+          -0.14741021394729614
+        ],
+        "max": [
+          0.22802183032035828,
+          1.5971587896347046,
+          0.13794676959514618
+        ]
+      },
+      "width": 0.45604372024536133,
+      "height": 1.5971587896347046,
+      "depth": 0.2853569835424423,
+      "triangles": 593,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_seated": {
+      "bounds": {
+        "min": [
+          -0.24399366974830627,
+          0,
+          0.025318093597888947
+        ],
+        "max": [
+          0.24399366974830627,
+          1.301317811012268,
+          0.6146818995475769
+        ]
+      },
+      "width": 0.48798733949661255,
+      "height": 1.301317811012268,
+      "depth": 0.589363805949688,
+      "triangles": 1794,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_seated_lod_far": {
+      "bounds": {
+        "min": [
+          -0.2299054116010666,
+          0,
+          0.022772083058953285
+        ],
+        "max": [
+          0.22990532219409943,
+          1.298815131187439,
+          0.6010966300964355
+        ]
+      },
+      "width": 0.459810733795166,
+      "height": 1.298815131187439,
+      "depth": 0.5783245470374823,
+      "triangles": 594,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_bath_standing": {
+      "bounds": {
+        "min": [
+          -0.22558753192424774,
+          0,
+          -0.13539397716522217
+        ],
+        "max": [
+          0.22558753192424774,
+          1.600000023841858,
+          0.13539397716522217
+        ]
+      },
+      "width": 0.4511750638484955,
+      "height": 1.600000023841858,
+      "depth": 0.27078795433044434,
+      "triangles": 1594,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_bath_standing_lod_far": {
+      "bounds": {
+        "min": [
+          -0.22430099546909332,
+          0,
+          -0.14484114944934845
+        ],
+        "max": [
+          0.22430093586444855,
+          1.5968174934387207,
+          0.13539397716522217
+        ]
+      },
+      "width": 0.44860193133354187,
+      "height": 1.5968174934387207,
+      "depth": 0.2802351266145706,
+      "triangles": 594,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_bath_tattooed": {
+      "bounds": {
+        "min": [
+          -0.22558753192424774,
+          0,
+          -0.13539397716522217
+        ],
+        "max": [
+          0.22558753192424774,
+          1.600000023841858,
+          0.13539397716522217
+        ]
+      },
+      "width": 0.4511750638484955,
+      "height": 1.600000023841858,
+      "depth": 0.27078795433044434,
+      "triangles": 1594,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    },
+    "npc_bath_tattooed_lod_far": {
+      "bounds": {
+        "min": [
+          -0.22430099546909332,
+          0,
+          -0.14484114944934845
+        ],
+        "max": [
+          0.22430093586444855,
+          1.5968174934387207,
+          0.13539397716522217
+        ]
+      },
+      "width": 0.44860193133354187,
+      "height": 1.5968174934387207,
+      "depth": 0.2802351266145706,
+      "triangles": 594,
+      "degenerate_faces": 0,
+      "finite_vertices": true,
+      "bounds_delta_m": 0
+    }
+  }
+}

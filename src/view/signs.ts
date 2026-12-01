@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { Level } from "../level/layout";
 import type { Vec3 } from "./deriveView";
 
-type Pictogram = "towel" | "walk" | "quiet" | "clothes" | "none";
+type Pictogram = "towel" | "walk" | "quiet" | "clothes" | "route" | "none";
 export interface SentoSign {
   id: string;
   title: string;
@@ -16,6 +16,8 @@ export interface SentoSign {
   width: number;
   height: number;
   color: string;
+  /** A small freestanding board instead of an existing architectural wall. */
+  mount?: "post";
 }
 
 /** Placements use the same openings and wall faces as the authored environment. */
@@ -34,7 +36,7 @@ export function sentoSigns(level: Level): SentoSign[] {
     { id: "dry-before-sauna", title: "サウナに入る前に", lines: ["からだを拭きましょう", "この銭湯では", "子どもは大人と一緒に"], icon: "towel",
       position: { x: sauna.minX - .025, y: 1.55, z: sauna.maxZ + .52 }, yaw: -Math.PI / 2,
       width: .72, height: .92, color: "#236c78" },
-    { id: "sauna-manners", title: "サウナのお約束", lines: ["静かに・押さずに", "具合が悪いときは", "周りに知らせてください"], icon: "quiet",
+    { id: "sauna-manners", title: "サウナのお約束", lines: ["静かに・押さずに", "牛乳はすき間を通った奥", "具合が悪いときは", "周りに知らせてください"], icon: "quiet",
       position: { x: sauna.maxX + 1, y: 1.55, z: .125 }, yaw: 0,
       width: .8, height: .92, color: "#815339" },
     { id: "walk-in-bath", title: "すべりやすい床", lines: ["走らず", "ゆっくり歩こう"], icon: "walk",
@@ -54,6 +56,24 @@ export function sentoSigns(level: Level): SentoSign[] {
     { id: "womens-bath", title: "女 湯", lines: [], icon: "none",
       position: { x: women.maxX + .025, y: 1.75, z: women.minZ - .5 }, yaw: Math.PI / 2,
       width: .7, height: .24, color: "#9b3a4a" },
+    { id: "duck-milk-route", title: "アヒルの牛乳", lines: ["水路の小さな穴へ", "青いびんは 1 → 2"], icon: "route",
+      position: { x: 4.0, y: .75, z: 8.875 }, yaw: Math.PI,
+      width: .68, height: .88, color: "#286c9d" },
+    { id: "pool-milk-order", title: "青い牛乳 2", lines: ["先に小さな穴の 1", "2本で子どもに育つ"], icon: "route",
+      position: { x: 2.275, y: .65, z: 7.6 }, yaw: -Math.PI / 2,
+      width: .68, height: .8, color: "#286c9d" },
+    { id: "child-passage-route", title: "子どもの通り道", lines: ["育ったら左のせまい道へ", "大人に声をかけよう"], icon: "route",
+      position: { x: 1.45, y: .65, z: 6.725 }, yaw: 0,
+      width: .78, height: .8, color: "#c36b2d" },
+    { id: "garden-key-route", title: "お帰りの方へ", lines: ["池のほとりのフックへ", "自分の下足箱の鍵を", "お忘れなく"], icon: "route", mount: "post",
+      position: { x: 19.65, y: 1.3, z: 9.2 }, yaw: -Math.PI / 2,
+      width: .76, height: .92, color: "#815339" },
+    { id: "personal-shoe-key", title: "自分の下足箱の鍵", lines: ["高いフックから取って", "玄関で靴を履こう"], icon: "route", mount: "post",
+      position: { x: level.exitItems.shoeKey.x + .105, y: .95, z: level.exitItems.shoeKey.z }, yaw: -Math.PI / 2,
+      width: .76, height: .82, color: "#815339" },
+    { id: "shoe-locker", title: "自分の下足箱", lines: ["鍵を使って", "靴を履きましょう"], icon: "walk",
+      position: { x: level.exitItems.shoeLocker.x, y: 1.6, z: -8.875 }, yaw: 0,
+      width: .72, height: .92, color: "#815339" },
   ];
 }
 
@@ -87,6 +107,11 @@ function drawPictogram(ctx: CanvasRenderingContext2D, icon: Pictogram, color: st
     ctx.fillRect(319, 157, 48, 57);
     ctx.fillStyle = "#fff9e9";
     ctx.fillRect(235, 157, 42, 24);
+  } else if (icon === "route") {
+    ctx.fillRect(164, 207, 154, 28);
+    ctx.fillRect(288, 177, 30, 88);
+    ctx.fillRect(318, 193, 24, 56);
+    ctx.fillRect(342, 207, 20, 28);
   }
 }
 
@@ -109,7 +134,7 @@ function signTexture(sign: SentoSign): THREE.CanvasTexture {
     ctx.fillStyle = "#253c3d";
     sign.lines.forEach((line, i) => {
       ctx.font = `bold ${i < 2 && line.length <= 8 ? 54 : 34}px system-ui, "Hiragino Sans", sans-serif`;
-      ctx.fillText(line, 256, 363 + i * 72, 454);
+      ctx.fillText(line, 256, sign.lines.length > 3 ? 340 + i * 61 : 363 + i * 72, 454);
     });
     ctx.fillStyle = sign.color;
     ctx.font = '26px system-ui, "Hiragino Sans", sans-serif';
@@ -138,6 +163,13 @@ export function createSentoSigns(level: Level): THREE.Group {
     face.name = "printed_notice";
     face.position.z = .013;
     board.add(frame, face);
+    if (spec.mount === "post") {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(.045, spec.position.y, .045),
+        new THREE.MeshStandardMaterial({ color: 0x795638, roughness: .9 }));
+      post.name = "notice_post";
+      post.position.set(0, -spec.position.y / 2, -.04);
+      board.add(post);
+    }
     group.add(board);
   }
   return group;
