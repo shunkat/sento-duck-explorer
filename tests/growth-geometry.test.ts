@@ -6,12 +6,12 @@ import { describe, expect, it } from "vitest";
 import { REACH } from "../src/core/tuning";
 import type { CoreState, Vec2, ZoneId } from "../src/core/types";
 import { CHARACTER_RADIUS, LEVEL, passWidthOf } from "../src/level/layout";
-import { circleOverlapsBox, distance } from "../src/sim/geometry";
+import { circleOverlapsBox, distance, type AABB } from "../src/sim/geometry";
 import { shoreBoxes, wallsFor } from "../src/sim/movement";
 import { zoneAt } from "../src/sim/zones";
 
 const STEP = 0.05;
-const BOUNDS = { minX: -1, maxX: 24, minZ: -9.2, maxZ: 12.2 };
+const BOUNDS = { minX: -3.3, maxX: 24, minZ: -9.2, maxZ: 12.2 };
 
 /** Cells reachable from `start` for a body of radius r (4-connected), as "i,j" keys with their points. */
 function flood(start: Vec2, free: (p: Vec2) => boolean): Map<string, Vec2> {
@@ -40,8 +40,8 @@ function flood(start: Vec2, free: (p: Vec2) => boolean): Map<string, Vec2> {
 }
 
 const doors = (kidsGate: "open" | "closed", frontExit: "open" | "closed"): CoreState["doors"] => ({ kidsGate, frontExit });
-const walker = (r: number, d: CoreState["doors"]) => {
-  const walls = wallsFor(LEVEL, d);
+const walker = (r: number, d: CoreState["doors"], extra: readonly AABB[] = []) => {
+  const walls = [...wallsFor(LEVEL, d), ...extra];
   return (p: Vec2) => !walls.some((w) => circleOverlapsBox(p, r, w));
 };
 const zonesOf = (cells: Map<string, Vec2>) => new Set([...cells.values()].map((p) => zoneAt(LEVEL, p)));
@@ -76,7 +76,7 @@ describe("Duck: connected water only", () => {
     ![...LEVEL.walls, ...shore].some((b) => circleOverlapsBox(p, r - 1e-3, b));
   const cells = flood(LEVEL.start, swim);
 
-  it("from the tub Duck reaches both tub and pool bottles by swimming only", () => {
+  it("from the tub Duck reaches both hole and pool bottles by swimming only", () => {
     expect(reaches(cells, LEVEL.nodes.milk1, REACH.milk)).toBe(true);
     expect(reaches(cells, LEVEL.nodes.milk2, REACH.milk)).toBe(true);
     expect(zonesOf(cells)).toEqual(new Set<ZoneId | null>(["bathwater", "bath", "kids_pool", "narrow_hole"]));
@@ -101,8 +101,8 @@ describe("Child: pool exit requires the narrow passage and adult-assisted gate",
   });
 });
 
-describe("Adult: either Child bottle order leaves a usable exit", () => {
-  it.each(["milk3", "milk4"] as const)("after growing at %s reaches drying, locker and front handle, not the street", (milk) => {
+describe("Adult: grows only at the open-air bath with a usable exit", () => {
+  it.each(["milk4"] as const)("after growing at %s reaches drying, locker and front handle, not the street", (milk) => {
     const cells = flood(LEVEL.growthSpots[milk], walker(CHARACTER_RADIUS.adult, doors("open", "closed")));
     const z = zonesOf(cells);
     for (const id of ["bath", "changing", "reception", "common", "genkan", "sauna_entry", "open_air"] as const) expect(z.has(id), id).toBe(true);
@@ -110,10 +110,24 @@ describe("Adult: either Child bottle order leaves a usable exit", () => {
     expect(z.has("kids_passage")).toBe(false);
     expect(reaches(cells, LEVEL.locker, REACH.locker)).toBe(true);
     expect(reaches(cells, LEVEL.highDoors.frontExit.handle, REACH.handle)).toBe(true);
+    expect(reaches(cells, LEVEL.exitItems.shoeKey, REACH.shoeKey)).toBe(true);
+    expect(reaches(cells, LEVEL.exitItems.shoeLocker, REACH.shoes)).toBe(true);
   });
 
   it("opening the front door lets Adult reach the street", () => {
     const cells = flood(LEVEL.growthSpots.milk4, walker(CHARACTER_RADIUS.adult, doors("open", "open")));
     expect(zonesOf(cells).has("street")).toBe(true);
+  });
+});
+
+describe("sauna exploration cannot skip a crowd row", () => {
+  it("Child reaches the bottle and returns; sealing any one gap removes the route", () => {
+    const d = doors("open", "closed");
+    expect(reaches(flood(LEVEL.waypoints.saunaIn, walker(CHARACTER_RADIUS.child, d)), LEVEL.nodes.milk3, REACH.milk)).toBe(true);
+    expect(reaches(flood(LEVEL.growthSpots.milk3, walker(CHARACTER_RADIUS.child, d)), LEVEL.waypoints.saunaIn, 0.1)).toBe(true);
+    for (const gap of LEVEL.crowdGaps) {
+      const cells = flood(LEVEL.waypoints.saunaIn, walker(CHARACTER_RADIUS.child, d, [gap.box]));
+      expect(reaches(cells, LEVEL.nodes.milk3, REACH.milk), JSON.stringify(gap.box)).toBe(false);
+    }
   });
 });

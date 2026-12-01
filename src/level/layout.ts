@@ -126,8 +126,10 @@ export interface Level {
   womensEntrance: { doorway: AABB; step: AABB; inward: Vec2 };
   /** Named floor points (provisional) for scripted routes and guidance. */
   waypoints: Readonly<typeof WAYPOINTS>;
-  /** Safe spot per bottle where the grown player is placed when it does not fit where it stood (and on checkpoint restore). */
+  /** Safe checkpoint spot per bottle for its actual stage; also the fallback at the two growth bottles. */
   growthSpots: Record<MilkId, Vec2>;
+  /** Personal belongings on the garden hook and at the genkan shoe locker. */
+  exitItems: { shoeKey: Vec2; shoeLocker: Vec2 };
   /** Checked floor path around the kids partition to its gate, across the bath and into the sauna. */
   guardianPath: readonly Vec2[];
   highDoors: Record<HighDoorId, HighDoor>;
@@ -356,8 +358,8 @@ const walls: AABB[] = [
 
 /** Named floor points (provisional) for scripted routes and guidance. */
 const WAYPOINTS = {
-  // Duck: tub bottle → trough → pool bottle (either collection order).
-  tubMilkSwim: { x: 9.8, z: 5.65 },
+  // Duck: tub → water passage → hole bottle → shallow-pool bottle, in that order.
+  tubMilkSwim: { x: -2.4, z: 8.5 }, // historical helper name: first bottle is deep in the hole
   tubWestDeep: { x: 4.9, z: 8.5 },
   troughGap: { x: 2.4, z: 8.5 },
   poolIn: { x: 1.6, z: 8.5 },
@@ -384,7 +386,7 @@ const WAYPOINTS = {
   bathMid: { x: 8.0, z: 2.6 },
   saunaDoorDry: { x: 11.3, z: 1.6 },
   saunaIn: { x: 12.9, z: 1.8 },
-  saunaMilkStand: { x: 13.2, z: 1.0 },
+  saunaMilkStand: { x: 17.9, z: 1.0 },
   eastAisle: { x: 11.2, z: 4.8 },
   openAirDoorBath: { x: 11.3, z: 7.2 },
   openAirIn: { x: 13.0, z: 7.2 },
@@ -430,9 +432,9 @@ export const LEVEL: Level = {
     { id: "genkan_street", a: "genkan", b: "street", box: FRONT_EXIT_BLOCKER },
   ],
   nodes: {
-    milk1: { x: 9.8, z: 5.15 }, // north tub edge, reachable while swimming
+    milk1: { x: -2.4, z: 8.5 }, // deep inside the Duck-only water passage
     milk2: { x: 1.2, z: 7.05 }, // shallow pool edge
-    milk3: { x: 13.2, z: 0.8 }, // inside sauna, before the child-only crowd gaps
+    milk3: { x: 17.9, z: 1.0 }, // beyond all three Child-only crowd gaps
     milk4: { x: 18.8, z: 10.6 }, // far side of the open-air bath
   },
   locker: { x: 1.2, z: -3.0 },
@@ -447,11 +449,12 @@ export const LEVEL: Level = {
   ],
   womensEntrance: { doorway: box(-H, WOMENS_DOOR[0], H, WOMENS_DOOR[1]), step: WOMENS_STEP, inward: { x: -1, z: 0 } },
   growthSpots: {
-    milk1: { x: 9.8, z: 5.7 }, // water, clear for Duck or Child
+    milk1: { x: -2.4, z: 8.5 }, // partial Duck checkpoint; never grows here
     milk2: { x: 1.2, z: 7.7 }, // pool, clear for Duck or Child
-    milk3: { x: 13.2, z: 1.0 }, // sauna entry fits Adult in either bottle order
+    milk3: { x: 17.9, z: 1.0 }, // partial Child checkpoint; returns through crowd before growth
     milk4: { x: 18.8, z: 10.6 }, // open-air floor clear for Adult
   },
+  exitItems: { shoeKey: { x: 22.1, z: 10.0 }, shoeLocker: { x: 9.5, z: -8.32 } },
   guardianPath: [
     { x: 3.1, z: 7.6 }, // pool: beside the kids' pool, east of the partition
     { x: 3.1, z: 3.9 }, // room: beside the kids' room

@@ -13,14 +13,14 @@ import type { GameEvent, GameState, HumanId, InputFrame, TickResult } from "./ty
 export function tick(state: GameState, input: InputFrame, level: Level): TickResult {
   const events: GameEvent[] = [];
 
-  // 1. Frozen check: game over waits for R; a cleared game ignores input (the view starts a new game).
+  // Rescue is a whole tick, both during play and after failure. Cleared games restart in the view.
+  if (state.outcome.kind !== "cleared" && input.restart) {
+    const restored = restoreLatest(state);
+    restored.tickCount = state.tickCount + 1;
+    events.push({ kind: "restored", id: restored.lastCheckpoint });
+    return { state: restored, events };
+  }
   if (state.outcome.kind === "gameOver") {
-    if (input.restart) {
-      const restored = restoreLatest(state);
-      restored.tickCount = state.tickCount + 1;
-      events.push({ kind: "restored", id: restored.lastCheckpoint });
-      return { state: restored, events };
-    }
     return { state: { ...state, tickCount: state.tickCount + 1 }, events };
   }
   if (state.outcome.kind === "cleared") {
@@ -90,7 +90,7 @@ export function tick(state: GameState, input: InputFrame, level: Level): TickRes
         // Leaving the sauna makes a human sweaty (wet) (provisional).
         if ((fromArea === "sauna_entry" || fromArea === "sauna_crowd") && !isSauna(nextZone)) p.wet = "wet";
         if (input.run && stepsOnSoap(level, human, p.pos)) c.pending.push("F3");
-        cleared = crossesFrontExit(p.stage, fromArea, toArea);
+        cleared = crossesFrontExit(s, fromArea, toArea);
       }
     }
   }

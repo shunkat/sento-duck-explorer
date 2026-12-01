@@ -30,7 +30,8 @@ describe("place-specific control hints", () => {
     expect(interact(s).state.player.stage).toBe("duck");
     s.player.stage = "adult";
     s.player.towel = "head";
-    expect(interactHint(s, LEVEL)).toBeNull();
+    expect(interactHint(s, LEVEL)).toContain("アヒル");
+    expect(interactTarget(s, LEVEL)).toMatchObject({ available: false });
     expect(interact(s).events.some(e => e.kind === "rejected")).toBe(true);
   });
 
