@@ -1,6 +1,8 @@
 # アヒルと子どもと大人の銭湯探検
 
-Kiroween 2026向けの3D協力パズルです。実際の3Dモデルで作ったアヒル・子ども・大人を切り替え、肩越し視点で銭湯を探検します。
+Kiroween 2026向けの3D探検パズルです。アヒルから始まり、牛乳びんを飲んで子ども、大人へと育ちながら、肩越し視点で銭湯を探検します。大人になって玄関から外へ出たらクリアです。
+
+[Blenderアセット差し替え計画（進行中）](docs/blender-asset-rollout.md)：石けんの採用と通常入力確認、木部・受付・のれんの予算超過による保留、検証結果と残る確認項目を記録しています。
 
 > 制作・検証中：3キャラクターとハットは参照画像 → MeshyのImage to 3D → Blender調整を経て組み込み済みです。人間のモデルは着衣・入浴状態を切り替える静的モデルで、骨格アニメーションは未実装。環境と一部の小物は仮形状です。素材は [アセット台帳](assets/ledger.csv)、統合・通常操作の検証状況は [Crew開発記録](docs/crew-pilot.md) と [肩越し視点の作業記録](.kiro/specs/shoulder-view/tasks.md) を参照してください。
 
@@ -17,22 +19,24 @@ npm run check:publication # 公開候補ファイルとGit indexの機密情報�
 ```
 
 ## 操作
-
+視点は自分で回した向きのまま動きます（自動では回りません）。移動は今見ている向きが基準です。
 | キー | 操作 |
 | --- | --- |
-| WASD / 矢印 | カメラに合わせて移動。全体マップではW／上がマップの上方向 |
-| J / L・マウスドラッグ | 肩越しカメラを左右に回す |
+| WASD / 矢印 | 今見ている向きを基準に移動 |
+| マウス / 右ドラッグ / J・L | 視点を回す。キャンバスをクリックするとポインターを捕捉（Escで解放して設定を開く）。設定で感度・上下反転・ドラッグのみを選べます |
+| Space | 視点を正面（キャラクターの向き）へ戻す |
 | Shift | 走る（石鹸を踏むとゲームオーバー） |
-| Tab | 操作キャラクターの切替（アヒル → 子ども → 大人） |
-| E / Enter | その場でできること1つ（画面の「E: …」と同じ）。浴室の出口（更衣室の扉）かサウナの扉の前で体を拭く／ロッカー前で服を着る・脱ぐ／拾う・渡す・払う・開ける・被せる・抱える・池に置く／他に何もなければタオルを頭にのせる・手に持つ（アヒルは不可）。受け渡し確認中は「渡す」 |
-| Esc | 受け渡しをやめる |
-| C | 全体マップ視点の切替 |
-| R | ゲームオーバー時：直前の再開地点から再開。クリア後：最初から |
+| E / Enter | 光っている対象を1つ使う。牛乳びんを飲む（2本で育つ）／大人に同行をお願いする／浴室の出口の前で体を拭く／ロッカー前で服を着る・脱ぐ／高い取っ手の戸を開ける（大人だけ）。対象がなければ何も起きません |
+| T | タオルを手と頭で持ち替える（人間のみ） |
+| 右上のマップをタップ / C | 常時表示のミニマップを全画面に拡大。マップ表示中は一時停止 |
+| 閉じる / Esc / C | 全画面マップを閉じ、探検に戻る |
+| R / 画面の再開ボタン | ゲームオーバー時：直前の再開地点から再開。クリア後：最初から |
 | Q / V / F | 条件を満たすとゲームオーバー。Q：人間が水中で手持ちタオルを湯船へつける（頭のタオルは対象外）／V：人間がサウナで大声を出す／F：サウナで届く距離の人を押す。アヒルでは発動せず、マイクは使いません |
-
-画面上部の「目的」に次にやることが、その下に今押せるキーが表示されます。
-
-アヒルは水の上（湯船・小さな穴へ続く水路・穴の中・池）だけを泳げます。湯船と水路は床で離れているので、最初は子どもがEでアヒルを抱え、「水路の入口」でEを押して水路に下ろします（操作はアヒルに切り替わります）。帽子を被せた後は大人が抱えて池へ運びます。下ろせるのは湯船か水路のそば（または庭の池のほとりで池へ）だけです。
+スマホ（iPhone Safari / Android Chrome）では、左のスティックで移動、右側のドラッグで視点（標準では指と逆向き。右へドラッグすると左を見る）、右下のボタンで近くの対象を使い、「正面へ」で視点を戻します。「走る」はタップで入／切（止まると自動で切れます）、「その他」からタオルの持ち替え・タオルを湯につける・声を出す・押すを選べます。キーボード、Pointer Lock、全画面、画面の向き固定は不要で、横向きがおすすめですが縦向きでも遊べます。ページを離れる／アプリを切り替えると一時停止し、戻ったら「続ける」で再開します。再開地点はメモリ上だけなので、ページを再読み込みすると最初からになります。
+使える対象は輪郭と近くの文字で示します（文字が壁に隠れる・画面外に出るときは画面下の小さな表示になります）。設定の「操作ヘルプを表示」をオフにすると、輪郭と対象の表示も消えます（スマホの操作ボタン・地図・失敗理由・再開ボタンは残ります）。軽量描画（解像度を下げる）も設定にあります。スマホの描画解像度は標準で最大1.5倍、軽量で1.25倍に制限しますが、FPSの改善は実機で未測定です。実機（iPhone / Android）での確認はまだ行っていません。体を拭くなどの注意は、扉の手前や浴室のポスターを見てください。
+スマホではカメラを中央寄り・遠めに配置し、画面の縦横に合わせて視野を調整します。壁際でカメラが近づきすぎたときは操作中の体を一時的に薄くし、離れると戻します。モデルの実寸や当たり判定は共通です。
+操作系とスマホ対応の初期実装はKiroが担当しました。その後のEscape修正とスマホの構図改善は、ユーザーの明示的な承認を受けてCodexが担当しています（`.kiro/specs/shoulder-view` に仕様・設計・タスクを記録）。
+流れ（2026-11-23〜、配置は暫定）：成長ごとに牛乳びんが2本必要です（合計4本）。アヒルは湯船と浅い湯だまりの2本を集めて子どもになります。湯だまりで育ったら、子ども用の通り道から休憩所へ進み、近くの大人にEで同行をお願いすると、高い掛け金を開けてサウナまで付き添ってくれます。体を拭き、大人が入口まで来てから一緒にサウナへ入りましょう。サウナ内と露天風呂の奥の牛乳びんを集めると大人になります。この2か所はどちらを先に回ってもかまいません。体を拭いて更衣室で服を着て、受付・玄関を通り、外へ出る戸を開けて出るとクリアです。庭と池は寄り道です。開始時・各瓶の取得時・同行をお願いした時に再開地点が保存されます。浴室には来客がいて、近くで成長すると短く驚きます（成長しない1本目では反応しません）。今回の探索ルート変更はCodexによる実装で、通常入力の確認は担当監督の最終確認へまとめます。
 
 仮の間取りは、玄関（下足箱）→ 受付・ロビー → ついたてのある更衣室 → 浴室（拭く場所・かけ湯・洗い場・奥の湯船と水路）、浴室の東にサウナと露天、その先の庭と池です。遊べるのは男湯です。ロビーには女湯の入口（のれんと段差）だけがあり、中はありません。大人や子どもで入ろうとすると受付の人に注意されてゲームオーバー（F8）、アヒルは段差を越えられません。実在の建物の図面ではなく、設備は仮形状です。
 
@@ -45,13 +49,13 @@ ChromeのVimium拡張を有効にしていると、`D`・`J` などのキーをV
 
 ## 構成
 
-- `src/core/` 純粋なゲームロジック（`tick`、アクション、親子の同伴、F1〜F8、チェックポイント、不変条件、案内文）
-- `src/sim/`、`src/level/` 当たり判定・移動・池の流れ、仮のレベル配置（メートル単位）
+- `src/core/` 純粋なゲームロジック（`tick`、アクション、成長、見守りの大人、F1〜F8、チェックポイント、不変条件、案内文）
+- `src/sim/`、`src/level/` 当たり判定・移動、仮のレベル配置（メートル単位）
 - `src/view/`、`src/input/`、`src/loop.ts`、`src/main.ts` 描画（Three.js）、カメラ、HUD、キーボード、60 Hz固定ステップ
 - 仕様：`.kiro/specs/prototype-core-gameplay/`（requirements / design / tasks / progress）
 - 進め方：`.kiro/steering/project-autonomy.md`、企画：`KIRO_HANDOFF.md`
 
-ゲーム内の施設ルール・料金（サウナ代500円など）は架空施設のものです。実在の銭湯に共通するルールとしては紹介しません。
+ゲーム内の施設ルールは架空施設のものです（サウナは入浴料に含まれ、子どもは大人と一緒に入る設定）。実在の施設に共通するルールや、大人が付けばどの年齢でも安全という説明ではありません。
 
 ## 公開前の確認
 
@@ -66,7 +70,7 @@ ChromeのVimium拡張を有効にしていると、`D`・`J` などのキーをV
 
 ## English overview
 
-**Sento Duck Explorer** is a 3D cooperative puzzle set in a fictional Japanese public bathhouse. Switch between Duck, Child and Adult: Child carries Duck to a separate water channel, Duck retrieves a family coin, Adult pays for sauna access, Child retrieves and equips Duck's hat, and Adult carries Duck to a hidden pond. Guide the hat-wearing Duck along the current to the goal. The facility, rules and 500-yen sauna fee are fictional.
+**Sento Duck Explorer** is a 3D exploration puzzle set in a fictional Japanese public bathhouse. You start as a rubber duck and grow into a child, then an adult, by drinking milk bottles placed along the way. Leave the bathhouse through the front entrance as the adult to clear. The facility and its rules are fictional. (Since 2026-11-21; the earlier three-character switching version is kept in the records below.)
 
 **Status:** the three characters and hat use real models produced through reference image → Meshy Image to 3D → Blender. Human poses are static; the environment and remaining props are provisional. Full normal-input routes and selected failure/recovery checks have been recorded, with overview-assisted positioning and exact version boundaries in [the verification record](docs/shoulder-view-verification.md). No exclusively shoulder-view playthrough, learning effect or demo video is claimed. The loader/property-test merge integration passed 219 automated tests and the production build; browser checks were not repeated for these merges. The development demo is deployed to [GitHub Pages](https://shunkat.github.io/sento-duck-explorer/) by the [deployment workflow](https://github.com/shunkat/sento-duck-explorer/actions/workflows/pages.yml), which records each deployment's result.
 
@@ -77,14 +81,13 @@ Use the npm commands above to run, test and build. See the [English submission d
 | WASD / arrows | Camera-relative movement; fixed map directions in the overview |
 | J / L or mouse drag | Turn the shoulder camera |
 | Shift | Run; stepping on soap causes F3 |
-| Tab | Switch Duck → Child → Adult |
-| E / Enter | Perform the displayed contextual action: dry at a bath-side exit, change clothes at the locker, collect/transfer items, pay, unlock, equip, carry or place Duck. Otherwise move the human's towel between hand and head. Confirm a transfer dialog. |
-| Esc | Cancel a transfer |
-| C | Toggle the overview |
+| E / Enter | Perform the displayed contextual action: drink milk (two bottles per growth), ask the adult for company, dry at a bath-side exit, change clothes at the locker, or open a door with a high handle (Adult only). With no target, nothing happens. |
+| Tap the top-right map / C | Expand the always-visible minimap; gameplay pauses while the map is open |
+| Close / Esc / C | Close the map and return to the same shoulder view |
 | R | Resume the last checkpoint after failure; start again after clearing |
 | Q / V / F | Conditional rule-break actions: a human dips a held towel in bath water, shouts in the sauna, or pushes a nearby person in the sauna. No microphone is used. |
 
-Duck swims only on water. Before the hat, Child carries it across the dry gap and places it at the coin-channel entrance; afterward Adult carries it to the pond. T and G have no action. If Vimium captures movement keys, enter its insert mode with I.
+Each growth needs two unique milk bottles: four in total. Duck swims to bottles by the main tub and shallow kids' pool. After growing in the pool, Child uses the narrow passage to the kids' room and asks the nearby adult for company; the adult opens the gate and walks to the sauna. Child must dry off and wait for the adult at the entrance before entering together. Child then needs both the sauna bottle and the far-side open-air bath bottle, in either order, to become Adult. Adult dries, dresses in changing, walks through reception and the shoe-locker entrance, opens the street door and steps outside. Garden and pond are optional. Checkpoints save the start, each bottle pickup and the accepted escort request. This is a fictional facility rule, not a claim that supervision makes sauna use safe for every child. Bath-hall visitors briefly react with surprise to nearby growth; the first bottle without growth causes no reaction. The exploration revision is Codex implementation; its normal-input check belongs to the designated supervisor's final batch. If Vimium captures movement keys, enter its insert mode with I.
 
 The provisional floor plan runs genkan (shoe lockers) → reception and lobby → screened changing room → bath hall (drying spot, kakeyu, washing stations, rear tub and coin trough), with the sauna and open-air area to the east and a garden leading to the pond. The playable wing is the men's bath. The lobby has only the entrance to the women's bath (noren and a raised step); trying to walk in as Adult or Child gets a reprimand from the receptionist and a game over (F8), and Duck cannot climb the step. It is an original design, not a real building's plan, and its fixtures are provisional shapes.
 

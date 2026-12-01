@@ -3,9 +3,7 @@
 // by exactly one tick, so they work at any display rate.
 import { EMPTY_INPUT, type InputFrame } from "../core/types";
 
-type PressAction =
-  | "switchCharacter" | "interact" | "cancel" | "dipTowel"
-  | "shout" | "push" | "restart" | "overview";
+export type PressAction = "interact" | "toggleTowel" | "dipTowel" | "shout" | "push" | "restart" | "overview" | "recenter";
 
 const MOVE_KEYS: Record<string, { x: number; z: number }> = {
   KeyW: { x: 0, z: -1 }, ArrowUp: { x: 0, z: -1 },
@@ -17,15 +15,15 @@ const RUN_KEYS = new Set(["ShiftLeft", "ShiftRight"]);
 /** Held keys that turn the shoulder camera (view only). */
 const ORBIT_KEYS: Record<string, number> = { KeyJ: -1, KeyL: 1 };
 const PRESS_KEYS: Record<string, PressAction> = {
-  Tab: "switchCharacter",
   KeyE: "interact",
   Enter: "interact",
-  Escape: "cancel",
+  KeyT: "toggleTowel",
   KeyQ: "dipTowel",
   KeyV: "shout",
   KeyF: "push",
   KeyR: "restart",
   KeyC: "overview",
+  Space: "recenter",
 };
 
 /** Keys whose browser default (focus change, scrolling) should be suppressed. */
@@ -34,7 +32,6 @@ export const HANDLED_KEYS = new Set([
   ...RUN_KEYS,
   ...Object.keys(PRESS_KEYS),
   ...Object.keys(ORBIT_KEYS),
-  "Space",
 ]);
 
 export class KeyboardState {
@@ -43,11 +40,30 @@ export class KeyboardState {
   private shiftFromModifier = false;
 
   keyDown(code: string, repeat = false): void {
+    // A key held while a dialog was opened must be released before it can
+    // move the player again. Repeats after blur are not new presses.
+    if (repeat && !this.held.has(code)) return;
     this.held.add(code);
     const action = PRESS_KEYS[code];
     if (action && !repeat) this.pressed.add(action);
   }
 
+  /** Queue a single press from a non-keyboard source (touch buttons, on-screen restart). */
+  press(action: PressAction): void {
+    this.pressed.add(action);
+  }
+  /** View-only recenter press; consumed by the camera, not the core. */
+  takeRecenter(): boolean {
+    const had = this.pressed.has("recenter");
+    this.pressed.delete("recenter");
+    return had;
+  }
+  /** Consume only the restart press (the cleared screen starts a new game in the view layer). */
+  takeRestart(): boolean {
+    const had = this.pressed.has("restart");
+    this.pressed.delete("restart");
+    return had;
+  }
   keyUp(code: string): void {
     this.held.delete(code);
     if (!this.moveHeld()) this.shiftFromModifier = false;
@@ -82,18 +98,15 @@ export class KeyboardState {
     return o;
   }
 
-  /** View-only press (camera overview); consumed by the renderer, not the core. */
+  /** View-only map press; consumed by the map overlay, not the core. */
   takeOverview(): boolean {
     const had = this.pressed.has("overview");
     this.pressed.delete("overview");
     return had;
   }
 
-  /**
-   * Build the frame for one logic tick and consume single presses.
-   * While a transfer dialog is open, E / Enter mean "confirm".
-   */
-  takeFrame(dialogOpen: boolean): InputFrame {
+  /** Build the frame for one logic tick and consume single presses. */
+  takeFrame(): InputFrame {
     let x = 0;
     let z = 0;
     for (const [code, d] of Object.entries(MOVE_KEYS)) {
@@ -111,25 +124,41 @@ export class KeyboardState {
       ...EMPTY_INPUT,
       move: len > 0 ? { x: x / len, z: z / len } : { x: 0, z: 0 },
       run: this.shiftFromModifier || [...RUN_KEYS].some((k) => this.held.has(k)),
-      switchCharacter: p.has("switchCharacter"),
-      interact: !dialogOpen && p.has("interact"),
-      confirm: dialogOpen && p.has("interact"),
-      cancel: p.has("cancel"),
+      interact: p.has("interact"),
+      toggleTowel: p.has("toggleTowel"),
       dipTowel: p.has("dipTowel"),
       shout: p.has("shout"),
       push: p.has("push"),
       restart: p.has("restart"),
     };
+    // View-only presses stay queued until the frame loop consumes them.
     const keepOverview = p.has("overview");
+    const keepRecenter = p.has("recenter");
     p.clear();
     if (keepOverview) p.add("overview");
+    if (keepRecenter) p.add("recenter");
     return frame;
   }
 }
 
 /** Wire a KeyboardState to the window. Returns a detach function. */
-export function attachKeyboard(kb: KeyboardState, target: Window = window): () => void {
+export function attachKeyboard(kb: KeyboardState, target: Window = window,
+  gameplayEnabled: () => boolean = () => true,
+  mapEnabled: () => boolean = () => true): () => void {
   const down = (e: KeyboardEvent) => {
+    if (e.defaultPrevented) return;
+    const element = e.target as HTMLElement | null;
+    if (element?.closest?.("input, textarea, select, [contenteditable=true]")) return;
+    // Keep keyboard activation native; Enter / Space must not interact too.
+    if ((e.code === "Enter" || e.code === "Space") && element?.closest?.("button, a, summary")) {
+      if (e.repeat) e.preventDefault();
+      return;
+    }
+    // The map key can close an open map, but must stay inert inside settings.
+    if (e.code === "KeyC" ? !mapEnabled() : !gameplayEnabled()) {
+      if (HANDLED_KEYS.has(e.code)) e.preventDefault();
+      return;
+    }
     if (HANDLED_KEYS.has(e.code)) e.preventDefault();
     kb.keyDown(e.code, e.repeat);
     kb.syncShiftModifier(e.shiftKey);

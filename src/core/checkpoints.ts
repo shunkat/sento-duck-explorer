@@ -1,86 +1,45 @@
-// Four provisional checkpoints. A snapshot is taken from the final state of a
-// tick, normalized to safe spawn points, and restored as one consistent step.
+// Save each bottle and the escort request. Snapshots keep both progress and
+// the guardian's actual position; restoring never teleports the adult ahead.
 import type { Level } from "../level/layout";
-import { areaOf, zoneAtOr } from "../sim/zones";
-import { toCore } from "./initialState";
-import type { CheckpointId, CoreState, GameEvent, GameState, Vec2 } from "./types";
+import { toCore, zoneOf } from "./initialState";
+import { MILK_IDS, type CheckpointId, type CoreState, type GameEvent, type GameState, type MilkId } from "./types";
 
-function place(level: Level, c: { pos: Vec2; vel: Vec2; zone: CoreState["duck"]["zone"] }, p: Vec2): void {
-  c.pos = { ...p };
-  c.vel = { x: 0, z: 0 };
-  c.zone = zoneAtOr(level, c.pos, c.zone);
-}
-
-/** Which checkpoint (if any) the state has just reached. */
 export function reachedCheckpoint(s: GameState): CheckpointId | null {
   if (s.outcome.kind !== "playing") return null;
-  if (
-    !s.checkpoints.duckInPond &&
-    s.duck.inPond &&
-    s.duck.carriedBy === null &&
-    s.adult.zone === "pond_entrance" &&
-    s.child.zone === "pond_entrance"
-  ) {
-    return "duckInPond";
+  if (s.player.stage === "adult") return s.checkpoints.adultGrown ? null : "adultGrown";
+  if (s.player.stage === "child") {
+    if (!s.checkpoints.childGrown) return "childGrown";
+    if (!s.checkpoints.childMilkFound && (s.milk.milk3 === "collected" || s.milk.milk4 === "collected")) return "childMilkFound";
+    if (!s.checkpoints.escortJoined && s.guardian.escortRequested) return "escortJoined";
+    return null;
   }
-  if (!s.checkpoints.hatEquipped && s.items.hat.status === "equipped") return "hatEquipped";
-  if (
-    !s.checkpoints.paidReturned &&
-    s.items.coin.status === "paid" &&
-    areaOf(s.adult.zone) === "bath" &&
-    areaOf(s.child.zone) === "bath"
-  ) {
-    return "paidReturned";
-  }
-  return null;
+  return !s.checkpoints.duckMilkFound && MILK_IDS.some((id) => s.milk[id] === "collected") ? "duckMilkFound" : null;
 }
 
-/** Snapshot with spawn normalization so restoring never repeats the same failure. */
-export function takeSnapshot(s: GameState, id: CheckpointId, level: Level): CoreState {
+/** Bottle checkpoints use a checked nearby spot; the guardian stays where it was. */
+export function takeSnapshot(s: GameState, id: CheckpointId, level: Level, milk?: MilkId): CoreState {
   const snap = toCore(s);
   snap.outcome = { kind: "playing" };
-  snap.dialog = null;
   snap.lastCheckpoint = id;
-  const sp = level.checkpointSpawns;
-  switch (id) {
-    case "start":
-      break;
-    case "paidReturned":
-      place(level, snap.adult, sp.paidReturned.adult);
-      place(level, snap.child, sp.paidReturned.child);
-      break; // a Duck held by Child follows the carrier below
-    case "hatEquipped":
-      place(level, snap.duck, sp.hatEquipped.duck);
-      place(level, snap.child, sp.hatEquipped.child);
-      place(level, snap.adult, sp.hatEquipped.adult);
-      snap.duck.carriedBy = null;
-      break;
-    case "duckInPond":
-      place(level, snap.duck, level.pondSpawn);
-      place(level, snap.adult, sp.duckInPondShore.adult);
-      place(level, snap.child, sp.duckInPondShore.child);
-      snap.active = "duck";
-      break;
+  if (milk) {
+    const spot = level.growthSpots[milk];
+    snap.player.pos = { ...spot };
+    snap.player.zone = zoneOf(level, spot);
   }
-  // A carried Duck is stored exactly at its (possibly moved) carrier.
-  const carrier = snap.duck.carriedBy;
-  if (carrier) {
-    snap.duck.pos = { ...snap[carrier].pos };
-    snap.duck.zone = snap[carrier].zone;
-  }
+  snap.player.vel = { x: 0, z: 0 };
   return snap;
 }
 
-/** Save a checkpoint if one was reached this tick. */
 export function saveCheckpointIfReached(s: GameState, level: Level, events: GameEvent[]): void {
   const id = reachedCheckpoint(s);
   if (!id) return;
-  s.checkpoints[id] = takeSnapshot(s, id, level);
+  const milk = events.find((e) => e.kind === "milkCollected");
+  s.checkpoints[id] = takeSnapshot(s, id, level, milk?.kind === "milkCollected" ? milk.milk : undefined);
   s.lastCheckpoint = id;
   events.push({ kind: "checkpointSaved", id });
 }
 
-/** Restore the most recent checkpoint, keeping the stored snapshots (Req 10.8). */
+/** Restore progress and escort state together, keeping stored snapshots. */
 export function restoreLatest(s: GameState): GameState {
   const id = s.lastCheckpoint;
   const snap = s.checkpoints[id] ?? s.checkpoints.start!;

@@ -1,5 +1,75 @@
 # Design Document
 
+## Growth and exit (2026-11-21; exploration update 2026-11-23, current)
+
+**This section supersedes, for current behavior, the character switching, item transfers, carrying, payment/key/hat chain, legacy pair doors, the 10-step route, the pond goal and their checkpoints described below. The older sections remain version history.**
+
+The 2026-11-21 user decision is one player growing Duck → Child → Adult through milk, then leaving the sento to clear. The 2026-11-23 correction requires two bottles before growth, bottles inside the sauna and at the open-air bath, and Child asking an adult to enter the sauna together. The adopted interpretation is two bottles per transition, four in total. The positions, order flexibility, gate assistance, escort path and checkpoint points below are provisional design choices. This revision is implemented by Codex; the earlier implementation remains credited to Kiro.
+
+### Player and stages
+
+| Item | Contract |
+| --- | --- |
+| Player | One `CoreState.player`, with `stage`, position/velocity, zone, wetness, clothing and towel; no switching, inactive player bodies, transfers, carrying or reverse growth |
+| Collider | Duck radius 0.15 m, Child 0.25 m, Adult 0.35 m; pass widths 0.30 / 0.50 / 0.70 m |
+| Duck | Moves only on connected `LEVEL.duckWater`, always wet, unclothed and without a towel |
+| Child / Adult | Walk and run; wetness, clothing, towel and F1–F8 retain their meanings |
+| Bottles | Four unique IDs at `LEVEL.nodes`. `milk1` and `milk2` belong to Duck; `milk3` and `milk4` belong to Child. E within `REACH.milk` (0.6 m), with a clear segment to the bottle, collects it exactly once. The first bottle in a pair records progress without growth; the second grows the player. The two bottles in either pair may be taken in either order |
+| Growth | Atomic collection plus next stage; keep position if the new collider fits, otherwise use that bottle's safe `LEVEL.growthSpots` point. Reset velocity and keep facing. Duck → Child sets wet, unclothed, towel on head; Child → Adult preserves wetness/clothing/towel. No movement or entry violation during the growth tick; save the checkpoint |
+
+### Route and placements
+
+| Bottle / step | Place and route |
+| --- | --- |
+| `milk1` (Duck) | Main tub, node (9.8, 5.15), reached from the water beside the north edge. One pickup alone leaves Duck unchanged |
+| `milk2` (Duck) | Shallow kids' pool, node (1.2, 7.05), reached through the connected rear trough and 0.40 m Duck-only opening. With both Duck bottles, grow into Child |
+| Leave the kids' corner | If the pool bottle is second, Child takes the 0.60 m passage into the kids' room and asks the nearby adult for company. The guardian opens the high-latch kids' gate; Child cannot open it alone. If the tub bottle is second, Child is already in the main hall and can approach the same guardian there. Both orders remain playable |
+| Ask and accompany | E near the adult explicitly requests company. The adult walks along the safe bath-floor route to the sauna doorway. Child dries at the bath-side mat, waits for the adult, and enters together |
+| `milk3` (Child) | Inside sauna, node (13.2, 0.8), before the first crowd row. The doorway and pickup space fit Adult, so taking this bottle after the open-air bottle does not strand the grown player behind a Child-only gap |
+| `milk4` (Child) | Far side of the open-air bath rim, node (18.8, 10.6), reached by walking around the bath. The bottle lies in the open-air area on accessible floor, outside the solid bath rim. Both this visit and the sauna visit are required for Adult growth |
+| Exit (Adult) | Return to the bath-side drying mat, dry, enter changing, dress at the locker, walk around the privacy screen through reception and the genkan. E opens the street door's high handle; crossing x = 11 from genkan to street clears |
+
+The recommended route takes tub → shallow pool → Child passage → guardian → sauna → open-air bath → changing → street. Bottle order flexibility does not remove the four required locations. The street door, zone boundary and clear line remain the same line. Reception, genkan, sauna, open air, garden and pond never clear; game over wins if simultaneous. A cleared state is frozen until the view starts a fresh game.
+
+Coin, payment, keys, hat, transfers, carrying and pond navigation remain retired from required progress. Garden and pond remain optional. Sauna access is included in this fictional facility's admission; there is no payment/key puzzle. The architecture and existing dynamic-door asset contract are reused, including `growth_kids_gate` and `growth_front_exit`; the existing loaded gate hides when opened by the guardian, just as when opened by Adult. No new asset provenance is claimed by repositioning instances.
+
+### Guardian and sauna entry
+
+The guardian uses the existing standing-bather model, is non-player and never blocks the player. Its state includes actual position, path index and `escortRequested`. Before a request it watches the player and approaches the outside of the kids' gate when Child is inside. A nearby contextual E action requests company. A request through the kids' gate is allowed only when both are close to that gate and the adult is actually present; unrelated walls still block interaction. On acceptance the guardian opens the gate and walks a checked dry-floor path toward the sauna.
+
+An escort request flag is not an entry permit by itself. When Child approaches within 1.0 m of the sauna doorway, the requested adult physically walks through first while Child waits at the threshold. Child is admitted only after the adult's full collider is across the inner doorway face, inside a sauna zone and within 1.6 m of the doorway center. Otherwise movement stops on the bath side with an explanation to ask or wait. This prevents a running Child from collecting the final bottle and ending the escort before the adult ever enters. The adult stays inside while Child is in or beside the doorway and remains available for the return. Its route respects Adult collision clearance and avoids water, the kids' passage, the women's entrance, heaters and crowd bodies. Adult-player entry needs no escort. Requesting company never dries the player: wet sauna entry retains F5; towel, voice and pushing rules also remain active.
+
+This is a fictional facility rule. It is not a statement that accompaniment makes sauna use appropriate for every child or facility.
+
+### Checkpoints
+
+Six checkpoint IDs preserve the longer route: `start`, `duckMilkFound`, `childGrown`, `escortJoined`, `childMilkFound`, `adultGrown`. The first bottle in each pair saves partial progress; the second saves growth; the request saves escort acceptance. Each snapshot keeps stage, every bottle's collected state, wetness, clothing, towel, doors, the guardian's actual position/path index and the request flag together. Pickup recovery uses a checked safe spot for that bottle and stage; escort recovery keeps both in a safe location. Restoring does not silently teleport the guardian to a requested future target or lose/recreate a bottle. An idle tick after restore must be safe. Saves remain in memory, so reload starts a new game; no persistent-save migration is needed.
+
+### HUD and camera
+
+Keep the compact stage/milk badge, accurate progress toward the next growth, contextual E target and transient collection/growth feedback. A first bottle says progress was made and must not claim growth. The escort request is available only where the actual interaction is possible. Help-off hides action instructions as before, while progress, growth feedback and physical facility notices remain visible. Do not reintroduce a permanent route walkthrough or floating room labels. Growth retains the existing camera-profile blend and facing.
+
+### Bath-hall visitors and surprise (2026-11-23 follow-up)
+
+The user's additional request is to populate the otherwise empty bath hall with human models and let nearby people react to growth. Reuse the existing independently authored visitor GLBs and credits; this change does not create or claim new assets. Place visitors on checked bath-floor locations outside the water route, narrow passage, guardian path, door approaches, drying mats and milk interaction space. The provisional view configuration adds four standing visitors: pool-side (4.05, 7.55), tub-side (8.4, 4.1), washing area (5.8, 1.45) and bench area (6.5, 3.55). Placement checks reserve clearance for both the guardian and the scripted player route; these visitors do not add gameplay collision boxes.
+
+The view consumes genuine `grew` events to start a 1.6-second surprise pose only for visitors within 3.0 m and without a tall opaque barrier between them and growth. The low kids' partition does not hide the transformation from standing adults. The pose turns toward the player, briefly jolts and leans, then returns to rest. The first bottle in a stage is collection without growth and causes no surprise. Distance checks use the player's growth location; distant visitors stay in their ordinary pose. The one-shot motion returns to rest and may restart only for a later genuine growth event, never from repeatedly rendering a frame or restoring a checkpoint. Keep the visitor anchored at its safe location, with bounded pose changes; do not alter gameplay state or path clearance. Only up to two visitors within 4.0 m of the camera use detailed models; the others and the expanded map use existing far models. Existing scene budget checks cover the added model instances. These visuals join the same final play/visual verification batch as the new milk and escort route.
+
+### F1–F8
+
+Unchanged for the human player: F1 held towel in bath water, F2 wet into changing, F3 run over soap, F4 unclothed from changing into common areas, F5 wet into sauna, F6 nuisance shout in sauna, F7 deliberately push in sauna, F8 attempt into the women's entrance. Order F1 … F8; game over beats clear. Duck triggers none. Escort refusal is guidance, not a ninth game-over rule.
+
+### Milk bottle asset contract (for the asset production role)
+
+| Item | Contract |
+| --- | --- |
+| File | `public/models/milk_bottle.glb` (URL `models/milk_bottle.glb`), license `public/models/milk_bottle.LICENSE.txt`, `assets/manifest.json` entry and `assets/ledger.csv` row with source, method and terms |
+| Units / axes | Meters, +Y up, front +Z, origin at the bottom center (base on y = 0, centered in x and z) |
+| Bounds | Height 0.18–0.22 m, width and depth 0.06–0.08 m |
+| Look | A classic glass milk bottle with a paper cap: opaque white milk body (readable without transparency), a colored cap band; at most 2 materials, at most 1,500 triangles, textures at most 512 px |
+| View | Drawn at scale 1, standing on the floor at its node (or on a fixture top), one model shared by all four bottles; hidden once collected; contextual target feedback follows Requirement 12 rather than permanent labels |
+| Delivered | 2026-11-22: `milk_bottle.glb` 0.072 × 0.200 × 0.072 m, 1,340 triangles, 2 materials, no textures, 43,916 bytes; listed in `ITEM_MODEL_URLS`. A failed load keeps the primitive placeholder (white cylinder with a blue cap) |
+
 ## Overview
 
 This design covers the prototype phase (仮モデルフェーズ) of Sento Duck Explorer. The goal is a browser-playable build in which one player switches between Duck, Child, and Adult and completes the confirmed 10-step route with placeholder shapes, while the seven game-over conditions (F1–F7) and all state rules are enforced.
@@ -200,7 +270,7 @@ This keeps Child from being left alone in the bath during the payment trip and o
 | F1 | `dipTowel` while the active human stands on the bath water (`LEVEL.duckWater`: tub, channel, hole) with the towel in the hand (`towel: "held"`) | Walking through water with the towel in hand; Q with the towel on the head (HUD: "タオルは頭の上にあります") | 7.1 |
 | F2 | A human with `wet` enters `changing` (active human only, see pair rules) | Dry human entering | 4.2, 7.2 |
 | F3 | Active character moves with `run: true` and its circle overlaps a soap circle | Walking over soap | 7.3 |
-| F4 | A human with `unclothed` moves from `changing` into `reception`, `common`, or `exterior` | `changing → bath` | 7.4 |
+| F4 | A human with `unclothed` moves from `changing` into `reception`, `common`, or `exterior` (since 2026-11-22: `genkan`, `street`) | `changing → bath` | 7.4 |
 | F5 | A human with `wet` enters `sauna_entry` or `sauna_crowd` | Dry human entering | 7.5 |
 | F6 | `shout` while the active character is in a sauna zone | Shouting outside the sauna (no effect). Safety calls are not modeled as actions in the prototype | 7.6 |
 | F7 | `push` by a human in a sauna zone with an NPC body within 0.8 m of the pusher's body edge | Walking through a CrowdGap; collisions with NPCs are resolved silently | 7.7, 7.8 |
@@ -583,3 +653,15 @@ Properties are tested by generating random sequences of `InputFrame`s (and rando
 - **Pond reachability test**: a scripted input sequence reaches `pond_goal` without leaving the pond bounds (Req 8.3).
 - **Manual check**: a short checklist for things tests cannot see: camera transition feel, shapes and colors distinguishable, HUD readable, labels visible.
 - Commands: `npx vitest --run` for all tests. The dev server (`npm run dev`) is started by the user in a terminal.
+
+
+## Contextual help and facility notices (2026-11-22, Codex)
+
+This user-requested presentation change supersedes earlier permanent HUD objectives and floating place/fixture descriptions. It does not change the growth route or F1–F8.
+
+- `core/actions.ts` keeps one E-priority list. Availability for a successful bottle/door action is checked on that selected candidate; a rejected candidate cannot fall through to a lower-priority towel hint.
+- `core/guide.ts` derives only current keys: E, held-towel Q in bathwater, V in the sauna, F within a sauna NPC's reach. Text describing rooms, wetness and the next route destination is removed from the playing HUD.
+- HUD keeps a compact stage/milk badge, contextual keys and transient outcome feedback. General movement/camera instructions live in settings. A persistent, fail-soft browser preference controls operation help without entering GameState or affecting checkpoints.
+- Settings isolate pointer/keyboard input and pause the simulation; opening/closing clears queued/held input. Failure/restart and clear/new-game overlays remain available with help disabled.
+- Fixed world boards have opaque textured faces, depth testing and ordinary perspective. Procedural Japanese text and drawn pictograms are original code artwork under the repository MIT license; no third-party raster or model asset is introduced. They stay outside environment placeholder groups so loaded GLBs do not replace them. Door-side placement and orientation are checked against the real architecture.
+- Ordinary controls are shown at their usable location rather than as a permanent walkthrough. Physical manners notices remain visible regardless of the help setting. Readability and approach visibility belong to the supervisor's combined final visual checks.

@@ -21,6 +21,8 @@ Scope note: this spec ends when the full route is playable with placeholder shap
 | Pond movement | Continuous movement from water current plus directional input. Pond physics advances only while Duck is the ActiveCharacter. |
 | Item transfers | Allowlist: Coin Duck → Adult, Key Adult → Child. The Hat moves only by Child's Equip action onto Duck. |
 
+> **Current direction (2026-11-21).** Requirement 11 (growth and exit) is the current play contract. It supersedes Requirement 1 (character switching), Requirement 3 (the 10-step route and the pond goal), Requirement 4 (payment route), Requirement 5 (item transfers) and Requirement 8 (pond navigation) as required progress, and replaces the legacy checkpoints of Requirement 10 with the current collection/growth checkpoints. Requirements 2 (sizes), 6 (wet and clothing), 7 (F1–F8), 9 and the rest of 10 apply to the one player. The superseded text stays as the record of the earlier versions.
+
 ## Glossary
 
 - **Duck**: The rubber duck character. Navigates narrow holes and the secret pond. Not subject to human clothing or drying rules.
@@ -177,7 +179,7 @@ Scope note: this spec ends when the full route is playable with placeholder shap
 7. THE Game SHALL track WetState and ClothingState separately and NOT infer one from the other.
 8. WHEN a human character performs a designated undress action, THE Game SHALL set that character's ClothingState to `unclothed`. WHEN a human character performs a designated dress action, THE Game SHALL set that character's ClothingState to `clothed`.
    - *Update 2026-11-20 (user request).* Dress / undress is E within 1.0 m of the locker in the changing room, not G. It never changes WetState.
-10. *(Added 2026-11-20, user request: "タオルは一度獲得したら頭の上に乗せられるように…アヒルだけは頭に乗せられない".)* Each human has its towel from the start, either `held` (in the hand) or `head`. WHEN no higher-priority E action applies, E SHALL move the towel between hand and head. Duck SHALL NOT have or wear a towel. A towel on the head SHALL NOT dry the body. Drying with E SHALL leave the towel on the head (from the hand it is stowed on the head). The towel place SHALL be saved and restored with checkpoints. It is separate from the Duck's sauna hat. *(Initial state `held` and the stow rule: provisional design.)*
+10. *(Added 2026-11-20, user request: "タオルは一度獲得したら頭の上に乗せられるように…アヒルだけは頭に乗せられない".)* Each human has its towel from the start, either `held` (in the hand) or `head`. *(Revised 2026-11-22: E no longer moves the towel. The towel moves between hand and head only by the explicit T key or the touch action menu; E without a target does nothing but the existing 「ここではできることがありません」 notice.)* ~~WHEN no higher-priority E action applies, E SHALL move the towel between hand and head.~~ Duck SHALL NOT have or wear a towel. A towel on the head SHALL NOT dry the body. Drying with E SHALL leave the towel on the head (from the hand it is stowed on the head). The towel place SHALL be saved and restored with checkpoints. It is separate from the Duck's sauna hat. *(Initial state `held` and the stow rule: provisional design.)*
 9. WHEN a GameOverCondition is triggered and CheckpointRestart is used, THE Game SHALL restore WetState and ClothingState for all characters to their values at the checkpoint.
 
 ---
@@ -250,3 +252,49 @@ Scope note: this spec ends when the full route is playable with placeholder shap
 6. THE Game SHALL NOT produce a state where SaunaHat is equipped on Duck but Duck's view does not show the hat after a character switch or restart.
 7. THE Game SHALL save checkpoints at these moments *(Provisional)*: `start` at game start; `paidReturned` when the Coin is `paid` and Adult and Child have both crossed from the changing room back into the bath; `hatEquipped` when Child equips the SaunaHat on Duck; `duckInPond` at the end of the tick in which Adult places Duck in the SecretPond, only if Duck is in the pond, not carried, and Adult and Child are both inside the PondEntrance shore zone.
 8. WHEN the player restarts, THE Game SHALL restore the most recent checkpoint, including progress, item owners and statuses, positions, payment, door state, clothing, wetness, hat state, and CarriedBy, and SHALL place characters so that one idle tick after restore does not trigger a GameOverCondition.
+
+---
+
+### Requirement 11: Growth, exploration and exit (2026-11-21; updated 2026-11-23)
+
+**User Story:** As a player, I want to start as Duck, grow into Child and then Adult by taking milk bottles, and clear by leaving the sento. The 2026-11-23 user correction asks for two bottles before growth, more places to visit, bottles inside the sauna and at the open-air bath, and Child asking an adult to enter the sauna together.
+
+**Adopted interpretation:** two bottles for each transition, four unique bottles in total. The exact bottle positions, gate assistance, escort path and checkpoint details are provisional implementation choices; the user did not specify those details.
+
+#### Acceptance Criteria
+
+1. THE Game SHALL have one player whose stage is Duck, Child or Adult, starting as Duck, with no manual switching, no inactive bodies, no transfers, no carrying and no reverse growth.
+2. WHEN the player presses E within reach of an available milk bottle with a clear line to it and in the stage that bottle needs, THE Game SHALL collect that bottle exactly once. The first bottle for a stage SHALL leave the stage unchanged; the second SHALL grow the player in the same tick. Two Duck bottles SHALL be required for Child and two further Child bottles for Adult. A wrong-stage, unreachable or already-collected bottle SHALL NOT increase progress.
+3. Growth SHALL keep the position when the new collider fits there (else use a safe growth spot), keep the facing, reset velocity, and set Duck → Child to wet, unclothed, towel on the head, while Child → Adult keeps wetness, clothing and towel. Growth SHALL NOT move the player again, trigger a GameOverCondition, or skip the checkpoint in that tick.
+4. Duck SHALL reach its two bottles by swimming on water connected to the tub, visiting both the main tub and shallow kids' pool. Child's two bottles SHALL require entering the sauna and visiting the open-air bath. Either order of the Child bottles SHALL remain completable, including a safe Adult-sized exit from either final pickup. Growth SHALL NOT trap the player in water passages or sauna crowd gaps.
+5. THE street door from the genkan to the outside SHALL open only by the Adult's E at its high handle; Duck and Child SHALL get a hint. THE Game SHALL clear only when the Adult player crosses that door line from the genkan to the street, and SHALL NOT clear anywhere else (including reception, the genkan and the pond). A GameOverCondition on the same tick SHALL win.
+6. THE Game SHALL preserve collected bottles and growth in checkpoints, and restoring SHALL bring back stage, collected bottles, a safe position, wetness, clothing, towel, doors and guardian/escort state together, without duplicating milk or repeating a failure at once. Checkpoints SHALL remain in memory only.
+7. Child SHALL explicitly request the non-player adult's company using a nearby contextual E action. The guardian SHALL assist with the kids' gate and physically walk a collision-safe route to the sauna. Child SHALL NOT enter the sauna without a requested escort physically present at the entrance; a stale request flag alone SHALL NOT suffice. Successful entry SHALL bring both into the sauna. Ordinary adult-player entry SHALL remain independent of the escort.
+8. The guardian SHALL avoid water, the kids' passage, the women's entrance and solid fixtures, and SHALL NOT block the player. It SHALL remain a non-player adult, without switching or inventory. Requesting company SHALL NOT dry the player or bypass F1–F8; wet entry still has F5 semantics.
+9. THE HUD SHALL show compact stage/progress and contextual controls according to Requirement 12, including accurate partial milk progress and the nearby escort request, and SHALL NOT mention Tab, transfers or the pond goal. THE camera SHALL blend to the new stage's profile on growth. Permanent walkthrough text remains removed.
+10. Sauna accompaniment SHALL be described as a rule of this fictional facility. The game SHALL NOT imply that adult supervision makes sauna use safe for every age or at every real facility.
+
+
+### Requirement 12: Contextual controls and physical notices (2026-11-22)
+
+**User request:** Reduce screen clutter, show operation help where that operation can be performed, allow help to be turned off, remove on-screen descriptions of places, and communicate drying/manners through realistic posters or notices.
+
+1. During play, THE Game SHALL remove permanent walkthrough text, the large control list and floating room/fixture/character/item descriptions. A compact stage/milk count MAY remain. On-demand map navigation is independent of operation help.
+2. WHEN operation help is enabled, THE Game SHALL show only controls applicable to the current stage, position, reach and state. The E hint SHALL use the same priority as the interaction itself. A too-high handle or wrong-stage bottle SHALL NOT advertise an actionable E key; explicit attempts retain rejection feedback.
+3. THE Game SHALL expose a keyboard- and pointer-operable settings control with a help toggle, default on. The choice SHALL apply immediately and persist across reloads when browser storage is available. Unavailable storage SHALL NOT prevent play or the in-session toggle.
+4. WHEN help is off, THE Game SHALL hide contextual control hints and instructional prompt events. World notices, game-over reasons, restart controls, clear feedback and growth feedback SHALL remain available. Help SHALL NOT change game rules, movement or checkpoints.
+5. Settings SHALL pause gameplay and isolate its input. Closing settings SHALL clear held/pending game input and return focus predictably without triggering E/Enter or restarting the game.
+6. Drying notices SHALL be mounted in the world on the bath side of the changing-room and sauna entrances, readable before crossing a failure threshold. Other world notices SHALL communicate towels out of bathwater, walking on slippery floors, dressing before entering common areas, quiet sauna use and not pushing. They SHALL use facility wording and visual symbols, not keyboard instructions, billboards or screen overlays.
+7. Existing F1–F8, growth, exit and recovery behavior SHALL remain intact. Validation follows verification-ownership.md: focused automated tests, one independent review, and outstanding visual/normal-input checks joined to the designated supervisor's final batch.
+8. Contextual help SHALL look like non-interactive caption text, without button-like panels or borders. PC target instructions SHALL identify the keyboard action. Actual touch and settings buttons SHALL remain visually distinct and operable. (2026-11-23: the user mistook help for a button.)
+
+
+### Requirement 13: Bath-hall visitors and growth surprise (2026-11-23)
+
+**User request:** The bath hall feels unnaturally empty. Add human-model visitors and have nearby people look surprised when the player grows.
+
+1. THE bath hall SHALL contain visible human-model visitors, using existing credited visitor assets. Their placement SHALL preserve the playable water route, Child passage, guardian path, door approaches, drying spots and milk interactions.
+2. WHEN a `grew` event occurs, nearby visitors SHALL perform a short, visibly distinct surprise reaction. A first bottle without growth, distant growth, idle frames, checkpoint restore and scene refresh SHALL NOT start or replay the reaction.
+3. The surprise SHALL end automatically and return the visitor to its ordinary pose. A later genuine growth event MAY trigger a new reaction. The reaction SHALL NOT move a visitor into gameplay paths or change game rules, collection, collision, checkpoints or escort state.
+4. Exact visitor count, positions, proximity range and motion timing are provisional visual design choices. The existing scene geometry budget SHALL remain enforced, and existing asset provenance SHALL be preserved.
+5. Visitor readability and the nearby/distant reaction distinction SHALL join the same designated supervisor's final verification batch as Requirement 11. Automated animation/placement checks and independent review SHALL NOT be reported as browser evidence.

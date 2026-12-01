@@ -63,8 +63,8 @@ Production status updated by Codex on 2026-11-20. Codex operates the image → M
     - _Requirements: 2.3, 5.2–5.4, 9.3, 9.5_
 
 - [ ] 8. Stage 3: humans and facilities in the recorded style
-  - [ ] 8.1 Child and Adult with a shared skeleton, `clothed` and `bath` body variants (abstract toy-figure body, no towel on the body), `socket_hand_r`, and Adult's `socket_carry`
-    - Original references, raw Meshy models, editable Blender scenes and exported v01 variants/sockets are complete; exact files and measurements are in the ledger and manifest. The initial GLBs are static meshes: a shared skeleton and walking/carry/wiping animations are not implemented or claimed complete.
+  - [x] 8.1 Child and Adult with a shared skeleton, `clothed` and `bath` body variants (abstract toy-figure body, no towel on the body), `socket_hand_r`, and Adult's `socket_carry`
+    - Original references, raw Meshy models, editable Blender scenes and exported v01 variants/sockets are complete; exact files and measurements are in the ledger and manifest. The v01/v02 GLBs were static. Revision v03 adds a shared 13-bone skeleton and distance-driven walking, rest blending and held-arm constraints in both outfits. Separate authored drying/pickup/carry-transition clips and the deferred final normal-input play remain open; see `docs/human-face-walk-verification.md`.
   - [x] 8.2 Towel (while its owner is in the bathwater, drawn on the head or on the tub edge, never in the water), key; reception, changing room, sauna and seated crowd (gaps kept at 0.60 m), open-air bath, pond
   - [ ] 8.3 Repeat the checks in tasks 2.5 and 7 for every replacement
     - _Requirements: 2.4, 3.3, 3.4, 4.3, 4.4, 9_
@@ -78,6 +78,23 @@ Production status updated by Codex on 2026-11-20. Codex operates the image → M
   - [x] 10.1 Every current asset in `public/models/` has `redistributable = yes`, complete ledger rows, and a license that the recorded policy from 3.3 allows; third-party notices updated
   - [x] 10.2 Reviewed current four GLBs, Blender sources and ledger before asset commits; independent cross-review complete (scanner alone does not inspect binaries)
     - _Requirements: 6.3, 7.2, 7.5, 7.6, 11.3_
+
+## Bath realism pilot, 2026-11-23 (Codex, user-authorized)
+
+- [x] Implement the main-bath water normal waves, bounded movement ripples and restart clearing.
+- [x] Refine original ceramic maps with aligned grout relief and scoped floor wetness.
+- [x] Add local lighting, ceiling/window faces, contact shading and a shaped static reflection probe.
+- [x] Pass targeted automatic checks and production build, including the unchanged geometry ceiling.
+- [x] Complete independent review and resolve required findings (one Codex reviewer; no required findings, conservative moving-contact budget coverage added).
+- [x] Fixed-batch sampled visual comparison, GPU console check and one normal-input growth-to-exit route, with F1/checkpoint/new-game spot checks on `2bd01d8`.
+- [x] Correct the reported dark atmosphere with pale room/ceiling bounce and soft window illumination, preserving exposure and asset detail (`48e8b61`).
+- [x] Validate the daylight correction with 411 tests, production build, independent code/image reviews and scoped bath/person/changing-room views; no repeated full route.
+- [ ] Measure GPU frame times/performance and the remaining optional-area/high-window/wake details; see the exact coverage limits in the release record.
+- [ ] Evaluate the visual standard before extending the treatment to other facilities.
+
+Details and limits: `docs/bath-realism-verification.md`. This work is authored by
+Codex. The user authorized publication of this pilot through the existing Pages
+workflow; final art acceptance, remaining facilities and submission are separate.
 
 ## Finishing batch, 2026-11-21 (Codex)
 

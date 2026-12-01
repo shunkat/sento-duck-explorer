@@ -91,3 +91,42 @@ A/B stopped editing after repeated network errors, preserving `72bdbe8` and A's 
 ## Final input follow-up
 
 `461ca315` accepts Shift modifiers on movement events as well as independent ShiftLeft/ShiftRight events and clears that fallback on release/focus loss/detach. Actual CUA Shift+D produced F3; R restored start; a subsequent ordinary walk crossed the same soap without F3. Final automated count: **136 passed**, with production build and publication checks passing. The full route and other failure/recovery cases were observed on `a72b765`; the input follow-up is recorded separately.
+
+
+## Persistent minimap — 2026-11-22
+
+- [x] Always-visible north-up map and expanded native dialog, authored by Kiro Crew; LEVEL geometry, current position/facing, remaining milk and door state.
+- [x] Codex integration: C opens the map without changing the shoulder camera; open/close boundaries clear held/pending input and mouse capture, pause the fixed-step loop and discard elapsed time; responsive HUD/CSS and current Japanese/English instructions.
+- [x] Independent implementation review: no Required finding; narrow-screen safe-area advisory applied.
+- [x] Integrated automatic checks: 278 cases across 30 files accounted for after the targeted HUD expectation correction; TypeScript/production build passed. See `docs/minimap-verification.md`.
+- [x] One final normal-input verification slot for the whole minimap batch on `89f6d18`: map open/close, input pause/resume, compact/fullscreen portrait/landscape layouts, milk/door state and one Duck → Child → Adult → street CLEAR route passed. Evidence and scope limits: `docs/minimap-verification.md`.
+- [ ] Publish the checked revision through the existing main/Pages workflow.
+
+The separate outdoor-bath WIP is not included in this branch. Its unfinished bathing logic and verification remain recorded on that branch; this map change does not mark them complete. This feature changes no assets or licensing and does not claim hackathon submission or category acceptance.
+
+## Control usability and phone support — 2026-11-22 (Kiro implementation)
+- [x] Manual-only camera yaw, bounded pitch, recenter; WASD and stick map against the current yaw (no latch, no automatic follow).
+- [x] E restricted to milk / drying / clothing / high door; explicit T and menu towel toggle; shared target for hint, outline, prompt and action; high handle line check.
+- [x] World target text with depth testing, compact HUD fallback, full-rectangle viewport check, door-side placement; help off removes it immediately.
+- [x] PC look: optional Pointer Lock, right-drag, J/L, sensitivity, invert-Y, drag-only, Escape pause.
+- [x] Touch: stick, independent look, contextual action, recenter, tap-toggled run, human action menu; pointer-owned release; inputs cleared on every modal, hide, blur, rotation, outcome, restart.
+- [x] Restart buttons (game over / clear), pause overlay with 「続ける」, WebGL context-loss pause and explanation.
+- [x] Pixel ratio caps (2 / 1.5 / 1.25) with a 軽量描画 setting; model load progress and failure line.
+- [x] Automatic tests: `tests/touch.test.ts`, `look.test.ts`, `lifecycle.test.ts`, `target.test.ts`, `touch-ui.test.ts` plus updated camera, E, HUD and input tests.
+- [x] The designated supervisor completed one combined normal-input clear on `2ac57ea` and the Esc-only follow-up on `9697b71`; see `docs/controls-verification.md` for version boundaries and the Codex-authored, user-approved Esc repair.
+- [ ] Real-device checks (iPhone Safari, Android Chrome) remain unverified. Chrome touch-UI emulation is not physical multitouch; the frame-rate target (about 30 fps) is unmeasured.
+- Deferred: persistent save, key rebinding, gamepad, PWA/offline, auto-centering.
+
+## Mobile camera framing — 2026-11-23 (user-approved Codex implementation)
+- [x] Separate centered mobile profiles; distance and aspect-aware FOV for duck, child and adult.
+- [x] Coarse startup, late touch and actual canvas resize integration, preserving manual yaw/pitch and growth blending.
+- [x] Safe wall contraction, eased recovery and temporary active-body opacity with full restoration; rings remain opaque.
+- [x] Regression coverage for production model bounds, projection consumers, entry-point mode changes, safety and desktop invariance.
+- [x] Integrated `f62bb5b`: 391 game tests in 43 files, TypeScript/build and publication checks passed; same independent B reported no required findings.
+- [x] Designated supervisor completed one normal-input CLEAR route, F1/F8 recovery and four-size camera checks on `f62bb5b`. Compression and device limits remain recorded in `docs/mobile-camera-verification.md`.
+- Publication uses the existing main/Pages workflow; the deployed revision is identified by its run and `version.json`.
+- [ ] Physical iPhone Safari/Android Chrome multitouch and performance remain unverified.
+
+### Touch-look direction follow-up
+- [x] Reverse touch yaw/pitch by default as requested; keep invert-Y as a vertical override. Update existing touch-owner/delta regressions and player instructions.
+- [x] Fixed `35f3bf7`: 52 focused tests, TypeScript/build and publication checks passed; same B reported no required findings. The designated supervisor confirmed touch directions, invert-Y, re-drag, stick and PC mouse locally. The completed `f62bb5b` route retains its original revision and was not replayed. See `docs/mobile-camera-verification.md`.

@@ -3,13 +3,18 @@
 import type { CharacterId } from "../core/types";
 import { LEVEL, type Level } from "../level/layout";
 import type { Vec3 } from "./deriveView";
-import { followYaw, type Obstacles, safeEye, shoulderPose } from "./shoulder";
+import { CAMERA_PROFILE, clampPitch, type Obstacles, safeEye, shoulderPose } from "./shoulder";
+import { compressedBodyOpacity, MobileCameraFraming } from "./mobileCamera";
 
 export const SWITCH_SECONDS = 0.4;
 
 export interface Pose {
   eye: Vec3;
   target: Vec3;
+  /** Omitted on desktop, whose projection remains 55 degrees. */
+  fov?: number;
+  /** Touch-only active-body fade; the renderer defaults to fully opaque. */
+  activeBodyOpacity?: number;
 }
 
 /**
@@ -47,18 +52,25 @@ export class FollowCamera {
   private elapsed = SWITCH_SECONDS;
   private lastId: CharacterId | null = null;
   private overview = false;
+  private touch = false;
+  private readonly framing = new MobileCameraFraming();
+  private opacity = 1;
+  private preferredDistance = 0;
+  private fromDistance = 0;
+  private lastTouchDistance: number | null = null;
   /** Horizontal view angle; 0 looks toward −Z. Movement input is rotated by it. */
   yaw = 0;
-  /** Seconds since the last manual orbit input. */
-  private sinceOrbit = Infinity;
-  /**
-   * Yaw that WASD maps against, latched when a move key goes down and kept
-   * until all move keys are up. The follow camera turns behind the walk, but
-   * the input direction does not turn with it, so there is no feedback loop
-   * (review N-1: held A/D used to spin the camera and circle the character).
-   */
-  private latched: number | null = null;
-
+  /** Vertical look angle (rad, up is positive), bounded by `clampPitch`. View only. */
+  pitch = 0;
+  /** Actual canvas size, including late touch activation and orientation changes. */
+  setViewport(width: number, height: number, touch: boolean): void {
+    this.framing.setViewport(width, height, touch, !this.current || !touch);
+    this.touch = touch;
+    if (!touch) {
+      this.opacity = 1;
+      this.lastTouchDistance = null;
+    }
+  }
   /**
    * C cuts straight to or from the overview (no blend). The overview eye is
    * far above the roof, so any in-between pose would show the ceiling or a
@@ -67,6 +79,9 @@ export class FollowCamera {
   toggleOverview(): void {
     this.from = null;
     this.elapsed = SWITCH_SECONDS;
+    this.opacity = 1;
+    this.preferredDistance = 0;
+    this.lastTouchDistance = null;
     this.overview = !this.overview;
   }
 
@@ -74,74 +89,102 @@ export class FollowCamera {
     return this.overview;
   }
 
-  /** Yaw used to map WASD: the latched view yaw, or 0 (W = up the map) in the fixed overview. */
+  /**
+   * Yaw that WASD and the touch stick map against: always the current
+   * manually controlled view yaw (0 in the fixed overview). Releasing and
+   * pressing a key never changes the direction, and the camera never turns by
+   * itself, so there is no feedback loop between walking and the view.
+   */
   get moveYaw(): number {
-    if (this.overview) return 0;
-    return this.latched ?? this.yaw;
+    return this.overview ? 0 : this.yaw;
   }
-
-  /** Call once per frame with whether any move key is held. */
-  setMoveHeld(held: boolean): void {
-    if (!held) this.latched = null;
-    else if (this.latched === null) this.latched = this.yaw;
-  }
-
   /** After a checkpoint load or a new game: drop stale view state and look along `yaw`. */
   lookAlong(yaw: number): void {
     this.yaw = yaw;
-    this.latched = null;
-    this.sinceOrbit = Infinity;
+    this.pitch = 0;
     this.from = null;
     this.current = null;
     this.lastId = null;
     this.elapsed = SWITCH_SECONDS;
+    this.opacity = 1;
+    this.preferredDistance = 0;
+    this.lastTouchDistance = null;
   }
-
-  /** Turn the view; ignored in the overview so the move mapping stays put. */
+  /** Turn the view left/right; ignored in the overview so the move mapping stays put. */
   orbit(delta: number): void {
     if (this.overview || delta === 0) return;
     this.yaw += delta;
-    // Manual orbit also steers a walk in progress (review N-4); only the
-    // automatic follow is kept out of the input, which is what stops N-1.
-    if (this.latched !== null) this.latched += delta;
-    this.sinceOrbit = 0;
   }
-
+  /** Look up (positive) or down within the bounded range. */
+  tilt(delta: number): void {
+    if (this.overview || delta === 0) return;
+    this.pitch = clampPitch(this.pitch + delta);
+  }
+  /** Explicit recenter: look along `yaw` (the character's facing) and level the pitch. */
+  recenter(yaw: number): void {
+    if (this.overview) return;
+    this.yaw = yaw;
+    this.pitch = 0;
+  }
   private startBlend(): void {
     this.from = this.current;
+    this.fromDistance = this.preferredDistance;
     this.elapsed = 0;
   }
 
   /**
-   * `facingYaw` is the active character's facing; on a switch the camera turns
-   * behind the new character (shoulder-view Req 1.3). While it moves, the yaw
-   * eases back behind it unless the player orbited just now (Req 1.5).
+   * The camera position follows the character; the yaw and pitch change only
+   * by explicit input (orbit, tilt, recenter, checkpoint reset). A growth keeps
+   * the view angles: only the body profile (distance, height, shoulder) blends.
    */
-  update(id: CharacterId, focus: Vec3, dt: number, facingYaw: number, obstacles: Obstacles, moving = false): Pose {
-    this.sinceOrbit += dt;
-    if (this.lastId !== null && this.lastId !== id) {
-      this.startBlend();
-      this.yaw = facingYaw;
-      this.latched = null; // latch again to the new character's view
-    } else if (!this.overview) {
-      this.yaw = followYaw(this.yaw, facingYaw, moving, this.sinceOrbit, dt);
-    }
+  update(id: CharacterId, focus: Vec3, dt: number, obstacles: Obstacles): Pose {
+    const elapsed = Number.isFinite(dt) ? Math.max(0, dt) : 0;
+    if (this.lastId !== null && this.lastId !== id) this.startBlend();
     this.lastId = id;
     if (this.overview) {
       this.from = null;
       this.current = OVERVIEW;
       return this.current;
     }
-    const goal = shoulderPose(id, focus, this.yaw, obstacles);
-    this.elapsed += dt;
+    this.framing.update(elapsed);
+    const profile = this.touch ? this.framing.profile(id) : undefined;
+    const goal = shoulderPose(id, focus, this.yaw, obstacles, this.pitch, profile);
+    this.elapsed += elapsed;
+    this.preferredDistance = (profile ?? CAMERA_PROFILE[id]).dist;
     if (!this.from || this.elapsed >= SWITCH_SECONDS) {
       this.current = goal;
-      return goal;
+    } else {
+      // Every in-between eye is made safe for the new character, including a
+      // simultaneous resize. Resize does not restart this growth interpolation.
+      const b = blendPose(this.from, goal, this.elapsed);
+      this.current = { eye: safeEye({ x: focus.x, z: focus.z }, b.eye, obstacles), target: b.target };
+      const u = this.elapsed / SWITCH_SECONDS;
+      this.preferredDistance = lerp(this.fromDistance, this.preferredDistance, u * u * (3 - 2 * u));
     }
-    // Switch blend: every in-between eye is made safe for the new character
-    // (clear line to it, below the ceiling), so no frame looks through a wall.
-    const b = blendPose(this.from, goal, this.elapsed);
-    this.current = { eye: safeEye({ x: focus.x, z: focus.z }, b.eye, obstacles), target: b.target };
+    if (this.touch) {
+      let distance = Math.hypot(this.current.eye.x - focus.x, this.current.eye.z - focus.z);
+      // Obstacle entry contracts immediately for safety; only recovery eases
+      // outward. Work in focus-relative distance so walking and manual yaw do
+      // not acquire an unwanted camera lag.
+      if (this.lastTouchDistance !== null && distance > this.lastTouchDistance) {
+        const recovered = Math.min(distance, this.lastTouchDistance + elapsed * this.preferredDistance / 0.3);
+        const ratio = recovered / distance;
+        this.current.eye = safeEye({ x: focus.x, z: focus.z }, {
+          x: focus.x + (this.current.eye.x - focus.x) * ratio,
+          y: this.current.eye.y,
+          z: focus.z + (this.current.eye.z - focus.z) * ratio,
+        }, obstacles);
+        distance = Math.hypot(this.current.eye.x - focus.x, this.current.eye.z - focus.z);
+      }
+      this.lastTouchDistance = distance;
+      const wanted = compressedBodyOpacity(distance, this.preferredDistance);
+      // Linear bounded slew is continuous and returns to exactly one, avoiding
+      // a permanently transparent material after leaving a wall or growing.
+      const step = elapsed * 5;
+      this.opacity += Math.sign(wanted - this.opacity) * Math.min(Math.abs(wanted - this.opacity), step);
+      this.current.fov = this.framing.fov;
+      this.current.activeBodyOpacity = this.opacity;
+    }
     return this.current;
   }
 }

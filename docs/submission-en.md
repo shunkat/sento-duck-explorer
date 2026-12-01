@@ -2,7 +2,17 @@
 
 Draft for the Kiroween 2026 English description. It is a working draft, not a submitted entry.
 
-## Status (2026-11-20 merge integration)
+## Current exploration update (2026-11-23)
+
+Growth now requires two bottles per transition, four in total. Duck visits the main tub and shallow pool. Child asks the nearby adult for company, waits for the adult to reach the sauna entrance, dries off and enters together. The sauna and far side of the open-air bath each hold a required Child bottle; either order is supported, and the final pickup leaves an Adult-sized return path. Adult then dries, dresses and exits through the street door. Collection and escort checkpoints preserve partial progress. The same batch adds human-model visitors in the bath hall, with short surprise reactions to nearby growth and clear travel paths. Existing credited visitor assets are reused. This revision is Codex implementation; automated checks, independent review and the designated supervisor's final normal-input verification are separate activities, and earlier route results do not validate the new route. Requirement 11 and the current design are the source of truth.
+
+Accompaniment is a rule of this fictional facility, not a claim that sauna use is safe for every child with an adult present.
+
+## Visual update (2026-11-22 record)
+
+The 2026-11-22 game had one active character growing from Duck to Child to Adult through two milk pickups, with a final street exit. Independent visitors, a correctly oriented Fuji mural and an original tattooed visitor are combined with the current growth architecture. See [combined verification](combined-assets-release-verification.md). The complete environment and small props now use reviewed GLBs from approved free public sources and project-authored Blender geometry. Human v03 adds a corrected Adult face atlas and shared skeletal walking; detailed revision and verification boundaries are in [the human release record](human-face-walk-verification.md). The older route results below remain historical and are not claimed to validate this revision.
+
+## Historical status (2026-11-20 merge integration)
 
 - Duck, Child, Adult and the sauna hat are real GLBs from original reference images → Meshy Free / Meshy 6 Lite → Blender adjustment. Clothing variants and item/carrier attachments follow game state. The reference, generated, Blender and final stages are recorded in the asset ledger.
 - Humans have static poses. The environment and props other than the hat remain provisional; skeletal animation and a finished visual presentation remain open.
@@ -11,7 +21,11 @@ Draft for the Kiroween 2026 English description. It is a working draft, not a su
 - No user study, learning effect or accident reduction is claimed.
 - Development demo: [GitHub Pages](https://shunkat.github.io/sento-duck-explorer/). The [deployment workflow](https://github.com/shunkat/sento-duck-explorer/actions/workflows/pages.yml) records publication status and the built commit. No demo video is recorded. This is a draft, not a Devpost submission.
 
-## Summary
+## Current direction (2026-11-21)
+
+The user replaced character switching with growth: the player starts as the duck, drinks milk bottles to grow into the child and then the adult, and clears by leaving the bathhouse through the front entrance. Details are in the prototype-core-gameplay spec (Requirement 11, design "Growth and exit"). The sections below describe the earlier three-character version and its verification, kept as a record; they will be rewritten for the submission once the growth version is verified.
+
+## Summary (three-character version, 2026-11-20)
 
 Sento Duck Explorer is a 3D cooperative puzzle set in a fictional Japanese public bathhouse (sento). The player switches between three characters, a duck, a child and an adult, and combines their different abilities to reach a hidden pond. The duck must arrive there wearing a sauna hat.
 
@@ -42,7 +56,7 @@ The child and adult are a parent-child pair. They must stay within 3 m of each o
 
 ## Game-over rules (F1 to F8)
 
-Each rule is a bathhouse manner. Breaking one ends the attempt and the game restarts from the latest checkpoint.
+These rules are unchanged in the growth version and apply while the player is the child or the adult. Each rule is a bathhouse manner. Breaking one ends the attempt and the game restarts from the latest checkpoint.
 
 | ID | Rule |
 | --- | --- |
@@ -86,7 +100,7 @@ Crew implemented the shoulder camera, contextual controls, water-only Duck movem
 
 ## Role of Codex
 
-Codex produced the original reference images, operated the authorized free Meshy workflow, adjusted and exported the models in Blender, and recorded their provenance. Codex supplied limited integration assistance after Crew communication failures, performed the recorded independent reviews and normal-input checks, and maintained publication checks and development records. During PR integration, Codex resolved overlapping model-loading paths, updated the earlier property tests to the current game rules and synchronized this draft. Kiro remains the primary game implementer; these contributions are recorded separately.
+Codex produced the original reference images, operated the authorized free Meshy workflow, adjusted and exported the models in Blender, and recorded their provenance. Codex supplied limited integration assistance after Crew communication failures, performed the recorded independent reviews and normal-input checks, and maintained publication checks and development records. During PR integration, Codex resolved overlapping model-loading paths, updated the earlier property tests to the current game rules and synchronized this draft. Kiro authored the original game and the recorded Crew work; the 2026-11-23 exploration/growth/escort revision is implemented by Codex and is recorded separately.
 
 ## Run it locally
 
@@ -100,6 +114,6 @@ Controls are listed in the English section of `README.md`.
 ## Not yet done
 
 - Remaining visual checks identified in the verification record, including held-hat/key alignment; an exclusively shoulder-view route has not been demonstrated.
-- Skeletal animation, finished environment and remaining prop assets; minor held-item overlap polish.
+- Separate authored drying/pickup/carry-transition motion clips and the deferred normal-input verification of the current asset batch.
 - Costume Contest presentation remains a proposal, not a user-adopted feature.
 - A demo video under 3 minutes in English or with English subtitles, and Devpost submission. Freeze the public demo at the submitted version as described in [deployment](deployment.md).

@@ -133,3 +133,80 @@ export function followYaw(yaw, heading, moving, sinceOrbit, dt): number;        
 ## PR #3 merge integration (2026-11-20)
 
 The earlier integration plan above is now implemented: `ModelLibrary` is the single runtime GLB loader and `GameScene.useModels` delegates to `setCharacterModel` / `setItemModel`. As each load completes, existing roots are left in place and missing or invalid human models keep their current display. Crew facing, clothing, labels, held-item sockets, Child/Adult carry placement, hat rotation and camera behavior are retained; the older PR #3 movement and Adult-only carry paths are removed during conflict resolution. Core rules, assets and dependencies are unchanged. ModelLibrary fixture/real-GLB checks and renderer-free scene integration tests cover this boundary. No new normal-input/browser result is claimed.
+
+## Persistent minimap (2026-11-22)
+
+Supersedes the C-toggle moving 3D Overview described above (history kept). Requirements: "Update 2026-11-22: Persistent minimap".
+
+```ts
+// src/view/minimap.ts
+export class MiniMap {
+  constructor(root: HTMLElement, level: Level, onExpandedChange: (open: boolean) => void);
+  get expanded(): boolean;
+  setExpanded(open: boolean): void;   // reports transitions only
+  toggle(): void;                     // root calls this once for C
+  update(state: GameState, yaw: number): void; // display only
+  dispose(): void;
+}
+export function levelBounds(level, pad?): MapBounds;
+export function headingOnMap(yaw): Vec2;      // yaw 0 → (0,-1), π/2 → (1,0)
+export function playerTransform(pos, yaw): string;
+export function mapLabels(level): MapLabel[]; // grouped labels, kept off the milk bottles
+```
+
+DOM: `button.minimap-button` (`.minimap-title` 館内マップ, `.minimap-north`, mini `svg.minimap-svg`, `.minimap-caption` タップで拡大) and `dialog.minimap-dialog` (`header.minimap-header` with `.minimap-title` and `button.minimap-close`; `.minimap-body` around the large `svg.minimap-svg`; `.minimap-legend`; `.minimap-note`). SVG layers in order: zones (reverse of `LEVEL.zones`, small zones on top), `.minimap-water` (`LEVEL.duckWater`), `.minimap-wall`, `.minimap-fixtures` (water fixtures get a rim plus inner water), `.minimap-doors`, `.minimap-labels` (large only), `.minimap-milks`, `.minimap-player`. Static geometry is built once; `update` changes only the player transform, milk `display` and high-door state.
+
+Behavior: native `showModal()` gives focus containment and background inertness. The close button takes focus on open; closing restores the previous focus, or the mini button. Close button, `cancel` and Escape keydown all close through one path with one callback. A `close` event that arrives after a reopen is ignored (acts only when `dialog.open` is false). Pointer, mouse, touch and click events from the button and dialog stop propagating. `dispose()` closes an open map first so the root resumes the game.
+
+Verification: `tests/minimap.test.ts` uses a small fake DOM (the test environment is Node) for module event/state behaviour. All 18 cases passed in the integrated suite. Native Escape, modal inertness and layout are separate browser acceptance items. Exact validation and scope: `docs/minimap-verification.md`.
+
+## Control usability and phone support (2026-11-22)
+Implemented by Kiro in this branch from the existing code. Decisions are provisional and can be changed.
+- **Camera** (`view/camera.ts`, `view/shoulder.ts`): `FollowCamera` keeps `yaw` and `pitch` and changes them only through `orbit`, `tilt`, `recenter` and `lookAlong`. `update(id, focus, dt, obstacles)` follows the position only; a stage change starts the 0.4 s profile blend and keeps both angles. `moveYaw` is the current yaw (0 in the overview). `followYaw` and the input latch were removed. `shoulderPose(..., pitch)` shifts only the look-at point by `tan(pitch) * 4 m`; `safeEye` is untouched, so wall, ceiling and hole safety do not depend on the pitch. Pitch is bounded by `PITCH_MIN/PITCH_MAX`.
+- **E target** (`core/actions.ts`): `CANDIDATES` has milk, drying, clothing and high door. `interactTarget` returns the same candidate as `interact` with kind, id, label and anchor; door anchors are moved 0.3 m toward the player. `highDoorInReach` adds a line check against all walls except the door's own panel. `InputFrame.toggleTowel` (T / menu) is a separate action in `core/tick.ts` and never part of E.
+- **Target feedback** (`view/targetFeedback.ts`, `view/targetPlacement.ts`, `view/occlusion.ts`): a ring outline and a canvas-text sprite, both with ordinary depth testing, created on first use and removed from the scene when there is no target (and when any modal opens). `choosePromptPlace` returns "world" only when the target is in front of the camera, no drawn mesh hides it and the whole text rectangle fits the viewport minus UI margins; otherwise "hud" (compact HUD prompt) or "none" (help off). "Hidden" is decided by a ray from the eye to the text against the real scene meshes that are visible, opaque and depth-writing (`occluders`/`lineBlocked`; hidden LODs, faded bodies and transparent surfaces do not count), refreshed every third frame.
+- **Input** (`input/look.ts`, `input/session.ts`, `input/controlSettings.ts`, `input/touch.ts`, `view/touchUi.ts`, `main.ts`): `MouseLook` is DOM-free (click-to-lock, right-drag, invert-Y, sensitivity, drag-only; handles Promise, void and throwing `requestPointerLock`). A lock request carries an epoch; every boundary (modal, blur, hide, outcome, rotation, restart) invalidates it, so a late grant is given back and only a new click may capture again. `InputSession` owns these boundaries for `main.ts`: it releases tracked DOM pointer captures and the lock on game over, rotation and every clear, forbids capture while not playing, and turns an ordinary-play Escape (no capture, drag-only, refused lock) into the settings pause. `gateRestartFrame` makes the restart press the whole tick input, and `advance` ends the update after a restoring tick. `TouchInput` owns one stick pointer and one look pointer, releases by pointer id only, and implements the tap-toggled run. `TouchUi` builds the pad, buttons and the native `<dialog>` menu. Any modal calls the shared clear (keys, presses, touch, run, accumulator, `last`).
+- **Recovery and lifecycle** (`lifecycle.ts`, `view/hud.ts`, `main.ts`): `Lifecycle` has away / contextLost / contextRestored. The frame loop neither draws nor advances while blocked. Orientation changes clear inputs; address-bar resizes do not. Restart buttons and the pause overlay use event delegation; they are scrollable panels (safe centring) above the touch layer and the map, and behind them the touch controls, the map and the settings button are inert/disabled.
+- **Rendering** (`view/renderQuality.ts`): pixel ratio caps 2 / 1.5 / 1.25. `scene.resize` uses the container's actual size and recomputes the pixel ratio. The renderer keeps `antialias: true`; no shadows are enabled in the scene (no shadow map is configured), so no shadow claim is made. All 18 registered GLBs (9,979,044 bytes) are still requested at startup, now with a progress line; load prioritization is deferred until a device measurement shows a need.
+- **Layout** (`index.html`): `#app` uses `100vh` with a `100dvh` override; the touch layer and safe-area insets use `env(safe-area-inset-*)` plus 12 px. Dialogs use `touch-action: pan-y`; the game surface uses `touch-action: none`.
+- **Open verification** (real devices, supervisor's single final pass): multi-touch, safe areas and dynamic bars, pointercancel/capture loss, background and rotation, WebGL context loss and the actual frame rate (target about 30 fps in normal scenes). Desktop emulation covers geometry only.
+
+## Mobile camera framing (2026-11-23)
+
+The user approved Codex for this camera batch after the actual Kiro retry stopped
+at its monthly usage limit. This is separate from the earlier Kiro controls work.
+
+- `FollowCamera.setViewport(width, height, touch)` receives actual canvas dimensions
+  in `main.resize`, including coarse startup and the first later touch. Rendering
+  updates aspect immediately. `MobileCameraFraming` interpolates mobile framing
+  over 0.3 seconds, independently from the 0.4-second growth transition, retaining
+  manual yaw/pitch and avoiding a reset on same-orientation browser-bar resizes.
+- Mobile distance / lateral offset in metres: duck 1.7 / 0.03, child 2.9 / 0.04,
+  adult 3.6 / 0.05. Eye heights remain 0.42 / 1.5 / 2; look heights are
+  0.22 / 0.4 / 0.65. Vertical FOV interpolates continuously from 55 degrees in
+  landscape to 65 at aspect <= 0.5. Desktop retains its original profiles and FOV.
+- `shoulderPose` accepts the optional presentation profile. The existing
+  `safeEye` checks apply to the desired eye and every intermediate growth pose.
+  Wall contraction is immediate for safety; mobile distance recovery eases out
+  over at most about 0.3 seconds without adding lag to movement or manual yaw.
+- Compression opacity uses actual horizontal eye distance relative to the
+  current preferred distance, with a smooth response between ratios 0.35 and
+  0.85. The active body reaches a minimum opacity of 0.25; opacity changes at
+  at most 5 units per second and restores exactly to 1 in free space. `Pose`
+  carries the FOV and active-body opacity to `GameScene.render` before feedback
+  projection. Overview resets both; desktop defaults are 55 and 1. Non-active
+  body fading and the separate position rings retain their existing behavior.
+- No world model size, mesh asset, collider, speed, water, growth or F1–F8 rule
+  changes. Automated production-geometry projections and renderer/entry-point
+  integration are complemented by the designated supervisor's final fixed-version
+  check; physical phone multitouch and performance remain separate, unverified work.
+
+### Touch-look direction follow-up (2026-11-23)
+
+After the mobile camera release, the user requested a view direction opposite
+to finger movement. `TouchInput.lookMove` now supplies yaw `-dx * rate` and
+pitch `dy * rate`. `main` still applies sensitivity and the existing invert-Y
+preference once. This changes only touch look; desktop mouse, J/L, stick movement,
+manual camera framing and pitch bounds retain their existing paths. Codex made
+this user-directed follow-up to the approved mobile-camera work. No new assets,
+dependencies, service settings or gameplay rules are involved.

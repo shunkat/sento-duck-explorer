@@ -10,9 +10,10 @@ import { LEVEL } from "../src/level/layout";
 import { GameScene, setBodyOpacity } from "../src/view/scene";
 import { ModelLibrary } from "../src/view/models";
 import { CHARACTER_MODEL_URLS, ENVIRONMENT_MODEL_URLS, ITEM_MODEL_URLS } from "../src/view/modelEntry";
-import { applyOutfit } from "../src/view/humanModel";
 import type { EnvironmentModels } from "../src/view/environmentModels";
 import type { WorldEnvironment } from "../src/view/worldEnvironment";
+import type { BathLighting } from "../src/view/bathLighting";
+import type { BathVisitors } from "../src/view/bathVisitors";
 import { NPC_SLOTS } from "../src/view/backgroundNpcs";
 import { OVERVIEW, type Pose } from "../src/view/camera";
 import { deriveView } from "../src/view/deriveView";
@@ -23,6 +24,7 @@ vi.mock("three", async () => {
   return { ...actual, WebGLRenderer: class {
     domElement = {};
     setPixelRatio() {}
+    getSize(v: { set(x: number, y: number): unknown }) { return v.set(390, 844); }
     render() {}
   } };
 });
@@ -38,6 +40,8 @@ type Internals = {
   rings: Record<CharacterId, THREE.Object3D>;
   environmentModels: EnvironmentModels;
   worldEnvironment: WorldEnvironment;
+  bathLighting: BathLighting;
+  bathVisitors: BathVisitors;
 };
 type Sample = { eye: [number, number, number]; overview: boolean; triangles: number };
 
@@ -71,30 +75,33 @@ function triangleCounter(scene: THREE.Scene): () => number {
 function showPotentialOverlays(internal: Internals): void {
   internal.scene.traverse(o => { if (o instanceof THREE.Sprite) o.visible = true; });
   for (const ring of Object.values(internal.rings)) ring.visible = true;
+  // Include both moving contact patches even when this sample starts in water.
+  for (const name of ["player_contact", "guardian_contact"]) internal.scene.getObjectByName(name)!.visible = true;
 }
 function cameraPose(sample: Sample): Pose {
   const [x, y, z] = sample.eye;
   return sample.overview ? OVERVIEW : { eye: { x, y, z }, target: { x, y: Math.max(.1, y - .15), z: z - 1 } };
 }
 
-// Camera selection only affects background/washing geometry. Character outfits,
-// towel attachments and fade masks add a camera-independent bound when every
+// Camera selection affects background/washing geometry and wall notices. The single growth
+// body, its outfit, towel and fade add a camera-independent bound when every
 // potential overlay is retained. Sweep the level and a denser washing region,
 // then check every material/outfit combination at each height's maximum and
 // the actual overview pose. Finite grids do not prove every continuous pose.
 describe("connected scene geometry budget", () => {
-  it("keeps the final GLB scene within 60k across camera LODs, outfits and fade/restore combinations", async () => {
+  it("keeps the final GLB scene within 60k across camera LODs, growth bodies, outfits and fade/restore", async () => {
     vi.stubGlobal("window", { devicePixelRatio: 1 });
     vi.stubGlobal("document", { createElement: () => ({
-      getContext: () => ({ measureText: () => ({ width: 100 }), fillRect() {}, fillText() {} }),
+      getContext: () => ({ measureText: () => ({ width: 100 }), fillRect() {}, fillText() {}, strokeText() {}, beginPath() {}, roundRect() {}, fill() {} }),
     }) });
     const manifest = JSON.parse(readFileSync(new URL("../assets/manifest.json", import.meta.url), "utf8"));
     expect(manifest.scene_limits.stage2_triangles_drawn).toBe(LIMIT);
     // Fail rather than silently count placeholder geometry if promotion regresses.
-    for (const id of ["coin", "key", "hat"] as const) expect(ITEM_MODEL_URLS[id], id).toBeTruthy();
+    // Growth version: the only item GLB is the milk bottle, shared by four separate pickups.
+    expect(Object.keys(ITEM_MODEL_URLS)).toEqual(["milk_bottle"]);
     for (const id of ["sento_environment", "soap", "towel", "bath_stool", "wash_basin",
       "bath_stool_lod_medium", "bath_stool_lod_far", "wash_basin_lod_medium", "wash_basin_lod_far",
-      "npc_staff_lod_far", "npc_seated_lod_far", "npc_bath_standing_lod_far"] as const) {
+      "npc_staff_lod_far", "npc_seated_lod_far", "npc_bath_standing_lod_far", "npc_bath_tattooed_lod_far", "npc_bath_standing"] as const) {
       expect(ENVIRONMENT_MODEL_URLS[id], id).toBeTruthy();
     }
     const game = new GameScene({ appendChild() {} } as unknown as HTMLElement, LEVEL);
@@ -112,6 +119,15 @@ describe("connected scene geometry budget", () => {
     game.useModels(library);
     const internal = game as unknown as Internals;
     const { scene } = internal;
+    const guests = scene.getObjectByName("bath_visitors")!;
+    expect(guests.children).toHaveLength(4);
+    for (const guest of guests.children) {
+      expect(guest.getObjectByName("visitor_high")?.userData.source).toBe(library.get("npc_bath_standing")!.root);
+      expect(guest.getObjectByName("visitor_fallback")!.visible).toBe(false);
+    }
+    const notices = scene.getObjectByName("sento_wall_notices")!;
+    expect(notices).toBeDefined();
+    expect(notices.children.length).toBeGreaterThan(0);
     expect(internal.worldEnvironment.active).toBe(true);
     expect(scene.getObjectByName("environment_fallback")?.visible).toBe(false);
     expect(scene.children.filter(o => o.name === "soap")).toHaveLength(LEVEL.soaps.length);
@@ -134,11 +150,10 @@ describe("connected scene geometry budget", () => {
       expect(library.get(id)!.root.parent, `${id} uses its real GLB`).toBe(internal.chars[id]);
       expect(library.get(id)!.root.visible, `${id} GLB is visible`).toBe(true);
     }
-    for (const id of ["coin", "key", "hat"]) expect(library.get(id)!.root.parent).not.toBeNull();
-    const view = deriveView(createInitialState(LEVEL), LEVEL);
+    const state = createInitialState(LEVEL);
+    const view = deriveView(state, LEVEL);
     game.positionCharacters(view, 0, new FacingTracker());
     game.render(view, cameraPose({ eye: [9, .45, .5], overview: false, triangles: 0 }), false);
-    for (const id of ["child", "adult"] as const) expect(applyOutfit(library.get(id)!.root, "clothed")).toBe(true);
     for (const id of CHARACTERS) setBodyOpacity(internal.chars[id], 1);
     showPotentialOverlays(internal);
     const opaqueMaterials = new Map<THREE.Material, object>();
@@ -152,9 +167,13 @@ describe("connected scene geometry budget", () => {
     const seenWash = new Set<string>(), seenNpcs = new Set<string>();
     const applyCamera = (sample: Sample) => {
       const eye = new THREE.Vector3(...sample.eye);
-      internal.worldEnvironment.setView(sample.overview, true);
+      notices.visible = !sample.overview; // notices share their upper walls' cutaway visibility
+      internal.worldEnvironment.setView(sample.overview, false); // the sauna door is never locked (2026-11-21)
       internal.environmentModels.updateDetail(eye, sample.overview);
       internal.worldEnvironment.updateDetail(eye);
+      internal.bathVisitors.updateDetail(eye, sample.overview);
+      internal.bathLighting.update(view, sample.overview);
+      showPotentialOverlays(internal);
       for (const instance of washing) {
         if (instance.children.filter(o => o.visible).length !== 1) throw new Error(`Overlapping/missing washing LOD at ${sample.eye}`);
         seenWash.add(`${instance.name}/${instance.userData.detailLevel}`);
@@ -220,33 +239,53 @@ describe("connected scene geometry budget", () => {
     // every tested extreme. Restore the same all-visible/opaque bound afterward.
     for (const sample of candidates) {
       game.render(view, cameraPose(sample), sample.overview);
+      expect(notices.visible).toBe(!sample.overview);
       for (const id of CHARACTERS) setBodyOpacity(internal.chars[id], 1);
       showPotentialOverlays(internal);
       expect(triangleCounter(scene)(), `full-render parity at ${sample.eye}`).toBe(sample.triangles);
     }
     const totals: Record<string, { opaque: number; fade: number; restore: number }> = {};
-    for (const child of ["clothed", "unclothed"] as const) for (const adult of ["clothed", "unclothed"] as const) {
-      applyOutfit(library.get("child")!.root, child);
-      applyOutfit(library.get("adult")!.root, adult);
+    for (const stage of CHARACTERS) for (const clothing of stage === "duck" ? ["unclothed"] as const : ["clothed", "unclothed"] as const) {
+      state.player.stage = stage;
+      state.player.clothing = clothing;
+      state.player.towel = stage === "duck" ? "none" : "held";
+      game.positionCharacters(deriveView(state, LEVEL), 1, new FacingTracker());
+      expect(CHARACTERS.filter(id => internal.chars[id].visible)).toEqual([stage]);
+      showPotentialOverlays(internal);
       const maximum = (count: () => number) => Math.max(...candidates.map(sample => { applyCamera(sample); return count(); }));
       const summary = { opaque: maximum(triangleCounter(scene)), fade: 0, restore: 0 };
-      expect(summary.opaque, `${child}/${adult}/opaque`).toBeLessThanOrEqual(LIMIT);
-      // Include each subset, including all three faded (more conservative than
-      // actual play). Fading chars also covers their two attached towel clones.
+      expect(summary.opaque, `${stage}/${clothing}/opaque`).toBeLessThanOrEqual(LIMIT);
+      // Keep every material mask covered without making hidden growth bodies
+      // visible. The active body's attached towel is included in its pass cost.
       for (let mask = 0; mask < 1 << CHARACTERS.length; mask++) {
         CHARACTERS.forEach((id, i) => setBodyOpacity(internal.chars[id], mask & (1 << i) ? .3 : 1));
         const faded = maximum(triangleCounter(scene));
-        expect(faded, `${child}/${adult}/fade-${mask}`).toBeLessThanOrEqual(LIMIT);
+        expect(faded, `${stage}/${clothing}/fade-${mask}`).toBeLessThanOrEqual(LIMIT);
         summary.fade = Math.max(summary.fade, faded);
         for (const id of CHARACTERS) setBodyOpacity(internal.chars[id], 1);
         for (const [material, original] of opaqueMaterials) expect(materialState(material)).toEqual(original);
         const restored = maximum(triangleCounter(scene));
-        expect(restored, `${child}/${adult}/restore-${mask}`).toBeLessThanOrEqual(LIMIT);
+        expect(restored, `${stage}/${clothing}/restore-${mask}`).toBeLessThanOrEqual(LIMIT);
         summary.restore = Math.max(summary.restore, restored);
       }
       expect(summary.restore).toBe(summary.opaque);
-      totals[`${child}/${adult}`] = summary;
+      totals[`${stage}/${clothing}`] = summary;
     }
+    // The target ring and text sprite are created lazily, so count the state in which they exist.
+    const before = triangleCounter(scene)();
+    for (const id of CHARACTERS) setBodyOpacity(internal.chars[id], 1);
+    game.render(view, cameraPose(candidates[0]!), false, { target: { kind: "highDoor", id: "frontExit", label: "玄関の戸を開ける", pos: { x: 10.6, z: -7 }, y: 1.6 },
+      enabled: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+    for (const id of CHARACTERS) setBodyOpacity(internal.chars[id], 1);
+    showPotentialOverlays(internal);
+    const sprites: THREE.Sprite[] = [];
+    scene.traverse(o => { if (o instanceof THREE.Sprite) sprites.push(o); });
+    const rings = scene.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.geometry instanceof THREE.RingGeometry && o.geometry.parameters.innerRadius === 0.26);
+    expect(rings, "the target ring exists in this measurement").toHaveLength(1);
+    expect(sprites.length, "the target text sprite exists in this measurement").toBeGreaterThanOrEqual(1);
+    const withTarget = triangleCounter(scene)() + 2 * sprites.length; // a sprite is one quad
+    expect(withTarget - before).toBeGreaterThan(0);
+    expect(withTarget, "worst camera + target ring and sprite").toBeLessThanOrEqual(LIMIT);
     console.info("All-visible submitted triangles (material passes; no frustum culling):",
       JSON.stringify({ gridSamples, bounds, nearSamples, nearBounds, nearMaxima, candidates, totals }));
   }, 30_000);

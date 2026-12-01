@@ -2,7 +2,26 @@
 
 Last updated: 2026-11-21.
 
-## Current summary
+## Bath realism pilot — 2026-11-23, release candidate
+
+The user approved a main-bath/washing-row pilot with Duck's existing appealing
+shape retained, and explicitly authorized temporary Codex implementation.
+Codex implemented scoped ceramic relief/wetness, water reflection normals and
+movement wakes, local light fixtures, soft contact shading and a shaped room
+probe. Original models, gameplay and input semantics are unchanged. One
+independent Codex reviewer found no required issue; its budget-coverage advisory
+was applied. This is not recorded as new Kiro work.
+
+Automatic results and the fixed-version visual/normal-input release check are in
+`docs/bath-realism-verification.md`. The integrated 410 cases are accounted for by
+the full run and one corrected-fixture rerun. One normal-input growth-to-exit route,
+F1/checkpoint restoration, new game and standard/lightweight rendering passed on
+`2bd01d8`; the new integration review has no required findings. The user requested
+production publication through the existing Pages path. Frame-time measurements,
+physical-phone performance and expansion to the remaining rooms remain separate;
+this record does not claim final user acceptance of the art or submission.
+
+## Earlier summary (2026-11-21)
 
 Four character/item models are integrated in the existing baseline. The local finishing branch additionally contains Duck eye refinement and two produced washing-station models registered for the five existing pairs. See the asset ledger and finishing entry below. Independent review and the deferred game-view checks remain pending for this batch; the rest of the environment, props, animation and presentation remain unfinished.
 
@@ -223,3 +242,49 @@ uses the existing authorized Pages path, public commit identity and deadline
 checks; see [the complete release record](../../../docs/environment-release-verification.md)
 for evidence and authoritative production version/workflow links. Normal-input
 play, animation and competition submission remain separate and unclaimed.
+
+## Mount Fuji bath-wall inspection (2026-11-21)
+
+The requested Fuji painting uses the existing original panoramic artwork above
+the indoor bath. Environment v03 corrects four inward-facing U values so the
+picture matches the original orientation. All geometry, image bytes and other
+GLB data remain identical to the independent-NPC v02. Actual GLB reimport views,
+six relevant asset/visibility tests, three producer regressions and the Pages
+build passed; independent review has no required findings. See the
+[mural record](../../../assets/sento_mural/README.md). Main/production integration
+remains held for the concurrent growth/exit work; normal-input bath viewing and
+game lighting are included in the single combined final verification.
+
+## Tattooed visitor appearance (2026-11-22)
+
+The user-requested Japanese-inspired tattooed adult uses the independent CC0
+standing visitor with original generated koi/wave/peony art. Its back/chest/arm
+projection was revised after actual-export review caught stretched stripes,
+neck fragments and a far-LOD flower cutoff. The accepted near/far retain exact
+source triangle positions and normals, native face pixels and shared 1024² art.
+The new appearance uses existing slot2; other visitors and the corrected Fuji
+mural are preserved. See [production evidence](../../../assets/sento_visitors/tattoo/README.md).
+Thirteen relevant tests and Pages-base build pass; four producer regressions
+and independent review have no required findings. No normal-input play or
+production change is claimed. The concurrent growth/exit architecture must be
+retained when these asset changes are integrated into the final fixed batch.
+
+## Bath daylight feedback correction — 2026-11-23
+
+After the user reported that published `59c3e42` felt dark, Codex implemented
+`48e8b61`: brighter warm room bounce, a soft emitting window and gentler ceiling
+lights, with ACES exposure unchanged. The user authorized temporary Codex
+implementation and production publication. There are no new third-party assets,
+dependencies, rights changes or new Kiro execution claims.
+
+411 tests, the Pages-base build and publication scans pass. Independent code
+and saved-image reviews found no required changes. The fixed-version scoped
+visual check covered Duck, window/water/tiles, human skin/white towel and the
+changing room; it did not repeat the earlier full route. See
+[the verification record](../../../docs/bath-realism-verification.md) for exact
+scope, the added LTC bundle cost and remaining phone/GPU limitations. Production
+completion still requires workflow success and comparison with its artifact.
+
+## PR #5 merge with main
+
+The PR #5 branch (web/unify-hat-placement) was merged with main and the conflict in tests/models.test.ts was resolved. Only automated checks ran (npm test, npm run build, check-publication.py on the repo and on dist). No browser check was performed.

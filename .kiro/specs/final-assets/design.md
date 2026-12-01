@@ -11,6 +11,43 @@ This design defines how final assets are produced and how they replace the place
 
 **Status (2026-11-20):** asset production and branch integration are in progress. Codex generated original reference images with OpenAI and, with the user's explicit authorization, registered for Meshy Free and generated/downloaded Duck, hat, Child, and Adult with Meshy 6 Lite. Duck and hat have completed Blender adjustment, export, reimport, and independent review. Child and Adult clothed/bath variants have also been exported, reimported and measured. The initial human models are static meshes; a shared skeleton and animation remain open. The per-file production status and measured dimensions are recorded in `assets/ledger.csv` and `assets/manifest.json`. Game integration and normal-input playthrough are separate checks tracked by the shoulder-view Spec and `docs/crew-pilot.md`; main still renders primitives. Code is MIT; Meshy-generated and modified 3D assets are CC BY 4.0. Planned limits below remain provisional unless supported by recorded measurements.
 
+## Bath realism pilot — 2026-11-23
+
+This is a view-layer treatment of the main bath and adjacent washing row.
+`BathMaterials` clones only the three ceramic materials, retains their maps/UVs,
+and feathers the effect inside world-space bounds. Four tiles per source texture
+determine grout relief; floor wetness follows the main bath and washing stations.
+GLBs and their source records remain unchanged. The class owns and can restore
+and dispose its material clones.
+
+`WaterAppearance` retains the water meshes, transparency and depth settings. The
+main bath top gets two small normal waves, roughness 0.22 and dielectric water
+reflection. Twelve bounded samples add short-lived movement ripples and reset on
+restoration, hidden Duck and discontinuities. Other water areas retain their
+previous surface parameters. Reflections use an environment probe: this does not
+provide live mirrored characters, refraction or fluid simulation.
+
+`BathLighting` adds two finite-range warm lights, ceiling light faces and a
+frosted high-window face. Soft single-sided patches ground stools and people on
+dry flooring; moving patches hide before overlapping water. These are authored
+contact-shading approximations, not baked global illumination or shadow maps.
+The shared 64px reflection cube contains window/ceiling-strip shapes. ACES tone
+mapping and exposure affect the whole scene, so final visual checks must include
+other rooms, faces, posters and white objects. No live reflection or shadow
+rendering pass is added. Existing whole-scene limits are retained.
+
+The user-requested brightness correction restores broad pale tile/plaster bounce
+in the shared reflection probe and hemisphere ground color. ACES and exposure
+1.12 stay fixed. A rectangular light at the existing frosted window illuminates
+the bath interior, while the two ceiling lights use softer local fill. The
+window light uses the installed Three.js LTC tables; no new dependency, model,
+shadow map or reflection-camera pass is added. The probe/hemisphere changes are
+global, so shaded faces, white props and other rooms need scoped visual checks.
+
+Steam, audio, new character animation and new model generation are later work,
+after evaluation of this visual standard. Evidence and final-check scope are in
+`docs/bath-realism-verification.md`.
+
 ## Pipeline
 
 **User-confirmed update, 2026-11-21:** new architecture, environment, facilities and small props may be authored directly in Blender, with a preference for free public assets that improve quality. The original generated-model flow below remains the provenance of the six existing models and their source-derived LOD/NPC variants. Alternative final routes are (a) verified free public model/texture → preserved source and license → Blender adaptation → GLB, and (b) art reference → authored editable Blender scene → GLB. Public geometry is reused only where it fits the sento style and exact LEVEL envelopes; original construction covers the gaps. Source names, creator, URLs, redistribution terms, modifications and SHA-256 stay in the ledger. Do not relabel these routes as Image-to-3D generation.
@@ -131,7 +168,7 @@ Hat GLB origin: center of the inner base, so attaching it to `socket_hat` needs 
 ### Characters, rig, outfits
 
 - **Duck**: no skeleton. Motion from whole-model bob, tilt, and yaw as in `KIRO_HANDOFF.md`.
-- **Child and Adult** (stage 3): shared bone names and hierarchy, at most 40 bones. Shared clips: idle, walk, run, hold, dry, carry. Retarget by bone name.
+- **Child and Adult** (stage 3): shared bone names and hierarchy, at most 40 bones. Target motion set: idle, walk, run, hold, dry, carry. Retarget by bone name. The 2026-11-21 walking correction uses the same 13 named bones in both outfits and applies distance-driven poses in the view layer; it does not require bundled glTF animation clips. Rest-to-walk blending and held-arm constraints are part of this correction. Separate authored drying, pickup and carry-transition clips remain open.
 - **Bathing representation** (`KIRO_HANDOFF.md` leaves this to the design stage): two body variants per human on the same skeleton. The renderer picks the variant from `ClothingState`, and logic is unchanged. *(Provisional; chosen for a child-friendly public demo.)*
   - `clothed`: everyday clothes.
   - `bath`: an abstract toy-figure body, like a wooden kokeshi or a capsule doll. It has a smooth, single-color body with no anatomical detail and **no towel on the body**, so no towel ever touches the bathwater. That would contradict F1, because towels must not go in the bath.
@@ -209,6 +246,26 @@ pixels (1.57 megapixels); wood maps are 1024² and ceramic/NPC maps are 512².
 This exception preserves the mural and readable separate surface materials;
 it does not raise the whole-scene 60,000 triangles, 120 calls or 12 MB first-load
 limits. Those require actual integrated measurements before publication.
+
+**Growth extension (2026-11-22, provisional budget).** The existing building uses
+7,996 of the 8,000 architecture triangles. The growth route adds the kids'
+partitions and storage shelf, the curb, two dynamic doors (`growth_kids_gate`,
+`growth_front_exit`) and the street stub with its threshold. The architecture
+allocation for the re-exported world is raised to **at most 10,000 triangles**;
+the growth_v02 export (2026-11-22) measures **9,907** architecture triangles
+(plus 12,157 independent near NPC triangles in the combined v05 world), and that measured value is the
+allocation. The material, image and size allocations above are
+unchanged; combined world geometry is capped at 22,200 triangles, and the whole-scene limits still apply. This round does not rebuild
+existing assets or produce other old provisional items.
+
+The 2026-11-22 tattooed-visitor request adds one material variant of the free
+Quaternius standing adult. Its near/far models keep the original 1,594/594
+triangles, pose and occupied space. A role-specific 1024² single atlas and
+0.5 MB per-model allowance reserve native pixel density for the existing face
+and readable space for the original koi/wave tattoo. The ordinary three roles
+retain their 512² and 0.25 MB limits. Only the existing standing slot uses the
+variant; no collision, crowd placement or game behavior changes. The world
+retains its existing material/image counts and all global limits above.
 
 Small-item allocations are soap 300, towel 350, coin 650 and key 500 triangles,
 up to two materials and 0.05 MB each. Their selected exports use 236 / 296 /
