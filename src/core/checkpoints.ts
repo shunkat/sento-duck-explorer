@@ -6,7 +6,12 @@ import { MILK_IDS, type CheckpointId, type CoreState, type GameEvent, type GameS
 
 export function reachedCheckpoint(s: GameState): CheckpointId | null {
   if (s.outcome.kind !== "playing") return null;
-  if (s.player.stage === "adult") return s.checkpoints.adultGrown ? null : "adultGrown";
+  if (s.player.stage === "adult") {
+    if (!s.checkpoints.adultGrown) return "adultGrown";
+    if (!s.checkpoints.shoeKeyFound && s.belongings.shoeKey !== "garden") return "shoeKeyFound";
+    if (!s.checkpoints.shoesWorn && s.belongings.shoes === "worn") return "shoesWorn";
+    return null;
+  }
   if (s.player.stage === "child") {
     if (!s.checkpoints.childGrown) return "childGrown";
     if (!s.checkpoints.childMilkFound && (s.milk.milk3 === "collected" || s.milk.milk4 === "collected")) return "childMilkFound";

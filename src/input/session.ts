@@ -71,9 +71,9 @@ export class InputSession {
   }
 }
 /**
- * On a game-over screen the restart press is the whole tick input: a held move,
+ * A checkpoint restart is the whole tick input, including during play: a held move,
  * run or action is never executed together with it (R and the button alike).
  */
 export function gateRestartFrame(s: GameState, f: InputFrame): InputFrame {
-  return s.outcome.kind === "gameOver" && f.restart ? { ...EMPTY_INPUT, restart: true } : f;
+  return s.outcome.kind !== "cleared" && f.restart ? { ...EMPTY_INPUT, restart: true } : f;
 }

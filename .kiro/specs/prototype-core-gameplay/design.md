@@ -1,10 +1,10 @@
 # Design Document
 
-## Growth and exit (2026-11-21; exploration update 2026-11-23, current)
+## Growth and exit (2026-11-21; route update 2026-12-01, current)
 
 **This section supersedes, for current behavior, the character switching, item transfers, carrying, payment/key/hat chain, legacy pair doors, the 10-step route, the pond goal and their checkpoints described below. The older sections remain version history.**
 
-The 2026-11-21 user decision is one player growing Duck → Child → Adult through milk, then leaving the sento to clear. The 2026-11-23 correction requires two bottles before growth, bottles inside the sauna and at the open-air bath, and Child asking an adult to enter the sauna together. The adopted interpretation is two bottles per transition, four in total. The positions, order flexibility, gate assistance, escort path and checkpoint points below are provisional design choices. This revision is implemented by Codex; the earlier implementation remains credited to Kiro.
+The 2026-11-21 user decision is one player growing Duck → Child → Adult through milk, then leaving the sento to clear. The 2026-11-23 correction requires two bottles before growth, bottles inside the sauna and at the open-air bath, and Child asking an adult to enter the sauna together. The adopted interpretation is two bottles per transition, four in total. The 2026-12-01 user request follows an audit of skippable passages and possible dead ends. The route now requires the narrow water hole, Child passage, sauna crowd and garden bank. Fixed bottle order, a personal shoe-locker key, shoe retrieval and a live checkpoint rescue are adopted implementation choices. The older order flexibility is superseded to prevent growth inside passages the larger body cannot leave. This revision is implemented by Codex; the earlier implementation remains credited to Kiro.
 
 ### Player and stages
 
@@ -14,24 +14,27 @@ The 2026-11-21 user decision is one player growing Duck → Child → Adult thro
 | Collider | Duck radius 0.15 m, Child 0.25 m, Adult 0.35 m; pass widths 0.30 / 0.50 / 0.70 m |
 | Duck | Moves only on connected `LEVEL.duckWater`, always wet, unclothed and without a towel |
 | Child / Adult | Walk and run; wetness, clothing, towel and F1–F8 retain their meanings |
-| Bottles | Four unique IDs at `LEVEL.nodes`. `milk1` and `milk2` belong to Duck; `milk3` and `milk4` belong to Child. E within `REACH.milk` (0.6 m), with a clear segment to the bottle, collects it exactly once. The first bottle in a pair records progress without growth; the second grows the player. The two bottles in either pair may be taken in either order |
+| Bottles | Four unique IDs at `LEVEL.nodes`. `milk1` and `milk2` belong to Duck; `milk3` and `milk4` belong to Child. E within `REACH.milk` (0.6 m), with a clear segment to the bottle, collects it exactly once. The first bottle in a pair records progress without growth; the second grows the player. Only the next bottle in milk1 → milk2 → milk3 → milk4 order can be taken; premature attempts preserve all state and explain the missing earlier bottle |
 | Growth | Atomic collection plus next stage; keep position if the new collider fits, otherwise use that bottle's safe `LEVEL.growthSpots` point. Reset velocity and keep facing. Duck → Child sets wet, unclothed, towel on head; Child → Adult preserves wetness/clothing/towel. No movement or entry violation during the growth tick; save the checkpoint |
 
 ### Route and placements
 
 | Bottle / step | Place and route |
 | --- | --- |
-| `milk1` (Duck) | Main tub, node (9.8, 5.15), reached from the water beside the north edge. One pickup alone leaves Duck unchanged |
-| `milk2` (Duck) | Shallow kids' pool, node (1.2, 7.05), reached through the connected rear trough and 0.40 m Duck-only opening. With both Duck bottles, grow into Child |
-| Leave the kids' corner | If the pool bottle is second, Child takes the 0.60 m passage into the kids' room and asks the nearby adult for company. The guardian opens the high-latch kids' gate; Child cannot open it alone. If the tub bottle is second, Child is already in the main hall and can approach the same guardian there. Both orders remain playable |
-| Ask and accompany | E near the adult explicitly requests company. The adult walks along the safe bath-floor route to the sauna doorway. Child dries at the bath-side mat, waits for the adult, and enters together |
-| `milk3` (Child) | Inside sauna, node (13.2, 0.8), before the first crowd row. The doorway and pickup space fit Adult, so taking this bottle after the open-air bottle does not strand the grown player behind a Child-only gap |
-| `milk4` (Child) | Far side of the open-air bath rim, node (18.8, 10.6), reached by walking around the bath. The bottle lies in the open-air area on accessible floor, outside the solid bath rim. Both this visit and the sauna visit are required for Adult growth |
-| Exit (Adult) | Return to the bath-side drying mat, dry, enter changing, dress at the locker, walk around the privacy screen through reception and the genkan. E opens the street door's high handle; crossing x = 11 from genkan to street clears |
+| `milk1` (Duck) | Deep in the narrow water hole, node (-2.4, 8.5). Swim from the tub through the rear trough and the Duck-only opening. Remain Duck after pickup and swim back out |
+| `milk2` (Duck) | Shallow kids' pool, node (1.2, 7.05). Requires milk1; grows Child here, so the Child-only passage cannot be skipped by growing in the main tub |
+| Leave the kids' corner | Child takes the 0.60 m passage into the room and asks the guardian across the high gate. The guardian opens the gate and walks to the sauna |
+| Ask and accompany | Dry on the bath side, request company in person, and wait for the adult to enter the sauna first. The escort is required regardless of earlier detours |
+| `milk3` (Child) | Beyond all three crowd rows inside the sauna. The Child winds through the gaps, collects its first bottle, and returns through the same gaps while still Child. No Adult growth or teleport out of the crowd occurs |
+| `milk4` (Child) | Far side of the open-air bath rim, node (18.8, 10.6). Requires milk3 and grows Adult on the wide outdoor floor |
+| Garden (Adult) | Continue through the hedge gate to the pond bank and retrieve the player's own shoe-locker key from an adult-height hook. The pond water is inaccessible scenery, not a swimming objective |
+| Shoes and exit (Adult) | Return to dry and dress, then use the key at the genkan shoe locker to put on shoes. Only then can Adult open the high street-door handle and cross outside to clear |
 
-The recommended route takes tub → shallow pool → Child passage → guardian → sauna → open-air bath → changing → street. Bottle order flexibility does not remove the four required locations. The street door, zone boundary and clear line remain the same line. Reception, genkan, sauna, open air, garden and pond never clear; game over wins if simultaneous. A cleared state is frozen until the view starts a fresh game.
+The mandatory route is tub → narrow water hole → shallow pool → Child passage → guardian → sauna crowd and back → open-air bath → garden bank → changing → shoe locker → street. Early visits remain possible, but do not consume a later bottle or bypass an earlier stage. The hallway back from every required objective remains open. Visiting a location alone is not a hidden checklist: progress comes from the visible bottles, escort request, key and shoe-locker actions.
 
-Coin, payment, keys, hat, transfers, carrying and pond navigation remain retired from required progress. Garden and pond remain optional. Sauna access is included in this fictional facility's admission; there is no payment/key puzzle. The architecture and existing dynamic-door asset contract are reused, including `growth_kids_gate` and `growth_front_exit`; the existing loaded gate hides when opened by the guardian, just as when opened by Adult. No new asset provenance is claimed by repositioning instances.
+`CoreState.belongings` records `shoeKey` as `garden`, `held` or `used`, and `shoes` as `locker` or `worn`. `LEVEL.exitItems` places the garden key and shoe-locker interaction, separate from milk nodes and baked architecture. Collecting the key requires Adult and an unobstructed segment within reach. At the shoe locker Adult must be dry, clothed and carrying the key. The action consumes the key into the locker and marks shoes worn atomically. Repeating either action never creates another key or resets footwear. Both the front-door action and the clear predicate require recovered shoes; opening or crossing in an incomplete injected state does not bypass the contract.
+
+Coin, payment, sauna keys, hat, transfers, carrying and pond navigation remain retired. The approved key GLB is reused visually as the player's personal shoe-locker key; it does not grant sauna access. No new asset provenance is claimed. Architecture and the existing dynamic-door contract remain unchanged; the assisted kids' gate still hides when open.
 
 ### Guardian and sauna entry
 
@@ -43,11 +46,13 @@ This is a fictional facility rule. It is not a statement that accompaniment make
 
 ### Checkpoints
 
-Six checkpoint IDs preserve the longer route: `start`, `duckMilkFound`, `childGrown`, `escortJoined`, `childMilkFound`, `adultGrown`. The first bottle in each pair saves partial progress; the second saves growth; the request saves escort acceptance. Each snapshot keeps stage, every bottle's collected state, wetness, clothing, towel, doors, the guardian's actual position/path index and the request flag together. Pickup recovery uses a checked safe spot for that bottle and stage; escort recovery keeps both in a safe location. Restoring does not silently teleport the guardian to a requested future target or lose/recreate a bottle. An idle tick after restore must be safe. Saves remain in memory, so reload starts a new game; no persistent-save migration is needed.
+Eight checkpoint IDs preserve the route: `start`, `duckMilkFound`, `childGrown`, `escortJoined`, `childMilkFound`, `adultGrown`, `shoeKeyFound`, `shoesWorn`. Each snapshot stores all progress, belongings, the guardian's actual position/path index and request flag together. Bottle recovery uses the stage actually allowed there: milk1 saves Duck inside the water hole, milk2 saves Child in the pool, milk3 saves Child behind the sauna crowd and milk4 saves Adult outdoors. A generic assumption that every bottle's safe spot fits the next stage is invalid. Key and shoe saves retain safe interaction positions.
+
+`restart` restores the latest checkpoint before any action or movement, both while playing and after game over. The settings control names the saved checkpoint and explains that unsaved movement/actions are discarded; it closes the dialog, clears held inputs and requests a restart-only frame. R also restores during play. A cleared game still starts a fresh game through the view. Restoring never moves the guardian to a future target, loses a saved bottle/key, or repeats growth/collection reactions. Saves remain in memory, so reload starts a new game.
 
 ### HUD and camera
 
-Keep the compact stage/milk badge, accurate progress toward the next growth, contextual E target and transient collection/growth feedback. A first bottle says progress was made and must not claim growth. The escort request is available only where the actual interaction is possible. Help-off hides action instructions as before, while progress, growth feedback and physical facility notices remain visible. Do not reintroduce a permanent route walkthrough or floating room labels. Growth retains the existing camera-profile blend and facing.
+Keep the compact stage/milk badge, accurate progress toward the next growth, key/shoe inventory, contextual E target and transient milestone feedback. The minimap shows the garden key until collected and the shoe locker until used. Physical notices and local bottle numbering explain order and the personal-key route without a permanent walkthrough. Premature bottle labels explain the prerequisite and never advertise a usable pickup. A first bottle says progress was made and must not claim growth. The escort request is available only where the actual interaction is possible. Help-off hides action instructions as before, while progress, growth feedback and physical facility notices remain visible. Do not reintroduce a permanent route walkthrough or floating room labels. Growth retains the existing camera-profile blend and facing.
 
 ### Bath-hall visitors and surprise (2026-11-23 follow-up)
 

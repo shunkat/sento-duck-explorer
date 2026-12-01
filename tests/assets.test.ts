@@ -170,9 +170,9 @@ describe("production washing-station assets", () => {
 });
 
 describe("connected models (shoulder-view Req 6)", () => {
-  it("lists all three stage models and the milk bottle; the retired coin/key/hat are not loaded", () => {
+  it("lists all three stage models, the milk bottle and the approved key reused for the shoe locker", () => {
     expect(Object.keys(CHARACTER_MODEL_URLS)).toEqual(["duck", "child", "adult"]);
-    expect(ITEM_MODEL_URLS).toEqual({ milk_bottle: MILK_MODEL_URL });
+    expect(ITEM_MODEL_URLS).toEqual({ milk_bottle: MILK_MODEL_URL, shoe_key: "models/sauna_key.glb" });
     expect(MILK_MODEL_URL).toBe("models/milk_bottle.glb");
   });
 

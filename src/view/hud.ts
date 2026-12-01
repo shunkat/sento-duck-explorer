@@ -14,6 +14,7 @@ export const KEY_HELP = [
   "Space：視点を正面へ戻す",
   "E / Enter：光っている対象を使う",
   "T：タオルを手と頭で持ち替える",
+  "R：直前の再開地点に戻る",
   "Shift：走る（子ども・大人）",
   "C：全画面マップ　Esc：ポインターを解放して設定を開く",
 ];
@@ -24,6 +25,7 @@ export const TOUCH_HELP = [
   "右下のボタン：近くの対象を使う　正面へ：視点を戻す",
   "走る：タップで入／切（止まると切れます）",
   "その他：タオル・声・押す",
+  "設定：直前の再開地点に戻る",
 ];
 /** Options that connect the HUD to the app. */
 export interface HudOptions {
@@ -54,6 +56,9 @@ export function toastFor(e: GameEvent): string | null {
   if (e.kind === "prompt") return e.text;
   if (e.kind === "checkpointSaved") return `再開地点を保存：${CHECKPOINT_NAME[e.id]}`;
   if (e.kind === "grew") return MSG.grew(e.to);
+  if (e.kind === "shoeKeyCollected") return "自分の下足箱の鍵を見つけた！ 玄関で靴を履こう";
+  if (e.kind === "shoesWorn") return "靴を履いた！ 玄関の戸から外へ出よう";
+  if (e.kind === "restored") return `「${CHECKPOINT_NAME[e.id]}」から再開しました`;
   if (e.kind === "guardianJoined") return "大人がいっしょにサウナへ来てくれます";
   if (e.kind === "milkCollected") return `牛乳を飲んだ！ 成長まで ${e.collected}/${e.required}本`;
   if (e.kind === "doorOpened") return e.id === "frontExit" ? "玄関の戸が開きました" : "休憩所の戸が開きました";
@@ -71,6 +76,7 @@ export class Hud {
   private settings: HelpSettings;
   private settingsButton: HTMLButtonElement;
   private settingsDialog: HTMLDialogElement;
+  private checkpointRestart: HTMLButtonElement;
   private helpCheckbox: HTMLInputElement;
   private settingsOpen = false;
   private toastIsPrompt = false;
@@ -130,6 +136,10 @@ export class Hud {
     const close = el("button", "hud-settings-close", this.settingsDialog);
     close.type = "button";
     close.textContent = "探検に戻る";
+    this.checkpointRestart = el("button", "hud-settings-restart", this.settingsDialog);
+    this.checkpointRestart.type = "button";
+    this.checkpointRestart.textContent = "直前の再開地点に戻る";
+    el("p", "hud-restart-note", this.settingsDialog).textContent = "動けなくなったときに。移動や未保存の操作は元に戻ります。";
 
     this.onSettingsChange = onSettingsChange;
     const changed = (open: boolean) => {
@@ -145,6 +155,13 @@ export class Hud {
       this.helpCheckbox.focus();
     });
     close.addEventListener("click", () => this.settingsDialog.close());
+    this.checkpointRestart.addEventListener("click", () => {
+      this.settingsDialog.close();
+      // Native close arrives later. Resume now, before queuing the fresh
+      // restart press, so the delayed event cannot clear that press.
+      changed(false);
+      this.opts.onRestart?.();
+    });
     // Native dialog cancel handles Escape and its modal focus trap.
     this.settingsDialog.addEventListener("close", () => {
       // Native close is queued: an older close must not resume a reopened dialog.
@@ -239,7 +256,7 @@ export class Hud {
   onEvents(events: readonly GameEvent[], now: number): void {
     // Milestone feedback wins over the checkpoint saved in the same tick.
     const milestone = events.find(e => e.kind === "grew") ?? events.find(e => e.kind === "milkCollected") ??
-      events.find(e => e.kind === "guardianJoined");
+      events.find(e => e.kind === "guardianJoined") ?? events.find(e => e.kind === "shoeKeyCollected" || e.kind === "shoesWorn");
     for (const e of milestone ? [milestone] : events) {
       if (e.kind === "prompt" && !this.settings.enabled) continue;
       const text = toastFor(e);
@@ -257,6 +274,7 @@ export class Hud {
 
   update(s: GameState, level: Level, now: number): void {
     this.status.textContent = statusLines(s).join(" · ");
+    this.checkpointRestart.textContent = `直前の再開地点に戻る（${CHECKPOINT_NAME[s.lastCheckpoint]}）`;
     const showHelp = this.settings.enabled && !this.settingsOpen && s.outcome.kind === "playing" && !this.opts.isTouch?.();
     this.hints.textContent = showHelp ? nearbyHints(s, level).join("\n") : "";
     this.hints.hidden = !this.hints.textContent;
@@ -284,7 +302,7 @@ export class Hud {
       html =
         `<h2>クリア！</h2>` +
         `<p>アヒルから子ども、大人へと育って、銭湯の玄関から外へ出ました。</p>` +
-        `<p>大人とサウナに入り、露天風呂も探検して、4本の牛乳を集めました。</p>` +
+        `<p>サウナの奥と露天風呂を探検し、庭で自分の下足箱の鍵を取って、靴を履いて出発しました。</p>` +
         `<button type="button" class="hud-big-button" data-action="restart">最初から遊ぶ</button>` +
         (touch ? "" : `<p class="key">Rキーでも始められます</p>`);
     }

@@ -12,7 +12,7 @@ describe("complete environment export", () => {
   it("ships every registered model with its measured bytes, embedded resources and license", () => {
     const manifest = JSON.parse(read("assets/manifest.json").toString());
     const urls = Object.values({ ...CHARACTER_MODEL_URLS, ...ITEM_MODEL_URLS, ...ENVIRONMENT_MODEL_URLS });
-    expect(urls).toHaveLength(18); // Growth: milk and guardian retained; distinct tattoo visitor adds its far LOD.
+    expect(urls).toHaveLength(19); // Includes the existing key model reused for the garden shoe-locker route.
     let totalBytes = 0;
     for (const url of urls) {
       const id = url.slice("models/".length, -4);

@@ -1133,7 +1133,7 @@
         "measured_date": "2026-12-01",
         "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
       },
-      "notes": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Retired collectible, not reactivated in gameplay."
+      "notes": "Rebuilt weighted bevel normals and high-metal reflectance for the retained licensed metal geometry. Reused unchanged in the 2026-12-01 exploration route as the player's personal shoe-locker key on the garden hook; the retired paid-sauna key mechanic remains unused."
     },
     "sento_environment": {
       "stage": 3,

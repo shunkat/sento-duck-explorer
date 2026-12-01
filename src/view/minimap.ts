@@ -41,7 +41,7 @@ export function levelBounds(level: Level, pad = 0.6): MapBounds {
     maxZ = Math.max(maxZ, b.maxZ);
   }
   // Drawn points (milk bottles, start) may lie outside every box in a custom level.
-  for (const p of [level.start, ...MILK_IDS.map((id) => level.nodes[id])]) {
+  for (const p of [level.start, ...MILK_IDS.map((id) => level.nodes[id]), ...Object.values(level.exitItems)]) {
     minX = Math.min(minX, p.x);
     minZ = Math.min(minZ, p.z);
     maxX = Math.max(maxX, p.x);
@@ -152,6 +152,7 @@ interface MapView {
   svg: SVGElement;
   player: SVGElement;
   milk: Record<MilkId, SVGElement>;
+  exitItems: Record<"shoeKey" | "shoeLocker", SVGElement>;
   doors: Record<HighDoorId, SVGElement>;
 }
 
@@ -163,7 +164,7 @@ function buildMap(doc: Document, level: Level, bounds: MapBounds, large: boolean
   });
   if (large) {
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "館内マップ。北が上。あなたの位置と向き、残っている牛乳びんを表示");
+    svg.setAttribute("aria-label", "館内マップ。北が上。あなたの位置と向き、牛乳びん、下足箱の鍵と靴の場所を表示");
   } else {
     svg.setAttribute("aria-hidden", "true");
   }
@@ -260,11 +261,30 @@ function buildMap(doc: Document, level: Level, bounds: MapBounds, large: boolean
   for (const id of MILK_IDS) {
     const p = level.nodes[id];
     const g = svgEl(doc, "g", `minimap-milk minimap-${id}`, { transform: `translate(${num(p.x)} ${num(p.z)})`, "data-milk": id });
-    g.append(svgEl(doc, "circle", "minimap-milk-dot", { r: num(milkR), fill: "#ffffff", stroke: "#1f6fb2", "stroke-width": num(milkR * 0.35) }));
+    const color = id === "milk1" || id === "milk2" ? "#1f6fb2" : "#c36b2d";
+    g.append(svgEl(doc, "circle", "minimap-milk-dot", { r: num(milkR), fill: "#ffffff", stroke: color, "stroke-width": num(milkR * 0.35) }));
+    const number = svgEl(doc, "text", "minimap-milk-number", { "text-anchor": "middle", y: num(milkR * .38), "font-size": num(milkR * 1.25), "font-weight": "bold", fill: color });
+    number.textContent = id === "milk1" || id === "milk3" ? "1" : "2";
+    g.append(number);
     milk[id] = g;
     milkG.append(g);
   }
   svg.append(milkG);
+  const exitItems = {} as MapView["exitItems"];
+  for (const id of ["shoeKey", "shoeLocker"] as const) {
+    const p = level.exitItems[id];
+    const marker = svgEl(doc, "g", `minimap-exit-item minimap-${id}`, {
+      transform: `translate(${num(p.x)} ${num(p.z)})`, "data-exit-item": id,
+    });
+    marker.append(id === "shoeKey"
+      ? svgEl(doc, "polygon", "minimap-key-dot", { points: `0,${num(-milkR)} ${num(milkR)},0 0,${num(milkR)} ${num(-milkR)},0`, fill: "#e4b548", stroke: "#624609", "stroke-width": num(milkR * .18) })
+      : svgEl(doc, "rect", "minimap-shoes-dot", { x: num(-milkR), y: num(-milkR), width: num(milkR * 2), height: num(milkR * 2), fill: "#836348", stroke: "#fff", "stroke-width": num(milkR * .18) }));
+    const title = svgEl(doc, "title", "");
+    title.textContent = id === "shoeKey" ? "自分の下足箱の鍵" : "下足箱で靴を履く";
+    marker.append(title);
+    exitItems[id] = marker;
+    svg.append(marker);
+  }
 
   // Player: arrow pointing north at rotation 0, sized so the direction reads at mini scale.
   const r = Math.max(0.8, bounds.width * (large ? 0.016 : 0.035));
@@ -281,7 +301,7 @@ function buildMap(doc: Document, level: Level, bounds: MapBounds, large: boolean
   );
   svg.append(player);
 
-  return { svg, player, milk, doors };
+  return { svg, player, milk, exitItems, doors };
 }
 
 let nextId = 0;
@@ -437,6 +457,14 @@ export class MiniMap {
         else v.milk[id].setAttribute("display", "none");
       }
     }
+    for (const v of this.views) {
+      const keyVisible = state.belongings.shoeKey === "garden";
+      const shoesVisible = state.belongings.shoeKey === "held" && state.belongings.shoes === "locker";
+      for (const [id, visible] of [["shoeKey", keyVisible], ["shoeLocker", shoesVisible]] as const) {
+        if (visible) v.exitItems[id].removeAttribute("display");
+        else v.exitItems[id].setAttribute("display", "none");
+      }
+    }
     for (const id of Object.keys(state.doors) as HighDoorId[]) {
       const s = state.doors[id];
       if (this.lastDoor[id] === s) continue;
@@ -472,7 +500,9 @@ export class MiniMap {
     ul.className = "minimap-legend";
     const items: [string, string][] = [
       ["minimap-legend-player", "あなた（矢印が向き・上が北）"],
-      ["minimap-legend-milk", "牛乳びん"],
+      ["minimap-legend-milk", "牛乳びん（青：アヒル／橙：子ども、各1→2）"],
+      ["minimap-legend-key", "自分の下足箱の鍵"],
+      ["minimap-legend-shoes", "鍵を持って靴を履く場所"],
       ["minimap-legend-water", "水（湯船・池）"],
       ["minimap-legend-indoor", "屋内"],
       ["minimap-legend-outdoor", "屋外"],

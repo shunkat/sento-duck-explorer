@@ -22,10 +22,15 @@ describe("growth route by normal inputs", () => {
 
   it("Duck → two bottles → Child → ask adult → sauna/open air → Adult → dry/dress/exit: clear", () => {
     const sim = new Sim();
+    const visited = new Set<string>();
+    const step = sim.step.bind(sim);
+    sim.step = (input) => { const events = step(input); visited.add(sim.state.player.zone); return events; };
     R.fullRoute(sim);
+    for (const zone of ["narrow_hole", "kids_pool", "kids_passage", "kids_room", "sauna_entry", "sauna_crowd", "open_air", "pond_entrance", "changing", "reception", "genkan", "street"]) expect(visited.has(zone), zone).toBe(true);
+    expect(sim.state.belongings).toEqual({ shoeKey: "used", shoes: "worn" });
     expect(sim.state.player).toMatchObject({ stage: "adult", zone: "street", wet: "dry", clothing: "clothed" });
     expect(sim.log.filter((e) => e.kind === "grew").map((e) => e.kind === "grew" && e.to)).toEqual(["child", "adult"]);
-    expect(sim.log.filter((e) => e.kind === "checkpointSaved").map((e) => e.kind === "checkpointSaved" && e.id)).toEqual(["duckMilkFound", "childGrown", "escortJoined", "childMilkFound", "adultGrown"]);
+    expect(sim.log.filter((e) => e.kind === "checkpointSaved").map((e) => e.kind === "checkpointSaved" && e.id)).toEqual(["duckMilkFound", "childGrown", "escortJoined", "childMilkFound", "adultGrown", "shoeKeyFound", "shoesWorn"]);
     expect(sim.log.some((e) => e.kind === "gameOver")).toBe(false);
   });
 

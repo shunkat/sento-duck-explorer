@@ -2,7 +2,7 @@ import { CHARACTER_RADIUS, type Level } from "../level/layout";
 import { circleOverlapsBox, distance } from "../sim/geometry";
 import { type AreaId, isSauna } from "../sim/zones";
 import { REACH } from "./tuning";
-import type { HumanId, Outcome, PlayerState, Vec2, ViolationId, ZoneId } from "./types";
+import type { CoreState, HumanId, Outcome, PlayerState, Vec2, ViolationId, ZoneId } from "./types";
 
 const OUTSIDE_CHANGING: ReadonlySet<AreaId> = new Set(["reception", "common", "genkan", "street"]);
 const SAUNA_AREAS: ReadonlySet<AreaId> = new Set(["sauna_entry", "sauna_crowd"]);
@@ -35,8 +35,9 @@ export function npcWithinPushReach(level: Level, id: HumanId, pos: Vec2, zone: Z
  * Clear (2026-11-21; boundary moved 2026-11-22): the Adult player crosses from
  * the genkan through the street door to the street in this tick (review R-1). Nowhere else clears.
  */
-export function crossesFrontExit(stage: PlayerState["stage"], from: AreaId, to: AreaId): boolean {
-  return stage === "adult" && from === "genkan" && to === "street";
+export function crossesFrontExit(s: Pick<CoreState, "player" | "belongings">, from: AreaId, to: AreaId): boolean {
+  return s.player.stage === "adult" && s.belongings.shoes === "worn" && s.belongings.shoeKey === "used"
+    && from === "genkan" && to === "street";
 }
 
 const ORDER: readonly ViolationId[] = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"];
