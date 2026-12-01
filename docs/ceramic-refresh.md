@@ -74,7 +74,12 @@ Isolated headless Chromium renders exercise the actual Three.js materials,
 image decoding, shader compilation and fixed-camera views. They do not establish
 normal-input completion of the game or performance on the user's phone. The
 shared final-play owner remains responsible for the final normal-input pass.
-Publication and deployment are separate from this local asset revision.
+The user authorized production publication of this revision on December 1, 2026.
+The existing main-to-Pages workflow validates and publishes it; the current
+[deployed revision](https://shunkat.github.io/sento-duck-explorer/version.json)
+and [workflow result](https://github.com/shunkat/sento-duck-explorer/actions/workflows/pages.yml)
+identify what is actually live. Publication does not establish normal-input
+completion, physical-device performance or acceptance of the appearance.
 
 The local final candidate passes 447 automated tests across 47 files and the
 production build. Fixed-camera headless WebGL inspection covered seven views
@@ -83,7 +88,7 @@ game rendering. No shader, texture or JavaScript errors were reported. Screensho
 readback produced driver stall warnings; these captures are not an FPS benchmark.
 The conservative geometry bound including the shadow pass is 59,254 triangles;
 registered model downloads total 11,936,200 bytes. Exact sampled draw counts and
-unperformed checks are in the [validation record](../assets/ceramic-refresh/validation.json).
+checks unperformed at asset verification are in the [validation record](../assets/ceramic-refresh/validation.json).
 The build retains its existing large-JavaScript-chunk advisory.
 
 For local visual review, run `npm run dev` and open

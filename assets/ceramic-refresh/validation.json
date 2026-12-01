@@ -148,7 +148,7 @@
     "warnings": "Screenshot readback caused driver ReadPixels stalls; no shader or texture error.",
     "first_frame_ms_in_test_environment": 11252.80375
   },
-  "not_performed": [
+  "not_performed_at_asset_verification": [
     "normal-input end-to-end playthrough",
     "physical mobile device performance",
     "user acceptance",
