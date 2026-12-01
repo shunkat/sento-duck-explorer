@@ -16,6 +16,7 @@ import { deriveView } from "./view/deriveView";
 import { HelpSettings } from "./view/helpSettings";
 import { Hud } from "./view/hud";
 import { MiniMap } from "./view/minimap";
+import { loading } from "./view/loading";
 import { CHARACTER_MODEL_URLS, ITEM_MODEL_URLS, ENVIRONMENT_MODEL_URLS } from "./view/modelEntry";
 import { pixelRatioCap } from "./view/renderQuality";
 import { GameScene } from "./view/scene";
@@ -50,7 +51,7 @@ const session = new InputSession({
   releaseCapture: (id) => { try { canvas.releasePointerCapture(id); } catch { /* Already released. */ } },
   openSettings: () => hud.openSettings(),
 }, kb, touch, mouse);
-const sessionState = () => ({ modal: paused(), blocked: life.blocked, playing: state.outcome.kind === "playing" });
+const sessionState = () => ({ modal: paused(), blocked: loading.active || life.blocked, playing: state.outcome.kind === "playing" });
 /** Capture is only wanted while playing: never during a modal, a pause, a blur or after the game ended. */
 function updateCapture(): void {
   session.setState(sessionState());
@@ -66,7 +67,7 @@ function clearInputs(): void {
 /** Controls and the map are inert behind a pause, a result or the context-loss screen. */
 let uiPlayable = true;
 function syncUi(): void {
-  const playable = !life.blocked && state.outcome.kind === "playing";
+  const playable = !loading.active && !life.blocked && state.outcome.kind === "playing";
   if (playable === uiPlayable) return;
   uiPlayable = playable;
   touchUi.setEnabled(playable);
@@ -179,6 +180,8 @@ window.addEventListener("pagehide", goAway);
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
   life.contextLost();
+  // The existing recovery screen must remain reachable during startup too.
+  loading.finish();
   clearInputs();
   updateCapture();
   hud.setPause(life.reason);
@@ -192,6 +195,7 @@ canvas.addEventListener("webglcontextrestored", () => {
 const charEntries = Object.entries(CHARACTER_MODEL_URLS) as [CharacterId, string][];
 const itemEntries = Object.entries(ITEM_MODEL_URLS) as [string, string][];
 const modelEntries = [...charEntries, ...itemEntries, ...Object.entries(ENVIRONMENT_MODEL_URLS)];
+loading.prepare(modelEntries.length);
 if (modelEntries.length > 0) {
   let done = 0;
   let failed = 0;
@@ -200,9 +204,14 @@ if (modelEntries.length > 0) {
     const models = new ModelLibrary();
     for (const [id, url] of modelEntries) {
       void models.load(id, import.meta.env.BASE_URL + url).then(() => {
-        done++;
         if (!models.get(id)) failed++;
         scene.useModels(models);
+      }).catch((error) => {
+        failed++;
+        console.warn(`Model presentation failed for ${id}; keeping the current display.`, error);
+      }).finally(() => {
+        done++;
+        loading.update(done);
         if (done < modelEntries.length) hud.setLoadStatus(`3Dモデルを読み込み中… ${done}/${modelEntries.length}`);
         else hud.setLoadStatus(failed > 0 ? `${failed}件の3Dモデルを読み込めず、簡易な形で表示しています。遊び続けられます。` : null);
       });
@@ -210,9 +219,11 @@ if (modelEntries.length > 0) {
   }).catch((error) => {
     console.warn("Model loader unavailable; keeping the placeholders.", error);
     hud.setLoadStatus("3Dモデルを読み込めませんでした。簡易な形で遊べます。");
+    loading.update(modelEntries.length);
   });
 }
-attachKeyboard(kb, window, () => !paused() && !life.blocked, () => !hud.isSettingsOpen && !touchUi.menuOpen && !life.blocked);
+attachKeyboard(kb, window, () => !loading.active && !paused() && !life.blocked, () => !loading.active && !hud.isSettingsOpen && !touchUi.menuOpen && !life.blocked);
+updateCapture();
 function applyQuality(): void {
   scene.setPixelRatioCap(pixelRatioCap({ coarsePointer: touchMode, lightweight: controls.values.lightweight }));
   resize();
@@ -266,6 +277,22 @@ function frame(nowMs: number): void {
     accumulator = 0;
     return;
   }
+  if (loading.active) {
+    accumulator = 0;
+    if (!loading.ready) return;
+    // Draw the actual initial scene before uncovering it, without advancing play.
+    try {
+      renderFrame(now, 0);
+      loading.finish();
+      clearInputs();
+      updateCapture();
+    } catch (error) {
+      console.error("Initial scene rendering failed.", error);
+      loading.ready = false;
+      loading.fail();
+    }
+    return;
+  }
   if (life.blocked) {
     accumulator = 0;
     return;
@@ -312,6 +339,9 @@ function frame(nowMs: number): void {
   }
   touchUi.syncRun();
   if (import.meta.env.DEV) hud.setDevWarnings(checkInvariants(state));
+  renderFrame(now, dt);
+}
+function renderFrame(now: number, dt: number): void {
   const view = deriveView(state, LEVEL);
   facing.update(view);
   const focus = scene.positionCharacters(view, now, facing);

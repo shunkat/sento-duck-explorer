@@ -134,3 +134,13 @@ Provisional decisions follow the brief; the user did not approve individual valu
 3. Child and adult SHALL also use a centered mobile profile with head, feet and towel visible at standard pitch in unobstructed space. Their body proportions do not share the duck's height target.
 4. Rotation and browser-bar resizing SHALL update aspect and framing without resetting manual yaw/pitch or restarting a growth transition. Profile transitions SHALL finish in bounded time. Character dimensions, collisions, movement, growth, assets and rules SHALL remain unchanged.
 5. Walls, closed doors, low fixtures, hole lids and ceilings SHALL retain camera safety through growth and resizing. When obstruction forces the mobile camera too close, the active body's opacity SHALL decrease continuously without disappearing, then return fully after recovery. The position ring SHALL remain outside the body fade and follow its existing projection/depth behavior; strong compression or view angles may move it out of frame. Touch buttons SHALL remain on screen. Unobstructed framing percentages are not required during wall compression or deliberate extreme pitch.
+
+### Requirement 11: Welcoming startup (2026-12-01)
+
+The user requested a loading animation to make the wait when opening the app feel less distracting.
+
+1. Before the game JavaScript and models arrive, show a lightweight duck floating on bath water with gentle ripples and steam. It SHALL require no additional image, font or model download.
+2. Show real model completion counts; include failed requests as settled work. Keep gameplay and its controls inactive until the first scene has rendered. Do not impose a minimum waiting time for the animation.
+3. A failed model SHALL retain the existing playable fallback and failure notice. After 15 seconds of pending model work, offer an optional start with the available models and primitives; pending models may finish in the background.
+4. Failure to import/initialize the game or render its first frame SHALL show a retry action. Loading SHALL NOT cover the existing blur/context-loss recovery UI or reactivate controls behind it.
+5. Respect reduced-motion preferences, safe areas and narrow/landscape screens. Actual appearance and transitions remain subject to the designated final display verification.

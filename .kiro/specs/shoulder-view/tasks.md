@@ -130,3 +130,13 @@ The separate outdoor-bath WIP is not included in this branch. Its unfinished bat
 ### Touch-look direction follow-up
 - [x] Reverse touch yaw/pitch by default as requested; keep invert-Y as a vertical override. Update existing touch-owner/delta regressions and player instructions.
 - [x] Fixed `35f3bf7`: 52 focused tests, TypeScript/build and publication checks passed; same B reported no required findings. The designated supervisor confirmed touch directions, invert-Y, re-drag, stick and PC mouse locally. The completed `f62bb5b` route retains its original revision and was not replayed. See `docs/mobile-camera-verification.md`.
+
+## Welcoming startup — 2026-12-01 (Codex)
+
+- [x] Inline duck/ripple/steam loading screen, real progress, reduced-motion and responsive styles; separate lightweight bootstrap.
+- [x] Keep startup inputs/time paused until the first draw; preserve model fallback, optional slow-load start, retry and lifecycle recovery.
+- [x] Independent review and fix: only release loader-owned inertness; preserve map/touch blocking after blur/context loss. Re-review found no remaining required findings.
+- [x] Codex automated verification at 18:47 JST, branch `feat/startup-loading`, base `39b55e0` plus this batch: `npm test` passed **455 tests / 47 files**; `npm run build` (TypeScript + Vite) passed. Main bundle size warning remains. New entry-point coverage includes pending/zero models, early input, first draw, model presentation/loader errors, slow-load start, blur/context loss and startup/render retry. Tests use DOM/renderer stubs, not a live browser.
+- [x] Publication heuristic after the changes: source/index **3,132 inspected, zero findings**; `dist` **54 inspected, zero findings**; `git diff --check` passed. This does not certify remote history, binary metadata or asset rights.
+- [ ] Designated supervisor's combined final verification: cold-cache artwork and real progress, smooth handoff, mobile portrait/landscape and safe areas, reduced motion, slow-load fallback, failure/retry, keyboard/touch activation and pause/recovery. This session did not run a normal-input playthrough or operate another session's server/browser.
+- [ ] Main integration and Pages publication. No deployment or submission is claimed. Existing Kiro authorship and asset licenses are unchanged; this startup work is attributed to Codex.
