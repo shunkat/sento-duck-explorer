@@ -174,10 +174,10 @@ Validation for tasks 18–19 is recorded in `docs/exploration-growth-verificatio
 the normal-input items remain pending with the designated supervisor.
 
 
-- [ ] 20. Required exploration and safe return route (2026-12-01; Codex)
+- [x] 20. Required exploration and safe return route (2026-12-01; Codex)
   - [x] 20.1 Require the narrow water hole, shallow pool, Child passage and all three sauna crowd gaps; collect four bottles in a safe order and preserve premature attempts
   - [x] 20.2 Adult retrieves its own key on the garden bank and uses the genkan shoe locker before exiting; save key and shoes with every checkpoint
   - [x] 20.3 Visible local prerequisites, bottle order, garden key/locker markers, physical notices and settings/R checkpoint rescue
   - [x] 20.4 Input-only full route, required-area coverage, reverse attempts, detours, every checkpoint continuation, rescue input isolation, view and geometry regressions; build and publication checks
   - [x] 20.5 Independent review of the final change, with required findings resolved
-  - [ ] 20.6 One final normal-input play on a fixed version, owned according to verification-ownership.md; earlier versions do not cover this route
+  - [x] 20.6 One final normal-input play on fixed game revision ea65752d, after the user's explicit handoff; clear screen and third-bottle live recovery observed. Scope: [route verification](../../../docs/exploration-route-verification.md)

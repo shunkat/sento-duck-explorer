@@ -125,7 +125,9 @@ The current Requirement 11 and design describe the contracts and adopted choices
 Existing approved model files, geometry and attribution remain unchanged; the
 key model is reused for the player's shoe locker. No Kiro execution, new asset
 production, user acceptance or contest submission is claimed for this batch.
-Automated verification and independent review cover the new route and recovery;
-the final normal-input play is still pending with the designated supervisor
-under verification-ownership.md. Previous route playthroughs do not validate
-this changed route. Task 20 tracks that remaining verification separately.
+Automated verification and independent review cover the new route and recovery.
+After the user's explicit handoff, this Codex session completed one fixed-version
+normal-input route through the clear screen, including live recovery after the
+third bottle. Task 20 is complete. The exact version, observed scope and limits
+are recorded in [the route verification](../../../docs/exploration-route-verification.md).
+Older route playthroughs are not used as evidence for this changed route.
