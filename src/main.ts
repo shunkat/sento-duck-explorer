@@ -116,7 +116,7 @@ document.body.classList.toggle("touch", touchMode);
 touchUi.setVisible(touchMode);
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 document.addEventListener("gesturestart", (e) => e.preventDefault());
-window.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") enableTouch(); }, { capture: true });
+window.addEventListener("pointerdown", (e) => { if (!loading.active && e.pointerType === "touch") enableTouch(); }, { capture: true });
 const sens = () => controls.values.sensitivity * (controls.values.invertY ? -1 : 1);
 canvas.addEventListener("pointerdown", (e) => {
   if (!session.active) return;
@@ -180,14 +180,14 @@ window.addEventListener("pagehide", goAway);
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
   life.contextLost();
-  // The existing recovery screen must remain reachable during startup too.
-  loading.finish();
+  loading.setContextLost(true);
   clearInputs();
   updateCapture();
   hud.setPause(life.reason);
 });
 canvas.addEventListener("webglcontextrestored", () => {
   life.contextRestored();
+  loading.setContextLost(false);
   clearInputs();
   hud.setPause(life.reason);
 });
@@ -204,8 +204,8 @@ if (modelEntries.length > 0) {
     const models = new ModelLibrary();
     for (const [id, url] of modelEntries) {
       void models.load(id, import.meta.env.BASE_URL + url).then(() => {
-        if (!models.get(id)) failed++;
         scene.useModels(models);
+        if (!models.get(id)) failed++;
       }).catch((error) => {
         failed++;
         console.warn(`Model presentation failed for ${id}; keeping the current display.`, error);
@@ -283,12 +283,16 @@ function frame(nowMs: number): void {
     // Draw the actual initial scene before uncovering it, without advancing play.
     try {
       renderFrame(now, 0);
+      // WebGL can stop drawing before the browser dispatches webglcontextlost.
+      if (scene.renderer.getContext().isContextLost()) {
+        loading.setContextLost(true);
+        return;
+      }
       loading.finish();
       clearInputs();
       updateCapture();
     } catch (error) {
       console.error("Initial scene rendering failed.", error);
-      loading.ready = false;
       loading.fail();
     }
     return;

@@ -140,7 +140,8 @@ Provisional decisions follow the brief; the user did not approve individual valu
 The user requested a loading animation to make the wait when opening the app feel less distracting.
 
 1. Before the game JavaScript and models arrive, show a lightweight duck floating on bath water with gentle ripples and steam. It SHALL require no additional image, font or model download.
-2. Show real model completion counts; include failed requests as settled work. Keep gameplay and its controls inactive until the first scene has rendered. Do not impose a minimum waiting time for the animation.
-3. A failed model SHALL retain the existing playable fallback and failure notice. After 15 seconds of pending model work, offer an optional start with the available models and primitives; pending models may finish in the background.
-4. Failure to import/initialize the game or render its first frame SHALL show a retry action. Loading SHALL NOT cover the existing blur/context-loss recovery UI or reactivate controls behind it.
-5. Respect reduced-motion preferences, safe areas and narrow/landscape screens. Actual appearance and transitions remain subject to the designated final display verification.
+2. Count every registered model once when its load and presentation attempt settles. While any model is pending, keep the loading screen visible and gameplay inactive, even after a long wait. Enter once all outcomes are known and the first scene has drawn successfully. Add no minimum display time.
+3. A failed model keeps its existing fallback and HUD notice. After 15 seconds with models still pending, explain the wait and offer a page reload. Continue the outstanding requests while the player waits.
+4. If WebGL is lost during startup, keep the loader visible with recovery text and a reload action. After restoration, both model settlement and a successful draw are still required. Preserve the existing pause/continue flow after entry. Fatal game import, initialization or first-draw errors keep retry available despite late model callbacks.
+5. Tapping or clicking the SVG duck, or pressing Enter or Space on its button, makes it hop with droplets and changes a short caption and count. Play must leave progress, startup and game input untouched. Stop play effects on success or fatal failure. With reduced motion, respond in text only.
+6. Keep progress, the play caption and the reload action within the safe area in portrait (390×844) and landscape (568×320). Final visual verification belongs to the designated supervisor.

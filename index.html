@@ -13,7 +13,16 @@
       .loading-content { position: relative; width: min(100%, 360px); }
       .loading-eyebrow { margin: 0 0 8px; font-size: 11px; letter-spacing: .23em; color: #537a72; }
       .loading-title { margin: 0; font-size: clamp(18px, 4.8vw, 24px); font-weight: 600; letter-spacing: .08em; }
-      .loading-art { display: block; width: min(260px, 70vw); height: auto; margin: 20px auto 10px; overflow: visible; }
+      #loading-duck { display: block; margin: 8px auto 0; border: 0; border-radius: 50%; padding: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; }
+      #loading-duck:focus-visible { outline: 3px solid #537a72; outline-offset: 2px; }
+      #loading-duck:disabled { cursor: default; }
+      .loading-art { display: block; width: min(260px, 70vw); height: auto; overflow: visible; }
+      #loading-play-caption { margin: 0 0 12px; color: #476d65; font-size: 13px; }
+      .loading-droplets { opacity: 0; transform-origin: 130px 150px; }
+      .is-splashing .loading-jump { animation: loading-jump 440ms ease-out; }
+      .is-splashing .loading-droplets { animation: loading-splash 440ms ease-out; }
+      @keyframes loading-jump { 42% { transform: translateY(-19px); } 80% { transform: translateY(2px); } }
+      @keyframes loading-splash { 20% { opacity: 0; transform: scale(.8); } 50% { opacity: .9; } 100% { opacity: 0; transform: scale(1.13) translateY(-9px); } }
       .loading-duck { transform-origin: 130px 132px; animation: loading-bob 2.8s ease-in-out infinite; }
       .loading-ripple { transform-box: fill-box; transform-origin: center; animation: loading-ripple 2.8s ease-in-out infinite; }
       .loading-ripple-back { animation-delay: -1.4s; }
@@ -34,7 +43,8 @@
       @keyframes loading-ripple { 0%, 100% { transform: scaleX(.9); opacity: .45; } 50% { transform: scaleX(1.08); opacity: .8; } }
       @keyframes loading-steam { 0%, 100% { transform: translateY(3px); opacity: .25; } 50% { transform: translateY(-6px); opacity: .7; } }
       @media (max-height: 540px) and (orientation: landscape) { .loading-art { width: 150px; margin: 4px auto; } .loading-note { margin-top: 8px; } #loading-message { margin: 4px 0 10px; } }
-      @media (max-height: 420px) and (orientation: landscape) { .loading-art { width: 110px; } .loading-title { font-size: 20px; } .loading-note { display: none; } #loading-detail { min-height: 0; margin-top: 6px; } .loading-button { margin-top: 8px; } }
+      @media (max-height: 420px) and (orientation: landscape) { #loading { padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+        #loading-duck { margin-top: 0; } .loading-art { width: 104px; margin: 0; } #loading-play-caption { margin-bottom: 4px; } .loading-title { font-size: 20px; } .loading-note { display: none; } #loading-detail { min-height: 0; margin-top: 6px; } .loading-button { margin-top: 8px; } }
       @media (prefers-reduced-motion: reduce) { #loading, #loading * { animation: none; transition: none; } #loading-progress::-webkit-progress-value { transition: none; } }
       html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2330; font-family: system-ui, "Hiragino Sans", sans-serif; }
       #app { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -190,29 +200,37 @@
       <div class="loading-content">
         <p class="loading-eyebrow">SENTO DUCK EXPLORER</p>
         <h1 class="loading-title">アヒルと銭湯探検</h1>
-        <svg class="loading-art" viewBox="0 0 260 190" aria-hidden="true" focusable="false">
-          <g fill="none" stroke="#82aaa1" stroke-width="3" stroke-linecap="round">
-            <path class="loading-steam" d="M105 58c-14-14 15-19 1-34"/>
-            <path class="loading-steam loading-steam-second" d="M144 50c-14-14 15-19 1-34"/>
-          </g>
-          <ellipse cx="130" cy="150" rx="100" ry="22" fill="#d1e8df"/>
-          <ellipse class="loading-ripple loading-ripple-back" cx="130" cy="150" rx="93" ry="17" fill="none" stroke="#8dbbb0" stroke-width="1.5"/>
-          <ellipse class="loading-ripple" cx="130" cy="151" rx="70" ry="11" fill="none" stroke="#7aab9e" stroke-width="2"/>
-          <g class="loading-duck">
-            <path d="M73 113q-10-1-16-12c-2 22 8 44 34 47h48c24-1 40-14 39-33-1-16-13-25-27-24l-24 19c-14 7-31 9-54 3" fill="#f4ce63" stroke="#d9ab48" stroke-width="2" stroke-linejoin="round"/>
-            <circle cx="157" cy="91" r="28" fill="#ffdf7c" stroke="#d9ab48" stroke-width="2"/>
-            <path d="M178 94q12-2 20 5-7 9-20 6" fill="#dc904c" stroke="#c38143" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M92 121q17 20 39 3" fill="#edbb50" stroke="#dbad48" stroke-width="2" stroke-linecap="round"/>
-            <circle cx="165" cy="86" r="3.5" fill="#37473d"/>
-            <circle cx="166" cy="85" r="1" fill="#fffdf2"/>
-            <ellipse cx="168" cy="98" rx="5" ry="3" fill="#edab65" opacity=".6"/>
-            <path d="M143 67q12-7 26 0" fill="none" stroke="#fff0b9" stroke-width="4" stroke-linecap="round"/>
-          </g>
-        </svg>
+        <button id="loading-duck" type="button" aria-label="アヒルを跳ねさせる">
+          <svg class="loading-art" viewBox="0 0 260 190" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="#82aaa1" stroke-width="3" stroke-linecap="round">
+              <path class="loading-steam" d="M105 58c-14-14 15-19 1-34"/>
+              <path class="loading-steam loading-steam-second" d="M144 50c-14-14 15-19 1-34"/>
+            </g>
+            <ellipse cx="130" cy="150" rx="100" ry="22" fill="#d1e8df"/>
+            <ellipse class="loading-ripple loading-ripple-back" cx="130" cy="150" rx="93" ry="17" fill="none" stroke="#8dbbb0" stroke-width="1.5"/>
+            <ellipse class="loading-ripple" cx="130" cy="151" rx="70" ry="11" fill="none" stroke="#7aab9e" stroke-width="2"/>
+            <g class="loading-droplets" fill="#d9f2ee" stroke="#589b94" stroke-width="2">
+              <circle cx="55" cy="132" r="4"/><circle cx="46" cy="121" r="2"/>
+              <circle cx="190" cy="129" r="5"/><circle cx="202" cy="119" r="3"/>
+            </g>
+            <g class="loading-jump">
+              <g class="loading-duck">
+                <path d="M73 113q-10-1-16-12c-2 22 8 44 34 47h48c24-1 40-14 39-33-1-16-13-25-27-24l-24 19c-14 7-31 9-54 3" fill="#f4ce63" stroke="#d9ab48" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="157" cy="91" r="28" fill="#ffdf7c" stroke="#d9ab48" stroke-width="2"/>
+                <path d="M178 94q12-2 20 5-7 9-20 6" fill="#dc904c" stroke="#c38143" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M92 121q17 20 39 3" fill="#edbb50" stroke="#dbad48" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="165" cy="86" r="3.5" fill="#37473d"/>
+                <circle cx="166" cy="85" r="1" fill="#fffdf2"/>
+                <ellipse cx="168" cy="98" rx="5" ry="3" fill="#edab65" opacity=".6"/>
+                <path d="M143 67q12-7 26 0" fill="none" stroke="#fff0b9" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+        <p id="loading-play-caption" aria-live="polite">アヒルを押すと跳ねるよ</p>
         <p id="loading-message" role="status">おふろを準備しています…</p>
         <progress id="loading-progress" aria-label="起動の準備"></progress>
-        <p id="loading-detail">アヒルも、ひと休み。</p>
-        <button id="loading-continue" class="loading-button" type="button" hidden>簡易表示ではじめる</button>
+        <p id="loading-detail">ゲームを読み込み中…</p>
         <button id="loading-retry" class="loading-button" type="button" hidden>もう一度読み込む</button>
         <p class="loading-note">小さなアヒルから、はじまる冒険。<br>牛乳びんを見つけて、大きくなろう。</p>
         <noscript><p>遊ぶにはブラウザーの JavaScript を有効にしてください。</p></noscript>

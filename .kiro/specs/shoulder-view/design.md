@@ -211,7 +211,7 @@ manual camera framing and pitch bounds retain their existing paths. Codex made
 this user-directed follow-up to the approved mobile-camera work. No new assets,
 dependencies, service settings or gameplay rules are involved.
 
-## Welcoming startup — 2026-12-01
+## Welcoming startup — original implementation, 2026-12-01
 
 Codex implemented the requested startup presentation in a worktree based on
 `39b55e0`. The provisional visual choice is an original inline SVG duck on pale
@@ -234,3 +234,11 @@ settles with the existing HUD warning. After 15 seconds, an optional button can
 start with primitives without cancelling background requests. Game startup or
 initial draw exceptions display a reload button. Reduced-motion CSS disables
 the decorative movement and fade.
+
+### Model-complete entry and duck play
+
+The original startup was implemented by the parent Codex. For this follow-up, Kiro Crew manages the work and its Conductor implements it directly using Codex.
+
+The bootstrap handles duck-button clicks before importing the game. The native button supplies touch, mouse and keyboard activation. A fixed SVG group supplies the droplets. Each press reuses the same nodes and replaces one animation timeout. Reduced motion keeps the caption and count. The caption is separate from the loading status and progress.
+
+Main reports settled model attempts. The loader reserves the last progress step for the first successful render. The slow-load timer offers reload while requests continue. Context loss keeps the loader up until restoration, model settlement and a successful draw in any arrival order permitted by WebGL. Main checks the context after that draw to catch a lost context before its event is delivered. A fatal startup error keeps the loader in its retry state. Both terminal states remove the duck listener and clear the timers. After entry, the usual pause and recovery controls take over.
