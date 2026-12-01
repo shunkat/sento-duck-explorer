@@ -19,3 +19,8 @@ See assets/sento_visitors/README.md and assets/ledger.csv for exact provenance.
 physically based material revision by the Sento Duck Explorer project.
 Original source credits and license obligations above remain applicable.
 Editable masters and production methods: assets/ceramic-refresh/.
+
+2026-12-01 neck proportion correction: localized source-derived Blender edits
+and exact-payload environment integration by the Sento Duck Explorer project.
+Original source credits and licenses above remain applicable.
+Editable NPC masters, methods and preservation records: assets/human-neck/.

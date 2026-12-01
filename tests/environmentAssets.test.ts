@@ -85,11 +85,24 @@ describe("complete environment export", () => {
     expect(report.layout_sha256).toBe("01d4ef0eda8966fe87ec3ac4551bcce129bd697040ae6dd201a0cff50e9ceba8");
     expect(LEVEL.fixtures.filter((f) => GROWTH_FIXTURE_KINDS.has(f.kind)).length).toBe(5);
     expect(LEVEL.fixtures.filter(isStreetFixture).length).toBe(3);
-    expect(sha(read("public/models/sento_environment.glb"))).toBe(report.export_sha256);
+    // The neck revision inherits the ceramic placement/clearance evidence via
+    // its exact-payload audit. Keep the historical export hashes tied to the
+    // archived bytes instead of relabeling that earlier inspection as current.
+    const neck = JSON.parse(read("assets/human-neck/quality/environment-audit.json").toString());
+    const previous = read("assets/human-neck/baseline/sento_environment.glb");
+    const current = read("public/models/sento_environment.glb");
+    expect(sha(previous)).toBe(report.export_sha256);
+    expect(previous.length).toBe(report.export_bytes);
+    expect(neck.source_sha256).toBe(report.export_sha256);
+    expect(sha(current)).toBe(neck.sha256);
+    expect(current.length).toBe(neck.glb_bytes);
+    expect(neck.non_npc_payloads_and_all_images_unchanged).toBe(true);
+    expect(neck.all_node_transforms_unchanged).toBe(true);
+    expect(neck.all_topology_and_uvs_unchanged).toBe(true);
+    expect(neck.npc_slots).toHaveLength(7);
     const production = JSON.parse(read("assets/ceramic-refresh/environment/production.json").toString());
     expect(report.export_sha256).toBe(production.sha256);
     expect(production.source_sha256).toBe("98f43e692fa430c2595acdf7c879a004735b4d0bc1b503a00fa69889b6cdde46");
-    expect(read("public/models/sento_environment.glb").length).toBe(report.export_bytes);
     expect(report.architecture_triangles).toBe(9907);
     expect(report.architecture_triangles).toBeLessThanOrEqual(10_000); // final-assets growth budget
     expect(report.npc_triangles).toBe(12_157);

@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-01",
+  "validated_at": "2026-12-01T18:47:32+09:00",
+  "source_revision": "39b55e0",
+  "branch": "fix/human-neck-proportions",
+  "runtime_sha256": {
+    "public/models/npc_bath_standing.glb": "40723ddde411b0bc1c7024a2267f3ff3ca8ecae266c6ceda5f77349d06735e5a",
+    "public/models/npc_bath_standing_lod_far.glb": "546af63a42532a22684a2c328f1a69780c3c0ef871669a78e8d6f23a14cf28d9",
+    "public/models/npc_bath_tattooed.glb": "8b6ac16acf511928749066907fadfc43f8d0006e5a5c6b4fed1b7cc32608fa60",
+    "public/models/npc_bath_tattooed_lod_far.glb": "e207e47444363c60e1087a5dd2dc25cb1474e1d26c431a489094c2daafdb1e3c",
+    "public/models/npc_seated.glb": "53ae9dfe45ff9c06658faad516c77d93b63b25788eeb10b5baf0ff4ddb81256b",
+    "public/models/npc_seated_lod_far.glb": "751036ca369d6fe7ad9f840dd5b4ef5f992fa62bd1e40abc4f8c332927b5a73f",
+    "public/models/npc_staff.glb": "9e0ac39f2a4ab525c7c4308c66e79f914a9c4ce3c3fb2000b05dec42a03ca3ee",
+    "public/models/npc_staff_lod_far.glb": "04eaef1586a9411db3ae571260da5d47698abd6388560a017bf173491cf019e4",
+    "public/models/sento_environment.glb": "27b49962cbd576db8c7bd350231168935a3176017a97ef629b26d28ce7320bf3"
+  },
+  "automated_tests": {
+    "files": [
+      "assets",
+      "environmentAssets",
+      "environmentScene",
+      "scene-budget",
+      "bathVisitors",
+      "humanRig",
+      "humanModel",
+      "models"
+    ],
+    "passed_files": 8,
+    "passed_tests": 71
+  },
+  "production_build": {
+    "command": "npm run build",
+    "result": "passed",
+    "advisory": "Existing JavaScript chunk above 500 kB"
+  },
+  "publication_preflight": {
+    "result": "passed",
+    "findings": 0,
+    "scope": "Heuristic working files and git index; separate Blend audit below"
+  },
+  "independent_review": {
+    "reviewer": "Separate Codex reviewer (human_model_audit)",
+    "must_fix_findings": [],
+    "mesh_checks": [
+      "All eight models have finite unit normals",
+      "Vertex heights unchanged; edits confined to role mask",
+      "No degenerate or flipped triangles; minimum before/after face-normal cosine .815",
+      "All model QA hashes match"
+    ],
+    "editable_source_checks": [
+      "All eight Blender files reopened",
+      "Two packed, decodable, finite-pixel textures per file",
+      "Relative image paths",
+      "Decompressed Blend scan: no tested private path, file URI or email markers"
+    ],
+    "environment_checks": {
+      "changed_bin_bytes": 22066,
+      "source_hash_fields_changed": 21,
+      "identical_embedded_images": 25,
+      "all_non_npc_payloads_and_transforms_preserved": true
+    },
+    "visual_scope": "Near-model front/side/back pairs and far LODs; preexisting low-poly far shoulders remain"
+  },
+  "not_performed": [
+    "Normal-input playthrough (existing owner)",
+    "Physical-device performance",
+    "Production publication"
+  ],
+  "final_play_checklist": [
+    "Standing and tattooed bath visitor necks",
+    "Reception staff neck",
+    "Seated sauna visitor necks",
+    "Near/far transitions at normal game distance"
+  ]
+}
