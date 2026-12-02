@@ -91,12 +91,12 @@ The scanner is a heuristic. It does not inspect history, the remote, binary meta
 
 ## Hat socket rotation fix (PR #3)
 
-- `GameScene.placeHat` copied only the `socket_hat` world position, so the hat did not turn with Duck. It now uses `copySocketPose` (`src/view/models.ts`), which also copies the socket world quaternion. A detached hat has its quaternion reset to identity.
+- `GameScene.placeHat` copied only the `socket_hat` world position, so the hat did not turn with Duck. It now uses `copySocketPose` (`src/view/models.ts`), which also copies the socket world quaternion. A detached hat has its quaternion reset to identity. (Superseded by PR #6, not yet merged to main: `copySocketPose` was removed there.)
 - Added regression tests in `tests/models.test.ts` (fixed angles and a fast-check property over yaw). Not verified in a browser.
 
 ## PR #3 sync with main
 
-- PR #3 is merged with main (merge be4ee44). The placeHat rotation fix (ece9856, `copySocketPose` with its tests) is kept unchanged.
+- PR #3 is merged with main (merge be4ee44). The placeHat rotation fix (ece9856, `copySocketPose` with its tests) is kept unchanged. (Superseded by PR #6, not yet merged to main.)
 - `tests/models.test.ts` no longer expects an empty manifest: it checks measured entries (duck, hat_sauna_duck, child, adult) against their limits, and checks that `public/models/duck.glb` and `hat_sauna_duck.glb` parse with heights matching the manifest.
 - Not done: connecting the real GLBs to the game (`useModels` is still not called) and browser verification.
 - Review follow-up: the `placeHat` decision moved into `placeHatOnSocket` (`src/view/models.ts`) with tests for the attached and detached cases. The manifest test no longer requires specific assets to be measured. Hat, carried Duck and label placement are still not verified in a browser.
@@ -109,7 +109,7 @@ Validation: 194 tests passed, including two new renderer-free tests for partial 
 
 ## Hat placement unified (2026-11-20)
 
-`copySocketPose` and `placeHatOnSocket` (`src/view/models.ts`) were unused by the game; `GameScene` already places the hat with `placeAtSocket` (`src/view/shoulder.ts`), as the shoulder-view design requires. Both functions and their tests were removed. The Req 6.5 yaw-following checks in `tests/models.test.ts` (fixed angles and a fast-check property) now call `placeAtSocket` with the fixture's `socket_hat`; `tests/shoulder.test.ts` and `tests/assets.test.ts` also cover it. The detached/no-socket reset tests were dropped because `GameScene` has no such code path (it only calls `placeAtSocket` while attached to a socket). No browser run was done. The branch was merged with main (3f57ed2) on 2026-11-21; `npm test` and `npm run build` were run after the merge, and no browser run was done for the merge either.
+`copySocketPose` and `placeHatOnSocket` (`src/view/models.ts`) were unused by the game; `placeAtSocket` (`src/view/shoulder.ts`) copies socket position and rotation and is covered by tests. At this head it is only called by `placeCharacterAtSocket`, which has no callers, and `src/` contains no hat placement code, so no production call site was found. Whether the hat follows Duck at runtime is unverified, and no browser check was done. Open question for the Crew-owned shoulder-view Spec: task 4.4 in `.kiro/specs/shoulder-view/tasks.md` says the hat is wired in `GameScene.render`, but `src/` has no such code. Both functions and their tests were removed. The Req 6.5 yaw-following checks in `tests/models.test.ts` (fixed angles and a fast-check property) now call `placeAtSocket` with the fixture's `socket_hat`; `tests/shoulder.test.ts` and `tests/assets.test.ts` also cover it. The detached/no-socket reset tests were dropped because `GameScene` has no such code path (it only calls `placeAtSocket` while attached to a socket). No browser run was done. The branch was merged with main (3f57ed2) on 2026-11-21; `npm test` and `npm run build` were run after the merge, and no browser run was done for the merge either.
 
 ## Finishing batch, 2026-11-21 (Codex, local branch)
 
