@@ -60,9 +60,14 @@ function surfaces(root: THREE.Object3D) {
   root.traverseVisible(object => {
     if (!(object instanceof THREE.Mesh)) return;
     if (Array.isArray(object.material)) throw new Error("Unexpected multi-material fixture");
-    const material = materialContent(object.material);
     const g = object.geometry;
     const position = g.getAttribute("position"), normal = g.getAttribute("normal"), uv = g.getAttribute("uv");
+    // Flat colours need no UVs. A texture sampling the primary UV set does.
+    if (!uv && Object.values(object.material).some(value =>
+      value instanceof THREE.Texture && value.mapping === THREE.UVMapping && value.channel === 0)) {
+      throw new Error("Texture samples a missing UV attribute");
+    }
+    const surfaceKey = JSON.stringify([materialContent(object.material), uv ? "uv" : "no-uv"]);
     const count = g.index?.count ?? position.count;
     const normalMatrix = new THREE.Matrix3().getNormalMatrix(object.matrixWorld);
     for (let index = 0; index < count; index += 3) {
@@ -71,9 +76,10 @@ function surfaces(root: THREE.Object3D) {
         const vertex = g.index?.getX(index + corner) ?? index + corner;
         const p = new THREE.Vector3().fromBufferAttribute(position, vertex).applyMatrix4(object.matrixWorld);
         const n = new THREE.Vector3().fromBufferAttribute(normal, vertex).applyNormalMatrix(normalMatrix);
-        values.push(...p.toArray(), ...n.toArray(), uv.getX(vertex), uv.getY(vertex));
+        values.push(...p.toArray(), ...n.toArray());
+        if (uv) values.push(uv.getX(vertex), uv.getY(vertex));
       }
-      records.push({ key: JSON.stringify(material) + values.map(value => value.toFixed(4)).join(","), values });
+      records.push({ key: surfaceKey + values.map(value => value.toFixed(4)).join(","), values });
     }
   });
   return records.sort((a, b) => a.key.localeCompare(b.key));
@@ -100,6 +106,30 @@ function meshCount(root: THREE.Object3D): number {
 }
 
 describe("opaque surface batching", () => {
+  it("distinguishes absent UVs from zero UVs and compares both coordinates at full precision", () => {
+    const before = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial());
+    const after = new THREE.Mesh(before.geometry.clone(), before.material);
+    const uv = after.geometry.getAttribute("uv");
+    uv.array.fill(0);
+    before.geometry.deleteAttribute("uv");
+    expect(() => expectSameSurfaces(before, after)).toThrow(/Surface\/material mismatch/);
+    expect(() => expectSameSurfaces(after, before)).toThrow(/Surface\/material mismatch/);
+
+    before.geometry.setAttribute("uv", uv.clone());
+    expectSameSurfaces(before, after);
+    // These changes share the rounded sort key but exceed the 3e-6 tolerance.
+    for (const [u, v] of [[1e-5, 0], [0, 1e-5]] as const) {
+      uv.setXY(0, u, v);
+      expect(() => expectSameSurfaces(before, after)).toThrow();
+    }
+  });
+
+  it("requires UVs when the material samples a texture with them", () => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshStandardMaterial({ map: new THREE.Texture() }));
+    mesh.geometry.deleteAttribute("uv");
+    expect(() => surfaces(mesh)).toThrow("Texture samples a missing UV attribute");
+  });
+
   it("preserves transformed surfaces and separates differing or transparent materials", () => {
     const meshes = [0, 1, 2, 3].map(i => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(.3, .7, .4), new THREE.MeshStandardMaterial({

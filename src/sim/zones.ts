@@ -1,5 +1,6 @@
 import type { Vec2, ZoneId } from "../core/types";
 import type { Level } from "../level/layout";
+import { bathFooting } from "./bathing";
 import { containsPoint } from "./geometry";
 
 /** Most specific zone containing `p`, or null when outside every zone. */
@@ -44,5 +45,5 @@ export function areaOf(z: ZoneId): AreaId {
 export const isSauna = (z: ZoneId): boolean => SAUNA.has(z);
 
 /** On the bath water (tub, trough, kids' pool or hole: `LEVEL.duckWater`). Wets anyone; a held towel dipped here is F1. */
-export const inBathWater = (level: Level, p: Vec2): boolean => level.duckWater.some((w) => containsPoint(w, p));
+export const inBathWater = (level: Level, p: Vec2): boolean => level.duckWater.some((w) => containsPoint(w, p)) || bathFooting(level, p).depth > 0;
 export const isWetSource = (z: ZoneId): boolean => WET_SOURCES.has(z);

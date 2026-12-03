@@ -35,6 +35,7 @@ export class TouchUi {
   private root: HTMLElement;
   private enabled = true;
   private runShown: boolean | null = null;
+  private inputEpoch = 0;
   constructor(root: HTMLElement, private deps: TouchUiDeps) {
     this.root = root;
     root.innerHTML = "";
@@ -64,10 +65,10 @@ export class TouchUi {
     close.textContent = "閉じる";
     this.bindPad();
     // Activation is a single click; the press is queued for the next fixed tick.
-    this.primary.addEventListener("click", () => { if (this.enabled) deps.press("interact"); });
-    recenter.addEventListener("click", () => { if (this.enabled) deps.press("recenter"); });
-    this.runButton.addEventListener("click", () => { if (this.enabled) this.setRunPressed(deps.touch.toggleRun()); });
-    this.menuButton.addEventListener("click", () => this.openMenu());
+    this.onTap(this.primary, () => deps.press("interact"));
+    this.onTap(recenter, () => deps.press("recenter"));
+    this.onTap(this.runButton, () => this.setRunPressed(deps.touch.toggleRun()));
+    this.onTap(this.menuButton, () => this.openMenu());
     close.addEventListener("click", () => this.closeMenu());
     this.menu.addEventListener("cancel", (e) => { e.preventDefault(); this.closeMenu(); });
     // The native close event arrives later; a menu opened again since then stays open.
@@ -75,6 +76,18 @@ export class TouchUi {
     this.setStage("duck");
   }
   get menuOpen(): boolean { return this.menuOpenFlag; }
+  /** A click released after a relocation belongs to the earlier pointerdown.
+   * Keyboard and assistive activation have no preceding pointer press. */
+  private onTap(button: HTMLButtonElement, act: () => void): void {
+    let down: number | undefined;
+    button.addEventListener("pointerdown", () => { down = this.inputEpoch; });
+    button.addEventListener("click", e => {
+      const pointer = e.detail > 0 || ("pointerType" in e && !!e.pointerType);
+      const stale = pointer && down !== undefined && down !== this.inputEpoch;
+      down = undefined;
+      if (this.enabled && !stale) act();
+    });
+  }
   private bindPad(): void {
     const { touch } = this.deps;
     const centre = () => {
@@ -107,6 +120,7 @@ export class TouchUi {
   }
   /** After any clear: the stick and run indicators match the input state. */
   syncFromInput(): void {
+    this.inputEpoch++;
     this.knob.style.transform = "translate(0px, 0px)";
     this.syncRun();
   }

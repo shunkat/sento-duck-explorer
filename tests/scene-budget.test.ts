@@ -80,6 +80,7 @@ function triangleCounter(scene: THREE.Scene): () => number {
 function showPotentialOverlays(internal: Internals): void {
   internal.scene.traverse(o => { if (o instanceof THREE.Sprite) o.visible = true; });
   for (const ring of Object.values(internal.rings)) ring.visible = true;
+  for (const name of ["milk_glimmer", "rising_steam"]) internal.scene.getObjectByName(name)!.visible = true;
   // Include both moving contact patches even when this sample starts in water.
   for (const name of ["player_contact", "guardian_contact"]) internal.scene.getObjectByName(name)!.visible = true;
 }

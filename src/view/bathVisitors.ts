@@ -1,24 +1,24 @@
 // Additional bath-hall visitors reuse the reviewed, static standing GLB.
-// A reaction animates a per-instance pivot, never the shared model geometry.
+// A separate pivot layers a brief startle over each visitor’s activity.
 import * as THREE from "three";
+import { bindActivity } from "./npcActivity";
+import { bathFooting } from "../sim/bathing";
 import type { Vec2 } from "../core/types";
 import { segmentBlocked } from "../core/actions";
 import type { Level } from "../level/layout";
 import type { AABB } from "../sim/geometry";
 import type { ModelLibrary } from "./models";
 
-export const BATH_VISITORS = [
-  { id: "pool", pos: { x: 4.05, z: 7.55 }, yaw: -Math.PI / 2 },
-  { id: "tub", pos: { x: 8.4, z: 4.1 }, yaw: 0 },
-  { id: "washing", pos: { x: 5.8, z: 1.45 }, yaw: Math.PI },
-  { id: "bench", pos: { x: 6.5, z: 3.55 }, yaw: Math.PI / 2 },
-] as const;
+import { BATH_VISITORS } from "../level/visitors";
+export { BATH_VISITORS } from "../level/visitors";
 export const SURPRISE_RADIUS = 3;
 export const SURPRISE_SECONDS = 1.6;
 const HIGH_DISTANCE = 4;
 const HIGH_LIMIT = 2;
 
 interface Visitor {
+  role: typeof BATH_VISITORS[number]["id"];
+  activities: ReturnType<typeof bindActivity>[];
   anchor: THREE.Group;
   reaction: THREE.Group;
   fallback: THREE.Object3D;
@@ -26,6 +26,8 @@ interface Visitor {
   far?: THREE.Object3D;
   yaw: number;
   started: number;
+  turnFrom: number;
+  turnTo: number;
 }
 
 export class BathVisitors {
@@ -47,7 +49,7 @@ export class BathVisitors {
     this.visitors = BATH_VISITORS.map(slot => {
       const anchor = new THREE.Group();
       anchor.name = `bath_visitor_${slot.id}`;
-      anchor.position.set(slot.pos.x, 0, slot.pos.z);
+      anchor.position.set(slot.pos.x, bathFooting(level,slot.pos).ground, slot.pos.z);
       anchor.rotation.y = slot.yaw;
       const reaction = new THREE.Group();
       reaction.name = "reaction";
@@ -58,7 +60,7 @@ export class BathVisitors {
       reaction.add(fallback);
       anchor.add(reaction);
       group.add(anchor);
-      return { anchor, reaction, fallback, yaw: slot.yaw, started: -Infinity };
+      return { role: slot.id, activities: [], anchor, reaction, fallback, yaw: slot.yaw, turnFrom: slot.yaw, turnTo: slot.yaw, started: -Infinity };
     });
   }
 
@@ -69,6 +71,7 @@ export class BathVisitors {
     this.highSource = high;
     this.farSource = far;
     for (const visitor of this.visitors) {
+      visitor.activities = [];
       for (const detail of ["high", "far"] as const) {
         visitor[detail]?.removeFromParent();
         const source = detail === "high" ? high : far;
@@ -77,6 +80,7 @@ export class BathVisitors {
           instance.name = `visitor_${detail}`;
           instance.userData.source = source;
           visitor.reaction.add(instance);
+          visitor.activities.push(bindActivity(instance,visitor.role));
         }
         visitor[detail] = instance;
       }
@@ -92,12 +96,14 @@ export class BathVisitors {
       if (Math.hypot(pos.x - at.x, pos.z - at.z) > SURPRISE_RADIUS
         || segmentBlocked(at, pos, this.sightBlockers)) continue;
       visitor.started = now;
-      visitor.anchor.rotation.y = Math.atan2(pos.x - at.x, pos.z - at.z);
+      visitor.turnFrom = visitor.anchor.rotation.y;
+      visitor.turnTo = Math.atan2(pos.x - at.x, pos.z - at.z);
     }
   }
 
   update(now: number): void {
     for (const visitor of this.visitors) {
+      for (const pose of visitor.activities) pose(now);
       const elapsed = now - visitor.started;
       const active = elapsed >= 0 && elapsed < SURPRISE_SECONDS;
       if (!active) {
@@ -110,6 +116,10 @@ export class BathVisitors {
       // Quick startled recoil, a short hold, then a gentle return to standing.
       const strength = elapsed < .18 ? Math.sin(elapsed / .18 * Math.PI / 2)
         : elapsed < .55 ? 1 : Math.max(0, 1 - (elapsed - .55) / (SURPRISE_SECONDS - .55));
+      const turn = Math.atan2(Math.sin(visitor.turnTo - visitor.turnFrom), Math.cos(visitor.turnTo - visitor.turnFrom));
+      const home = Math.atan2(Math.sin(visitor.yaw - visitor.turnTo), Math.cos(visitor.yaw - visitor.turnTo));
+      visitor.anchor.rotation.y = visitor.turnFrom + turn * THREE.MathUtils.smoothstep(elapsed, 0, .22)
+        + home * THREE.MathUtils.smoothstep(elapsed, .55, SURPRISE_SECONDS);
       visitor.reaction.rotation.x = -.22 * strength;
       visitor.reaction.position.y = elapsed < .4 ? .075 * Math.sin(elapsed / .4 * Math.PI) : 0;
     }

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTER_MODEL_URLS, ENVIRONMENT_MODEL_URLS, ITEM_MODEL_URLS } from "../src/view/modelEntry";
-import { GROWTH_FIXTURE_KINDS, isStreetFixture, LEVEL } from "../src/level/layout";
+import { GROWTH_FIXTURE_KINDS, isStreetFixture, AUTHORED_LEVEL as LEVEL } from "../src/level/layout";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url));
 const sha = (data: Buffer | string) => createHash("sha256").update(data).digest("hex");
@@ -68,7 +68,7 @@ describe("complete environment export", () => {
     expect(architecture).toBeLessThanOrEqual(asset.limits.architecture_triangles);
   });
 
-  it("keeps the inspected environment tied to the current authoritative layout and clear openings", () => {
+  it("keeps the shipped source GLB tied to its authored layout and clear openings", () => {
     const report = JSON.parse(read("assets/ceramic-refresh/environment/measurements.json").toString());
     const fixtureBoxes = new Set(LEVEL.fixtures.map(f => f.box));
     const placement = {

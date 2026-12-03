@@ -41,7 +41,7 @@ describe("milk pickup rules", () => {
     sim.walk([W.tubWestDeep, W.troughGap, W.poolIn, W.milk1Swim]);
     const target = interactTarget(sim.state, LEVEL);
     expect(target).toMatchObject({ id: "milk2", available: false });
-    expect(target!.label).toContain("小さな穴");
+    expect(target!.label).toContain("1本目");
     const before = structuredClone(sim.state.milk);
     expect(sim.press("interact").some(e => e.kind === "rejected")).toBe(true);
     expect(sim.state.milk).toEqual(before); expect(sim.stage).toBe("duck");
@@ -93,7 +93,7 @@ describe("Child growth", () => {
   });
 
   it("growth next to the outdoor bath uses a safe larger-body fallback", () => {
-    const s = at("child", { x: 18.46, z: N.milk4.z }); s.milk.milk3 = "collected";
+    const s = at("child", { x: N.milk4.x, z: LEVEL.fixtures.find(f => f.kind === "outdoorBath")!.box.maxZ + .27 }); s.milk.milk3 = "collected";
     const grown = E(s);
     expect(grown.state.player.stage).toBe("adult"); expect(grown.state.player.pos).toEqual(LEVEL.growthSpots.milk4);
     expect(wallsFor(LEVEL, grown.state.doors).some(w => circleOverlapsBox(grown.state.player.pos, CHARACTER_RADIUS.adult, w))).toBe(false);
@@ -107,7 +107,7 @@ describe("Child growth", () => {
 
   it("early open-air milk remains available, then sauna/backtracking/open-air completes safely", () => {
     const sim = new Sim(); R.duckDrinksMilk1(sim); R.childAsksGuardian(sim);
-    sim.walk([W.bathMid, W.tubNorth, W.eastAisle, W.openAirDoorBath, W.openAirIn, { x: 18.8, z: 7.2 }, W.openAirMilkStand]);
+    sim.walk([W.bathMid, W.tubNorth, W.eastAisle, W.openAirDoorBath, W.openAirIn, { x: 18.8, z: 7.2 }, { x:18.8, z:W.openAirMilkStand.z }, W.openAirMilkStand]);
     expect(interactTarget(sim.state, LEVEL)).toMatchObject({ id: "milk4", available: false });
     sim.press("interact"); expect(sim.state.milk.milk4).toBe("available");
     R.openAirToBath(sim); sim.walk([{ x: 3.1, z: 2.3 }, W.bathMid, W.saunaDoorDry]);

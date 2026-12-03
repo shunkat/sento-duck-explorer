@@ -2,6 +2,7 @@
 // models following the view each frame. Gameplay state remains in core.
 import * as THREE from "three";
 import { MILK_IDS, type CharacterId, type HighDoorId, type HumanId, type MilkId } from "../core/types";
+import { DT, WIPE_TICKS } from "../core/tuning";
 import { CHARACTER_RADIUS, type DecorKind, type FixtureKind, GROWTH_DECOR_KINDS, GROWTH_FIXTURE_KINDS, isStreetFixture, type Level } from "../level/layout";
 import type { AABB } from "../sim/geometry";
 import type { Pose } from "./camera";
@@ -15,12 +16,16 @@ import { BathMaterials } from "./bathMaterials";
 import { WorldEnvironment } from "./worldEnvironment";
 import { SENTO_BACKGROUND_COLOR, WaterAppearance } from "./waterAppearance";
 import { batchOpaqueMeshes } from "./staticMeshes";
-import { applyOutfit, checkHumanContract, type Clothing, TOWEL_DEPTH, TOWEL_THICKNESS, TOWEL_WIDTH, headAnchor, towelPose } from "./humanModel";
+import { applyOutfit, checkHumanContract, type Clothing, TOWEL_DEPTH, TOWEL_THICKNESS, TOWEL_WIDTH, fitPortraitOutfit, headAnchor, towelPose } from "./humanModel";
 import { bindHumanMotion, type HumanMotion } from "./humanMotion";
 import { CEILING_Y, type FacingTracker, HOLE_LID_Y, bodyOpacity, modelRotationY, WALL_HEIGHT } from "./shoulder";
+import { bathSteam } from "./bathSteam";
+import { bathEntries, DRY_BORDER_TOP, dryTiles } from "./bathInterior";
+import { bathFooting, plungeAccess, PLUNGE_BOTTOM, PLUNGE_WATER } from "../sim/bathing";
 import { createSentoSigns } from "./signs";
 import { effectivePixelRatio, DESKTOP_PIXEL_RATIO_CAP } from "./renderQuality";
 import { TargetFeedback } from "./targetFeedback";
+import { bindActivity } from "./npcActivity";
 import { BathVisitors } from "./bathVisitors";
 import { CONTACT_SHADOW_LAYER, createPlayerShadow } from "./shadowProxy";
 import { RoomReflection } from "./roomReflection";
@@ -28,6 +33,12 @@ import { bottleTag, ExitProps } from "./routeProps";
 import type { Vec2 } from "../core/types";
 import type { InteractTarget } from "../core/actions";
 import type { Margin, PromptPlace } from "./targetPlacement";
+
+/** Turn a rendered body by the short arc; simulation and camera input keep their own facing. */
+function turnToward(from: number, to: number, step: number): number {
+  const angle = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return Math.abs(angle) <= step ? to : from + Math.sign(angle) * step;
+}
 
 const ZONE_COLORS: Record<string, number> = {
   bath: 0x6fa8dc, bathwater: 0x2f6fb3, splash: 0x9fc5e8, narrow_hole: 0x8e7cc3,
@@ -56,6 +67,7 @@ const OVERVIEW_WALL_HEIGHT = 1.0;
 
 /** Seconds of the ring pulse that marks a growth. */
 const GROWTH_CUE_SECONDS = 0.6;
+const WIPE_STOW_TICK = Math.ceil(.79 * WIPE_TICKS);
 
 const CHAR_COLORS: Record<CharacterId, number> = { duck: 0xffe033, child: 0x3fa0ff, adult: 0x3fc76a };
 
@@ -113,7 +125,7 @@ export class GameScene {
   private waterAppearance: WaterAppearance;
   private bathLighting: BathLighting;
   private bathMaterials = new BathMaterials(BATH_FINISH_BOUNDS);
-  private fixtureWater: { mesh: THREE.Mesh; rimHeight: number }[] = [];
+  private fixtureWater: { mesh: THREE.Mesh; rimHeight: number; hollow: boolean }[] = [];
   private camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200);
   private chars = {} as Record<CharacterId, THREE.Group>;
   private rings = {} as Record<CharacterId, THREE.Mesh>;
@@ -122,6 +134,8 @@ export class GameScene {
   private highDoors = {} as Record<HighDoorId, THREE.Object3D>;
   private guardian = new THREE.Group();
   private guardianCapsule!: THREE.Mesh;
+  private guardianActivity?: ReturnType<typeof bindActivity>;
+  private guardianHeading?: number;
   private guardianModel: THREE.Object3D | null = null;
   private bathVisitors?: BathVisitors;
   /** Growth-route primitives (partitions, storage, curb, doors); hidden when the export draws them. */
@@ -137,6 +151,7 @@ export class GameScene {
   private primitives = {} as Record<CharacterId, THREE.Object3D[]>;
   private models: Partial<Record<CharacterId, THREE.Object3D>> = {};
   private itemModels: Partial<Record<MilkId, THREE.Object3D>> = {};
+  private waterStands: Partial<Record<MilkId, THREE.Object3D>> = {};
   private exitProps?: ExitProps;
   /** Provisional towels of the two humans. */
   private towels = {} as Record<HumanId, THREE.Object3D>;
@@ -147,14 +162,23 @@ export class GameScene {
   /** Last ClothingState seen per human (the game starts in the bath). */
   private clothing: Record<"child" | "adult", Clothing> = { child: "unclothed", adult: "unclothed" };
   private tmp = new THREE.Vector3();
+  private readonly plumes: ReturnType<typeof bathSteam>;
+  private readonly steam = new THREE.Fog(0xe2e8e2, 2.0, 13);
+  private readonly beacon = new THREE.Mesh(new THREE.OctahedronGeometry(.17), new THREE.MeshBasicMaterial({ color: 0xffe793, fog: false, depthTest: false, depthWrite: false, transparent: true, opacity: .82 }));
+  private drawnYaw?: number;
+  private carryBlend: Partial<Record<HumanId, number>> = {};
+  private poseTime = -Infinity;
   private feedback = new TargetFeedback(this.scene);
   private pixelRatioCap = DESKTOP_PIXEL_RATIO_CAP;
   private roomReflection = new RoomReflection(this.scene, () => [
-    ...Object.values(this.chars), this.guardian, ...Object.values(this.items), ...Object.values(this.rings),
+    ...Object.values(this.chars), this.guardian, this.beacon, this.plumes, ...Object.values(this.items), ...Object.values(this.rings),
     ...(this.exitProps ? [this.exitProps.key] : []),
   ]);
 
+  private readonly groundAt: (x: number, z: number) => number;
+
   constructor(container: HTMLElement, level: Level) {
+    this.groundAt = (x,z) => bathFooting(level,{x,z}).ground;
     this.waterAppearance = new WaterAppearance(level.zones.find(z => z.id === "bathwater")?.box);
     this.bathLighting = new BathLighting(level);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -188,10 +212,42 @@ export class GameScene {
     const staticSurfaces: THREE.Mesh[] = [];
     // Real wall notices are independent of the optional control help.
     this.signs = createSentoSigns(level);
-    this.scene.add(this.signs);
+    this.plumes = bathSteam(level);
+    const lining = bathEntries(level);
+    this.scene.add(this.signs,lining,this.plumes);
+    for (const id of ["milk1","milk2"] as const) this.waterStands[id] = lining.getObjectByName(id + "_stand");
+    this.beacon.name = "milk_glimmer";
+    this.beacon.visible = false;
+    this.beacon.renderOrder = 4;
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(.94,.94),new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 haloUv;
+        void main() {
+          haloUv = uv * 2.0 - 1.0;
+          vec4 eye = modelViewMatrix * vec4(0.,0.,0.,1.);
+          eye.xy += position.xy * length(modelMatrix[0].xyz);
+          gl_Position = projectionMatrix * eye;
+        }`,
+      fragmentShader: `varying vec2 haloUv;
+        void main() {
+          float r = dot(haloUv,haloUv);
+          float glow = exp(-4.5*r) * (1.0 - smoothstep(0.65,1.0,r));
+          gl_FragColor = vec4(1.0,0.84,0.45,0.63*glow);
+          #include <colorspace_fragment>
+        }`,
+    }));
+    halo.renderOrder = 3;
+    this.beacon.add(halo);
+    this.scene.add(this.beacon);
 
     // Floors keep their materials; places are identified by the architecture and signs.
+    const tubBox = level.zones.find(z => z.id === "bathwater")!.box;
     for (const z of [...level.zones].reverse()) {
+      if (z.id === "bath" || z.id === "kids_pool") {
+        for (const tile of dryTiles(z.box,level.duckWater))
+          staticSurfaces.push(boxMesh(tile,.02,-.02,ZONE_COLORS[z.id]!));
+        continue;
+      }
       const sub = z.id === "bathwater" || z.id === "splash" || z.id === "narrow_hole";
       // Water and state overlays remain independent from the authored solid floors.
       const surfaceParent = ["bathwater", "narrow_hole", "pond", "splash"].includes(z.id)
@@ -204,7 +260,6 @@ export class GameScene {
     }
     const hole = level.narrowHole.box;
     // Water surfaces from the same data Duck swims on (the tub is drawn by its zone).
-    const tubBox = level.zones.find((z) => z.id === "bathwater")!.box;
     for (const w of level.duckWater) {
       if (w.minX === tubBox.minX && w.maxX === tubBox.maxX && w.minZ === tubBox.minZ && w.maxZ === tubBox.maxZ) continue;
       this.scene.add(boxMesh(w, 0.02, 0.014, ZONE_COLORS.bathwater!, 0.9, this.waterAppearance.material("bath", 0.9)));
@@ -223,21 +278,27 @@ export class GameScene {
       this.environmentFallback.add(mesh);
     }
     for (const f of level.fixtures) {
+      if (f.kind === "plunge") {
+        // Keep the fallback hollow too, including the entry over the south lip.
+        for (const rim of plungeAccess(level).rims.slice(0,5)) this.environmentFallback.add(boxMesh(rim, f.height, 0, FIXTURE_COLORS.plunge));
+        this.environmentFallback.add(boxMesh(f.box, PLUNGE_BOTTOM, 0, FIXTURE_COLORS.plunge));
+      }
       const fm = boxMesh(f.box, f.height, 0, FIXTURE_COLORS[f.kind]);
+      if (f.kind === "plunge") fm.visible = false;
       if (f.height > OVERVIEW_WALL_HEIGHT) this.tallWalls.push({ mesh: fm, height: f.height });
       if (GROWTH_FIXTURE_KINDS.has(f.kind) || isStreetFixture(f)) this.growthFallback.add(fm);
       else if (f.kind === "stool") this.scene.add(fm);
       else if (f.height > OVERVIEW_WALL_HEIGHT) this.environmentFallback.add(fm);
-      else staticSurfaces.push(fm);
+      else if (f.kind !== "plunge") staticSurfaces.push(fm);
       if (f.kind === "stool") this.environmentModels.register("bath_stool", fm, f.box, 0, f.height);
-      // Rimmed water that cannot be entered (cold plunge, outdoor bath, kakeyu basin) shows its water.
+      // Keep the plunge water inside its tiled lip. The outdoor bath and kakeyu remain rimmed.
       if (f.kind === "plunge" || f.kind === "outdoorBath" || f.kind === "basin") {
         const r = 0.12;
         const w = { minX: f.box.minX + r, minZ: f.box.minZ + r, maxX: f.box.maxX - r, maxZ: f.box.maxZ - r };
-        const surface = boxMesh(w, 0.02, f.height + 0.002, f.kind === "plunge" ? 0x7fc4e8 : ZONE_COLORS.bathwater!, 0.9,
+        const surface = boxMesh(w, 0.02, f.kind === "plunge" ? PLUNGE_WATER - .01 : f.height + .002, f.kind === "plunge" ? 0x7fc4e8 : ZONE_COLORS.bathwater!, 0.9,
           this.waterAppearance.material(f.kind === "plunge" ? "plunge" : "bath", 0.9));
         this.scene.add(surface);
-        this.fixtureWater.push({ mesh: surface, rimHeight: f.height });
+        this.fixtureWater.push({ mesh: surface, rimHeight: f.height, hollow: f.kind === "plunge" });
       }
       // Receptionist (provisional): the fixture box is the body; add a head.
       if (f.kind === "staff") {
@@ -247,6 +308,12 @@ export class GameScene {
       }
     }
     for (const d of level.decor) {
+      if (d.kind === "border") {
+        for (const edge of dryTiles(d.box,level.duckWater)) {
+          staticSurfaces.push(boxMesh(edge,d.height,d.y0 + DRY_BORDER_TOP - d.height,DECOR_COLORS.border));
+        }
+        continue;
+      }
       const dm = boxMesh(d.box, d.height, d.y0, DECOR_COLORS[d.kind], d.kind === "mirror" ? 0.85 : 1);
       if (GROWTH_DECOR_KINDS.has(d.kind)) this.growthFallback.add(dm);
       else if (d.kind === "bucket") this.scene.add(dm);
@@ -292,7 +359,10 @@ export class GameScene {
     // Guardian (non-player adult who watches the Child): provisional primitive.
     const gBody = new THREE.Mesh(new THREE.CapsuleGeometry(CHARACTER_RADIUS.adult, BODY_HEIGHT.adult - 2 * CHARACTER_RADIUS.adult, 8, 16),
       new THREE.MeshStandardMaterial({ color: 0x8e6fd8 }));
-    this.guardian.add(gBody);
+    // Match the player's light-only budget while the detailed bather moves.
+    const guardianShadow = createPlayerShadow("adult", BODY_HEIGHT.adult);
+    guardianShadow.name = "guardian_shadow";
+    this.guardian.add(gBody,guardianShadow);
     this.guardianCapsule = gBody;
     this.scene.add(this.guardian);
     this.bathVisitors = new BathVisitors(this.scene, level);
@@ -385,8 +455,8 @@ export class GameScene {
     }
     // Authored hollow vessels need the water below their real rim. The legacy
     // solid-box fallback retains its original above-top surface until replaced.
-    for (const { mesh, rimHeight } of this.fixtureWater) {
-      mesh.position.y = rimHeight + (this.worldEnvironment.active ? -.035 : .012);
+    for (const { mesh, rimHeight, hollow } of this.fixtureWater) {
+      mesh.position.y = rimHeight + (hollow || this.worldEnvironment.active ? -.035 : .012);
     }
     const towel = lib.get("towel");
     if (towel) this.setTowelModel(towel.root);
@@ -417,15 +487,10 @@ export class GameScene {
     this.scene.traverse(object => {
       if (!(object instanceof THREE.Mesh)) return;
       if (object.userData.sentoShadowProxy) return;
-      let guardian = false;
-      for (let parent: THREE.Object3D | null = object; parent; parent = parent.parent) {
-        if (parent === this.guardian) guardian = true;
-      }
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       const opaque = materials.every(material => !material.transparent);
-      object.castShadow = opaque && guardian;
-      if (object.castShadow) object.layers.enable(CONTACT_SHADOW_LAYER);
-      else object.layers.disable(CONTACT_SHADOW_LAYER);
+      object.castShadow = false;
+      object.layers.disable(CONTACT_SHADOW_LAYER);
       object.receiveShadow = opaque;
     });
   }
@@ -443,7 +508,28 @@ export class GameScene {
       console.warn("Towel model has invalid bounds; keeping the current display.");
       return;
     }
-    template.position.sub(bounds.getCenter(new THREE.Vector3()));
+    const center = bounds.getCenter(new THREE.Vector3());
+    // Pinch the authored cotton at the gripping fingers; the free hem retains its width.
+    template.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const g = node.geometry.clone();
+      const p = g.getAttribute("position");
+      const folded = new Float32Array(p.count*3);
+      const local = node.matrixWorld.clone().invert();
+      const v = new THREE.Vector3();
+      for (let i=0; i<p.count; i++) {
+        v.fromBufferAttribute(p,i).applyMatrix4(node.matrixWorld);
+        const hang = THREE.MathUtils.clamp((v.z-bounds.min.z)/size.z,0,1);
+        const side = (v.x-center.x)/size.x;
+        v.x = center.x + (v.x-center.x) * (.16 + .61*Math.sqrt(hang));
+        v.y += .01 * Math.sin(side*Math.PI*5) * hang;
+        v.applyMatrix4(local).toArray(folded,i*3);
+      }
+      g.morphAttributes.position = [new THREE.BufferAttribute(folded,3)];
+      node.geometry = g;
+      node.updateMorphTargets();
+    });
+    template.position.sub(center);
     const scale = Math.min(TOWEL_WIDTH / size.x, TOWEL_THICKNESS / size.y, TOWEL_DEPTH / size.z);
     for (const id of ["child", "adult"] as const) {
       const previous = this.towels[id];
@@ -521,6 +607,7 @@ export class GameScene {
     this.guardianModel?.removeFromParent();
     this.guardian.add(root);
     this.guardianModel = root;
+    this.guardianActivity = bindActivity(root,"guardian");
     this.guardianCapsule.visible = false;
   }
 
@@ -571,12 +658,27 @@ export class GameScene {
     this.waterAppearance.update(0, null);
     this.growthCueUntil = -Infinity;
     this.bathVisitors?.reset();
+    this.carryBlend = {};
+    this.drawnYaw = undefined;
+    this.guardianHeading = undefined;
+    this.poseTime = -Infinity;
+    for (const id of ["child","adult"] as const) this.humanMotion[id]?.reset();
   }
 
   /** Place the one visible body (the current stage) before computing the camera. */
-  positionCharacters(view: View, timeSeconds: number, facing: FacingTracker): Vec3 {
+  positionCharacters(view: View, timeSeconds: number, facing: FacingTracker, actionSeconds?: number): Vec3 {
+    const dt = timeSeconds - this.poseTime;
+    const actionDt = actionSeconds ?? dt;
+    this.poseTime = timeSeconds;
     this.bathVisitors?.update(timeSeconds);
+    this.worldEnvironment.animate(timeSeconds);
+    this.plumes.material.uniforms.seconds!.value = timeSeconds;
+    this.beacon.rotation.y = timeSeconds * 1.5;
+    this.beacon.scale.setScalar(1 + .16 * Math.sin(timeSeconds * 3));
     this.waterAppearance.update(timeSeconds, view.characters.duck.visible ? view.characters.duck.pos : null);
+    const activeYaw = modelRotationY(facing.yaw(view.active));
+    if (view.active === "duck" || this.drawnYaw === undefined || dt < 0 || dt > .25) this.drawnYaw = activeYaw;
+    else this.drawnYaw = turnToward(this.drawnYaw, activeYaw, dt * (view.waterDepth > .05 ? 5 : 8));
     const pulse = Math.max(0, this.growthCueUntil - timeSeconds) / GROWTH_CUE_SECONDS;
     for (const id of ["duck", "child", "adult"] as const) {
       const c = view.characters[id];
@@ -584,12 +686,13 @@ export class GameScene {
       if (id === "duck") y += Math.sin(timeSeconds * 3) * 0.015; // gentle bobbing
       this.chars[id].visible = c.visible;
       this.chars[id].position.set(c.pos.x, y, c.pos.z);
-      this.chars[id].rotation.y = modelRotationY(facing.yaw(id));
+      this.chars[id].rotation.y = this.drawnYaw;
       if (id !== "duck") {
         // Growth has one player body. Hidden stages must not accumulate a
         // stride from another body's movement or appear already mid-step.
-        if (c.visible) this.humanMotion[id]?.update({ position: c.pos, time: timeSeconds,
-          holdRight: c.towel === "held" });
+        if (c.visible) this.humanMotion[id]?.update({ position: c.pos, time: timeSeconds, yaw: this.drawnYaw,
+          holdRight: c.towel === "held" || view.wipe > 0, depth: view.waterDepth, grade: view.grade,
+          groundAt: this.groundAt, footWalls: view.footWalls, wipe: view.wipe, clothing: c.clothing });
         else this.humanMotion[id]?.reset();
         if (c.towel) {
           const body = this.humanBody[id];
@@ -598,10 +701,30 @@ export class GameScene {
           const hand = body?.handSocket
             ? this.tmp.setFromMatrixPosition(relativeMatrix(body.handSocket, this.chars[id])) : undefined;
           const bob = (this.models[id]?.position.y ?? -c.height / 2) + c.height / 2;
-          const t = towelPose(c.towel, { height: c.height, radius: c.radius,
-            headTop: body ? body.headTop + bob : undefined, hand });
-          this.towels[id].position.set(t.x, t.y, t.z);
-          this.towels[id].rotation.set(t.rotX, 0, 0);
+          const anchors = { height: c.height, radius: c.radius, headTop: body ? body.headTop + bob : undefined, hand };
+          const top = towelPose("head", anchors), grip = towelPose("held", anchors);
+          const wipeTick = Math.round(view.wipe * WIPE_TICKS);
+          const target = (wipeTick > 0 && wipeTick < WIPE_STOW_TICK) || c.towel === "held" ? 1 : 0;
+          const last = this.carryBlend[id] ?? target;
+          // A catch-up frame can straddle the last chest stroke. Only ticks
+          // since the start of stow can move the cloth back toward the crown.
+          const transferDt = wipeTick >= WIPE_STOW_TICK && !target
+            ? Math.min(actionDt, (wipeTick - WIPE_STOW_TICK + 1) * DT) : actionDt;
+          const mix = !c.visible || dt < 0 || dt > .25 ? target
+            : last + Math.sign(target-last) * Math.min(Math.abs(target-last), Math.max(0,transferDt)*1.55);
+          this.carryBlend[id] = c.visible ? mix : undefined;
+          const k = mix * mix * (3 - 2 * mix);
+          const cloth = this.towels[id];
+          const arc = Math.sin(Math.PI*k);
+          // The towel rolls down the outside of the head into the raised palm.
+          // A straight diagonal between crown and waist would cross the face.
+          cloth.position.set(THREE.MathUtils.lerp(top.x,grip.x,k) - c.radius*.93*arc,
+            THREE.MathUtils.lerp(top.y,grip.y,k), THREE.MathUtils.lerp(top.z,grip.z,k) + .09 * arc);
+          cloth.rotation.set(grip.rotX*k,0,0);
+          let pinch = k;
+          if (c.visible && mix > 0 && mix < 1 && this.humanMotion[id]?.transferTowel(cloth,new THREE.Vector3(top.x,top.y,top.z),mix))
+            pinch = THREE.MathUtils.smoothstep(mix,.36,1);
+          cloth.traverse(o => { if (o instanceof THREE.Mesh && o.morphTargetInfluences) o.morphTargetInfluences[0] = pinch; });
         }
       }
       if (id !== "duck" && this.clothing[id] !== c.clothing) {
@@ -616,8 +739,12 @@ export class GameScene {
     }
     const gx = view.guardian.x - this.guardian.position.x;
     const gz = view.guardian.z - this.guardian.position.z;
-    if (Math.hypot(gx, gz) > 0.0001) this.guardian.rotation.y = Math.atan2(gx, gz);
+    // Finish turning between simulation ticks and when a waypoint is reached.
+    if (Math.hypot(gx, gz) > .0001) this.guardianHeading = Math.atan2(gx,gz);
+    if (this.guardianHeading !== undefined) this.guardian.rotation.y = dt >= 0 && dt <= .25
+      ? turnToward(this.guardian.rotation.y,this.guardianHeading,dt*7) : this.guardianHeading;
     this.guardian.position.set(view.guardian.x, view.guardian.y, view.guardian.z);
+    this.guardianActivity?.(timeSeconds,view.guardian,this.guardian.rotation.y,dt);
     const focus = this.chars[view.active].position;
     return { x: focus.x, y: focus.y, z: focus.z };
   }
@@ -629,6 +756,10 @@ export class GameScene {
    */
   render(view: View, pose: Pose, overview: boolean, feedback?: { target: InteractTarget | null; enabled: boolean; margin: Margin }): PromptPlace {
     this.setOverview(overview);
+    this.scene.fog = view.steam && !overview ? this.steam : null;
+    this.plumes.visible = !!this.scene.fog;
+    this.beacon.visible = !!view.beacon && !overview;
+    if (view.beacon) { const p = view.milk[view.beacon].pos; this.beacon.position.set(p.x, p.y + .56, p.z); }
     this.bathLighting.update(view, overview);
     const act = this.chars[view.active].position;
     for (const id of ["duck", "child", "adult"] as const) {
@@ -640,6 +771,8 @@ export class GameScene {
     for (const id of MILK_IDS) {
       const it = view.milk[id];
       this.items[id].visible = it.visible;
+      const stand = this.waterStands[id];
+      if (stand) stand.visible = it.visible;
       this.items[id].position.set(it.pos.x, it.pos.y, it.pos.z);
     }
     this.exitProps?.update(view);
@@ -648,16 +781,26 @@ export class GameScene {
     this.worldEnvironment.setView(overview, false, view.doorsOpen);
     this.growthFallback.visible = !this.worldEnvironment.hasGrowthDoors;
     const fov = overview ? 55 : (pose.fov ?? 55);
-    if (this.camera.fov !== fov) {
-      this.camera.fov = fov;
-      this.camera.updateProjectionMatrix();
-    }
     this.camera.position.set(pose.eye.x, pose.eye.y, pose.eye.z);
     this.camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    this.camera.updateMatrixWorld();
+    let shift = overview ? 0 : (pose.horizontalShift ?? 0);
+    if (!overview && pose.outfitFit && view.active !== "duck") {
+      const model = this.models[view.active];
+      if (model) {
+        const fit = fitPortraitOutfit(model, this.clothing[view.active], this.camera, fov, shift);
+        shift += (fit - shift) * pose.outfitFit;
+      }
+    }
+    const filmOffset = shift * this.camera.getFilmWidth();
+    if (this.camera.fov !== fov || this.camera.filmOffset !== filmOffset) {
+      this.camera.fov = fov;
+      this.camera.filmOffset = filmOffset;
+      this.camera.updateProjectionMatrix();
+    }
     this.environmentModels.updateDetail(this.camera.position, overview);
     this.worldEnvironment.updateDetail(this.camera.position);
     this.bathVisitors?.updateDetail(this.camera.position, overview);
-    this.camera.updateMatrixWorld();
     this.roomReflection?.captureIfNeeded(this.renderer, overview, this.worldEnvironment.active);
     let place: PromptPlace = "none";
     if (feedback && !overview) {

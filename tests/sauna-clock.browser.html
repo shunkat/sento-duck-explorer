@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sauna HUD style regression</title>
+<pre id="result">Running</pre>
+<script type="module">
+  import page from "../index.html?raw";
+  import { Hud } from "../src/view/hud";
+  import { createInitialState } from "../src/core/initialState";
+  import { tick } from "../src/core/tick";
+  import { SAUNA_LIMIT } from "../src/core/tuning";
+  import { EMPTY_INPUT } from "../src/core/types";
+  import { LEVEL } from "../src/level/layout";
+
+  // Open this fixture through Vite. Mount the real HUD with every shipped style.
+  const template = new DOMParser().parseFromString(page, "text/html");
+  document.head.append(...template.querySelectorAll("style"));
+  const root = document.body.appendChild(template.querySelector("#hud"));
+  const hud = new Hud(root);
+  const clock = root.querySelector('[role="timer"]');
+  const result = document.querySelector("#result");
+  const errors = [];
+  const rows = [];
+  const normal = "rgb(35, 60, 64)", urgent = "rgb(137, 56, 32)";
+
+  for (const stage of ["child", "adult"]) {
+    let state = createInitialState(LEVEL);
+    Object.assign(state.player, { stage, pos: { ...LEVEL.waypoints.saunaDoorDry }, zone: "bath", wet: "dry" });
+    state = tick(state, EMPTY_INPUT, LEVEL).state;
+    const limit = SAUNA_LIMIT[stage];
+    const full = stage === "child" ? "1:00" : "5:00";
+    function check(sample, step, label, color) {
+      hud.update(sample, LEVEL, 0);
+      const style = getComputedStyle(clock);
+      const visible = style.display !== "none";
+      const row = [stage, step, style.backgroundColor, visible];
+      rows.push(row);
+      if (style.backgroundColor !== color || visible !== (label !== null) ||
+          (visible && clock.textContent !== "サウナ 残り " + label) ||
+          getComputedStyle(root.querySelector(".hud-status")).backgroundColor !== "rgba(0, 0, 0, 0.62)") {
+        errors.push(row);
+      }
+    }
+    state.player.zone = "sauna_entry";
+    state.player.pos = { ...LEVEL.waypoints.saunaIn };
+    for (const [left, label, color] of [
+      [limit, full, normal], [11, "0:11", normal], [10 + 1e-10, "0:10", urgent],
+      [10, "0:10", urgent], [1, "0:01", urgent],
+    ]) {
+      state.sauna.elapsed = limit - left;
+      check(state, left, label, color);
+    }
+    check(tick(state, { ...EMPTY_INPUT, restart: true }, LEVEL).state, "restore", null, normal);
+    check(state, "last second", "0:01", urgent);
+    const atDoor = structuredClone(state);
+    atDoor.player.pos = { x: 12.005, z: LEVEL.waypoints.saunaIn.z };
+    const outside = tick(atDoor, { ...EMPTY_INPUT, move: { x: -1, z: 0 } }, LEVEL).state;
+    if (outside.player.zone !== "bath" || outside.sauna.elapsed !== 0) throw Error("missing sauna exit");
+    check(outside, "walked out", null, normal);
+    check(state, "last second before rest", "0:01", urgent);
+    const rest = tick(state, EMPTY_INPUT, LEVEL, 1);
+    if (!rest.events.some(event => event.kind === "saunaRest")) throw Error("missing sauna timeout");
+    check(rest.state, "timeout", null, normal);
+    state.sauna.elapsed = 0;
+    check(state, "new visit", full, normal);
+  }
+  result.textContent = JSON.stringify({ rows, errors });
+  result.dataset.status = errors.length ? "fail" : "pass";
+  if (errors.length) throw new Error(result.textContent);
+</script>

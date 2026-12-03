@@ -23,15 +23,24 @@ function walk(id: CharacterId, start: Vec2, waypoints: Vec2[], walls: AABB[], ma
   let p = start;
   const trail = [p];
   let i = 0;
+  // With a fixed waypoint and fixed walls the same position has the same next tick.
+  const nextFrom = new Map<string, Vec2>();
   for (let t = 0; t < maxTicks && i < waypoints.length; t++) {
     const target = waypoints[i]!;
     const d = sub(target, p);
     const len = Math.hypot(d.x, d.z);
     if (len < 0.05) {
       i++;
+      nextFrom.clear();
       continue;
     }
-    p = moveCircle(p, scale(d, Math.min(step, len) / len), r, walls);
+    const key = `${p.x},${p.z}`;
+    let next = nextFrom.get(key);
+    if (!next) {
+      next = moveCircle(p, scale(d, Math.min(step, len) / len), r, walls);
+      nextFrom.set(key, next);
+    }
+    p = next;
     trail.push(p);
   }
   return trail;

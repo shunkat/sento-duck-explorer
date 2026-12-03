@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { LEVEL } from "../src/level/layout";
+import { expandWorld } from "../src/view/expandedWorld";
+import { bathEntries } from "../src/view/bathInterior";
+import { bathFooting, plungeAccess } from "../src/sim/bathing";
 import { GameScene, setBodyOpacity } from "../src/view/scene";
 import { ModelLibrary } from "../src/view/models";
 import { WORLD_ENVIRONMENT_NODES } from "../src/view/worldEnvironment";
@@ -60,7 +63,7 @@ describe("world and prop integration", () => {
       ...LEVEL.duckWater.filter(b => b !== tub).map(box => ({ box, bottom: .014 })),
       ...LEVEL.fixtures.filter(f => ["plunge", "outdoorBath", "basin"].includes(f.kind)).map(f => ({
         box: { minX: f.box.minX + .12, maxX: f.box.maxX - .12, minZ: f.box.minZ + .12, maxZ: f.box.maxZ - .12 },
-        bottom: f.height + .002,
+        bottom: f.kind === "plunge" ? .555 : f.height + .002,
       })),
     ];
     expect(water).toHaveLength(expected.length);
@@ -86,6 +89,109 @@ describe("world and prop integration", () => {
     material.onBeforeCompile(shader, {} as THREE.WebGLRenderer);
     game.positionCharacters(deriveView(createInitialState(LEVEL), LEVEL), 12, new FacingTracker());
     expect(shader.uniforms.sentoWaterTime!.value).toBe(12);
+  });
+
+  it("matches walkable ground and outer walls in the enlarged shipped building", async () => {
+    const bytes = readFileSync(new URL("../public/models/sento_environment.glb", import.meta.url));
+    const loader = new GLTFLoader().register(() => ({name:"skip_image_decode", loadTexture:async()=>new THREE.Texture()}));
+    const {scene} = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,"");
+    expandWorld(scene);
+    scene.updateMatrixWorld(true);
+    const cast = (x:number,y:number,z:number,dx:number,dy:number,dz:number) => {
+      const ray = new THREE.Raycaster(new THREE.Vector3(x,y,z),new THREE.Vector3(dx,dy,dz),0,4);
+      return ray.intersectObject(scene,true)[0];
+    };
+    // Rear aisle tiles repeat at the authored density of 0.5 UV units per metre.
+    for (const z of [9.35, 10.35]) {
+      const floor = cast(8.13,.29,z,0,-1,0)!;
+      expect((floor.object as THREE.Mesh<THREE.BufferGeometry,THREE.Material>).material.name).toBe("bath_floor");
+      expect(floor.uv!.y).toBeCloseTo(1 + z*.5, 4);
+    }
+    // The baked basin bottom sits below the sloped lining. The two water
+    // bottles stand on submerged tiles at y=0, within the Duck's reach.
+    for (const p of [LEVEL.nodes.milk1,LEVEL.nodes.milk2]) {
+      expect(cast(p.x,.29,p.z,0,-1,0)!.point.y).toBeCloseTo(-.23);
+    }
+    scene.add(bathEntries(LEVEL)); scene.updateMatrixWorld(true);
+    for (const p of [LEVEL.nodes.milk1,LEVEL.nodes.milk2])
+      expect(cast(p.x,.29,p.z,0,-1,0)!.point.y).toBeCloseTo(0);
+    for (const p of [{x:8,z:10},{x:15.1,z:14.5},{x:3,z:8.5},{x:9,z:7}]) {
+      const hit = cast(p.x,.29,p.z,0,-1,0);
+      expect(hit,JSON.stringify(p)).toBeDefined();
+      expect(Math.abs(hit!.point.y - bathFooting(LEVEL,p).ground),JSON.stringify(p)).toBeLessThan(.075);
+    }
+    const tub = LEVEL.duckWater[0]!;
+    const edging = cast((tub.minX+tub.maxX)/2,.0005,tub.minZ-.2,0,0,1)!;
+    expect((edging.object as THREE.Mesh<THREE.BufferGeometry,THREE.Material>).material.name).toBe("ceramic_cream");
+    expect(edging.uv!.y).toBeCloseTo(1-edging.point.y,5);
+    // The original decorative lip and the fallback edging meet the sloped
+    // lining. Check both surfaces where shoes cross from one to the other.
+    const {internal} = setup();
+    internal.scene.updateMatrixWorld(true);
+    const fallbackTiles = ["environment_fallback","bath_entries"].map(name => internal.scene.getObjectByName(name)!);
+    for (const x of [tub.minX+.45,(tub.minX+tub.maxX)/2,tub.maxX-.45]) {
+      for (const offset of [-.12,-.02,0,.01,.025,.04,.08]) {
+        const p = {x,z:tub.minZ+offset};
+        const ray = new THREE.Raycaster(new THREE.Vector3(x,.29,p.z),new THREE.Vector3(0,-1,0));
+        const ground = bathFooting(LEVEL,p).ground;
+        for (const tiles of [[scene],fallbackTiles]) {
+          const tile = ray.intersectObjects(tiles,true)[0];
+          expect(tile,JSON.stringify(p)).toBeDefined();
+          expect(Math.abs(tile!.point.y-ground),JSON.stringify(p)).toBeLessThan(.004);
+        }
+      }
+    }
+    for (const dx of [-1,1]) for (const dz of [-1,1]) {
+      for (const inset of [.10,.17,.27]) {
+        const p = { x: (dx > 0 ? tub.minX : tub.maxX) + dx*inset,
+          z: (dz > 0 ? tub.minZ : tub.maxZ) + dz*inset };
+        const hit = cast(p.x,.025,p.z,0,-1,0);
+        expect(hit,JSON.stringify(p)).toBeDefined();
+        expect(Math.abs(hit!.point.y - bathFooting(LEVEL,p).ground),JSON.stringify(p)).toBeLessThan(.009);
+      }
+    }
+    const ramp = plungeAccess(LEVEL);
+    for (let i = 0; i <= 32; i++) {
+      const p = { x: (ramp.left + ramp.right)/2, z: ramp.inside + (ramp.outside - ramp.inside)*i/32 };
+      const floor = cast(p.x, 1, p.z, 0, -1, 0);
+      expect(floor, `plunge entry at ${p.z}`).toBeDefined();
+      expect(Math.abs(floor!.point.y - bathFooting(LEVEL, p).ground), String(p.z)).toBeLessThan(.008);
+    }
+    for (const [x,y,z,zone] of [[8,.7,10,"bath"],[15,.45,14.5,"open_air"]] as const) {
+      const boundary = LEVEL.zones.find(item=>item.id===zone)!.box.maxZ;
+      const hit = cast(x,y,z,0,0,1);
+      expect(hit,zone).toBeDefined();
+      expect(Math.abs(hit!.point.z-boundary),zone).toBeLessThan(.21);
+    }
+  });
+
+  it("limits normal steam to the wet rooms and draws a single discoverable light on the selected bottle", () => {
+    const {game,internal} = setup();
+    const s = createInitialState(LEVEL);
+    const glimmer = internal.scene.getObjectByName("milk_glimmer") as THREE.Mesh<THREE.OctahedronGeometry,THREE.MeshBasicMaterial>;
+    const render = () => game.render(deriveView(s,LEVEL), {eye:{x:6,y:1,z:7},target:{x:3,y:.5,z:8}}, false);
+    render();
+    expect(internal.scene.fog).toBeInstanceOf(THREE.Fog);
+    const steam = internal.scene.fog as THREE.Fog;
+    expect(steam.near).toBeGreaterThan(1);
+    expect(steam.far).toBeLessThan(16);
+    const plumes = internal.scene.getObjectByName("rising_steam") as THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;
+    expect(plumes.visible).toBe(true);
+    expect(plumes.material).toMatchObject({depthTest:true,depthWrite:false});
+    game.positionCharacters(deriveView(s,LEVEL),1.25,new FacingTracker());
+    expect(plumes.material.uniforms.seconds!.value).toBe(1.25);
+    expect(glimmer.visible).toBe(false);
+    s.sauna.beacon="milk3"; render();
+    expect(internal.scene.getObjectsByProperty("name","milk_glimmer")).toHaveLength(1);
+    expect(glimmer.visible).toBe(true);
+    expect(glimmer.position.x).toBe(LEVEL.nodes.milk3.x);
+    expect(glimmer.position.z).toBe(LEVEL.nodes.milk3.z);
+    expect(glimmer.material).toMatchObject({fog:false,depthTest:false});
+    expect((glimmer.children[0] as THREE.Mesh).material).toMatchObject({blending:THREE.AdditiveBlending,depthTest:false});
+    s.milk.milk3="collected"; s.sauna.beacon=null; s.player.zone="changing"; render();
+    expect(glimmer.visible).toBe(false);
+    expect(plumes.visible).toBe(false);
+    expect(internal.scene.fog).toBeNull();
   });
 
   it("waits for the complete LOD bank, then hides all old environment batches while retaining independent displays", async () => {

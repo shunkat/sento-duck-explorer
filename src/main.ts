@@ -2,6 +2,7 @@
 import { interactTarget } from "./core/actions";
 import { createInitialState } from "./core/initialState";
 import { checkInvariants } from "./core/invariants";
+import { DT } from "./core/tuning";
 import type { CharacterId, CheckpointId, GameState } from "./core/types";
 import { ControlSettings } from "./input/controlSettings";
 import { attachKeyboard, KeyboardState } from "./input/keyboard";
@@ -20,7 +21,7 @@ import { loading } from "./view/loading";
 import { CHARACTER_MODEL_URLS, ITEM_MODEL_URLS, ENVIRONMENT_MODEL_URLS } from "./view/modelEntry";
 import { pixelRatioCap } from "./view/renderQuality";
 import { GameScene } from "./view/scene";
-import { CHECKPOINT_VIEW_YAW, cameraRelativeMove, FacingTracker, ORBIT_KEY_RATE, obstaclesFor } from "./view/shoulder";
+import { bathFramingWeight, CHECKPOINT_VIEW_YAW, cameraRelativeMove, FacingTracker, ORBIT_KEY_RATE, obstaclesFor } from "./view/shoulder";
 import { TouchUi } from "./view/touchUi";
 const app = document.getElementById("app")!;
 const hudRoot = document.getElementById("hud")!;
@@ -38,6 +39,7 @@ const life = new Lifecycle();
 let state: GameState = createInitialState(LEVEL);
 let accumulator = 0;
 let last = performance.now();
+let sceneSeconds = 0;
 // Look: mouse (optional Pointer Lock, drag fallback) and touch (independent finger).
 const lookSink = {
   orbit: (d: number) => camera.orbit(d),
@@ -315,7 +317,9 @@ function frame(nowMs: number): void {
   }
   camera.orbit(kb.orbit() * ORBIT_KEY_RATE * controls.values.sensitivity * dt);
   if (kb.takeRecenter()) camera.recenter(facing.yaw());
+  let actionSeconds: number | undefined;
   if (state.outcome.kind === "cleared") {
+    sceneSeconds += Math.max(0, frameSeconds);
     // The core ignores input once cleared; the restart press starts a new game from the view layer.
     if (kb.takeRestart()) {
       state = createInitialState(LEVEL);
@@ -325,6 +329,10 @@ function frame(nowMs: number): void {
     accumulator = 0;
   } else {
     const r = advance(state, accumulator, frameSeconds, takeFrame, LEVEL);
+    // The pose clock follows simulated ticks plus the fraction between them.
+    // Time discarded by the step budget still counts toward a sauna visit.
+    actionSeconds = r.ticks * DT;
+    sceneSeconds += Math.max(0, actionSeconds + r.accumulator - accumulator);
     state = r.state;
     accumulator = r.accumulator;
     hud.onEvents(r.events, now);
@@ -332,9 +340,12 @@ function frame(nowMs: number): void {
     if (loaded?.kind === "restored") {
       viewAlong(loaded.id);
       clearInputs();
+    } else if (r.events.some(e => e.kind === "saunaRest")) {
+      scene.resetPresentation();
+      clearInputs();
     }
     // Growth keeps the facing and the view angles; the camera blends to the new stage's profile.
-    if (r.events.some((e) => e.kind === "grew")) scene.growthCue(now, state.player.pos);
+    if (r.events.some((e) => e.kind === "grew")) scene.growthCue(sceneSeconds, state.player.pos);
   }
   if (state.outcome.kind !== lastOutcome) {
     lastOutcome = state.outcome.kind;
@@ -343,14 +354,15 @@ function frame(nowMs: number): void {
   }
   touchUi.syncRun();
   if (import.meta.env.DEV) hud.setDevWarnings(checkInvariants(state));
-  renderFrame(now, dt);
+  renderFrame(now, dt, actionSeconds);
 }
-function renderFrame(now: number, dt: number): void {
+function renderFrame(now: number, dt: number, actionSeconds?: number): void {
   const view = deriveView(state, LEVEL);
   facing.update(view);
-  const focus = scene.positionCharacters(view, now, facing);
+  const focus = scene.positionCharacters(view, sceneSeconds, facing, actionSeconds);
   const obstacles = obstaclesFor(LEVEL, state.doors);
-  const pose = camera.update(view.active, focus, dt, obstacles);
+  const bathWeight = view.active === "duck" ? undefined : bathFramingWeight(LEVEL, focus);
+  const pose = camera.update(view.active, focus, dt, obstacles, bathWeight);
   const target = interactTarget(state, LEVEL);
   const shown = target ? { ...target, label: touchMode || target.available === false ? target.label : `Eキーで${target.label}` } : null;
   const place = scene.render(view, pose, false, { target: shown, enabled: help.enabled, margin: touchMode ? MARGIN.touch : MARGIN.desktop });

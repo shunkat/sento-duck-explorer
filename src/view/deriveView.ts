@@ -1,6 +1,10 @@
 // Pure state → view model. The renderer only applies this, so what is drawn
 // (one body for the current stage, the bottles, doors, the guardian) is
 // testable without WebGL. Growth and exit (2026-11-21).
+import { bathFooting } from "../sim/bathing";
+import { wallsFor } from "../sim/movement";
+import type { AABB } from "../sim/geometry";
+import { WIPE_TICKS } from "../core/tuning";
 import { CHARACTER_NAME } from "../core/text";
 import { MILK_IDS, type CharacterId, type GameState, type HighDoorId, type MilkId } from "../core/types";
 import { CHARACTER_RADIUS, type Level } from "../level/layout";
@@ -32,7 +36,13 @@ export interface View {
   milk: Record<MilkId, { pos: Vec3; visible: boolean }>;
   exitItems: { shoeKey: { pos: Vec3; visible: boolean } };
   doorsOpen: Record<HighDoorId, boolean>;
+  footWalls: readonly AABB[];
   guardian: Vec3;
+  beacon: MilkId | null;
+  steam: boolean;
+  waterDepth: number;
+  grade: number;
+  wipe: number;
   active: CharacterId;
   /** Point the camera looks at. */
   focus: Vec3;
@@ -72,11 +82,19 @@ export function deriveView(s: GameState, level: Level): View {
     milk[id] = { pos: { x: n.x, y: 0, z: n.z }, visible: s.milk[id] === "available" };
   }
   const a = characters[s.player.stage];
+  const footing = bathFooting(level, s.player.pos);
+  if (s.player.stage !== "duck") a.pos.y += footing.ground;
   return {
     characters,
+    beacon: s.sauna.beacon,
+    steam: ["bath","bathwater","kids_pool","narrow_hole","kids_room","kids_passage","splash","sauna_entry","sauna_crowd","open_air"].includes(s.player.zone),
+    wipe: s.wipeTicks > 0 ? (WIPE_TICKS - s.wipeTicks + 1) / WIPE_TICKS : 0,
+    waterDepth: footing.depth,
+    grade: footing.grade,
     milk,
     exitItems: { shoeKey: { pos: { ...level.exitItems.shoeKey, y: 1.5 }, visible: s.belongings.shoeKey === "garden" } },
     doorsOpen: { kidsGate: s.doors.kidsGate === "open", frontExit: s.doors.frontExit === "open" },
+    footWalls: wallsFor(level,s.doors),
     guardian: { x: s.guardian.pos.x, y: BODY_HEIGHT.adult / 2, z: s.guardian.pos.z },
     active: s.player.stage,
     focus: { x: a.pos.x, y: a.pos.y, z: a.pos.z },

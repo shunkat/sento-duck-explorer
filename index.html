@@ -193,7 +193,15 @@
         .hud-overlay .speech { font-size: 15px; }
         .hud-big-button { margin-top: 8px; }
       }
-    </style>
+    .sauna-clock { position:absolute; top:max(3.6rem,8%); left:.7rem; display:flex; align-items:center; gap:.5rem; padding:.35rem .65rem; color:#fff9e7; border-radius:.4rem; font-variant-numeric:tabular-nums }
+    .sauna-clock[hidden] { display:none }
+    #hud > .sauna-clock { background:#233c40 }
+    #hud > .sauna-clock[data-urgent="true"] { background:#893820 }
+    .sauna-glass { width:1.45rem; height:2.15rem; display:block; position:relative; background:#dfebed; clip-path:polygon(0 0,100% 0,94% 19%,57% 50%,94% 81%,100% 100%,0 100%,6% 81%,43% 50%,6% 19%) }
+    .sauna-glass::before,.sauna-glass::after { content:""; position:absolute; left:0; right:0; background:#d08c28 }
+    .sauna-glass::before { bottom:50%; height:calc(46% * var(--remaining)) }
+    .sauna-glass::after { bottom:3%; height:calc(46% * (1 - var(--remaining))) }
+  </style>
   </head>
   <body>
     <div id="loading" aria-label="銭湯探検を準備中">

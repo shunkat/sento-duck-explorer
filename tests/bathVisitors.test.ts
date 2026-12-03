@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Vec2 } from "../src/core/types";
 import * as THREE from "three";
+import { wallsFor, stepWalk } from "../src/sim/movement";
 import { segmentBlocked } from "../src/core/actions";
 import { CHARACTER_RADIUS, LEVEL } from "../src/level/layout";
 import { box, circleOverlapsBox, distance } from "../src/sim/geometry";
@@ -38,14 +39,26 @@ function segmentDistance(p: Vec2, a: Vec2, b: Vec2): number {
 }
 
 describe("bath visitors", () => {
-  it("places four human visitors on clear bath floor, away from water and fixed obstacles", () => {
+  it("places the bathing visitor on the tub bottom and the three dry visitors on clear floor", () => {
     expect(BATH_VISITORS).toHaveLength(4);
     expect(new Set(BATH_VISITORS.map((v) => v.id)).size).toBe(4);
     for (const visitor of BATH_VISITORS) {
-      expect(zoneAt(LEVEL, visitor.pos)).toBe("bath");
-      expect(inBathWater(LEVEL, visitor.pos)).toBe(false);
+      expect(zoneAt(LEVEL, visitor.pos)).toBe(visitor.id === "tub" ? "bathwater" : "bath");
+      expect(inBathWater(LEVEL, visitor.pos)).toBe(visitor.id === "tub");
       expect(LEVEL.walls.some((w) => circleOverlapsBox(visitor.pos, CHARACTER_RADIUS.adult, w))).toBe(false);
-      expect(LEVEL.duckWater.some((w) => circleOverlapsBox(visitor.pos, CHARACTER_RADIUS.adult, w))).toBe(false);
+      expect(LEVEL.duckWater.some((w) => circleOverlapsBox(visitor.pos, CHARACTER_RADIUS.adult, w))).toBe(visitor.id === "tub");
+    }
+  });
+
+  it("stops a human at each stationary visitor without blocking the surrounding route", () => {
+    const walls = wallsFor(LEVEL,{kidsGate:"open",frontExit:"open"});
+    for (const {id,pos} of BATH_VISITORS) {
+      const side = id === "pool" ? 1 : -1;
+      let p: Vec2 = {x:pos.x+.95*side,z:pos.z};
+      for (let i=0;i<50;i++) p = stepWalk("child",p,{x:-side,z:0},false,walls);
+      const gap = (p.x-pos.x)*side;
+      expect(gap,id).toBeGreaterThan(CHARACTER_RADIUS.child+.14);
+      expect(gap,id).toBeLessThan(.68);
     }
   });
 
@@ -85,7 +98,12 @@ describe("bath visitors", () => {
     const pivot = observer.getObjectByName("reaction")!;
     const growth = LEVEL.waypoints.milk1Swim;
     const toward = new THREE.Vector3(growth.x - observer.position.x, 0, growth.z - observer.position.z).normalize();
+    const atRest = observer.rotation.y;
     visitors.onGrowth(growth, 2);
+    visitors.update(2);
+    expect(observer.rotation.y).toBe(atRest);
+    visitors.update(2 + 1 / 60);
+    expect(Math.abs(observer.rotation.y - atRest)).toBeLessThan(.06);
     visitors.update(2);
     root.updateMatrixWorld(true);
     const beforeHead = pivot.localToWorld(new THREE.Vector3(0, 1.5, 0));

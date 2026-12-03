@@ -1,5 +1,7 @@
 // Compact contextual HUD. General controls live in the settings dialog;
 // facility guidance belongs to the world posters.
+import { isSauna } from "../sim/zones";
+import { SAUNA_LIMIT } from "../core/tuning";
 import { nearbyHints } from "../core/guide";
 import { CHECKPOINT_NAME, MSG, VIOLATION_TEXT } from "../core/text";
 import type { GameEvent, GameState } from "../core/types";
@@ -59,6 +61,8 @@ export function toastFor(e: GameEvent): string | null {
   if (e.kind === "shoeKeyCollected") return "自分の下足箱の鍵を見つけた！ 玄関で靴を履こう";
   if (e.kind === "shoesWorn") return "靴を履いた！ 玄関の戸から外へ出よう";
   if (e.kind === "restored") return `「${CHECKPOINT_NAME[e.id]}」から再開しました`;
+  if (e.kind === "saunaRest") return "砂が落ちきりました。サウナを出て、ひと休み。";
+  if (e.kind === "clarity") return "頭がすっきり。牛乳色の光がひとつ見える！";
   if (e.kind === "guardianJoined") return "大人がいっしょにサウナへ来てくれます";
   if (e.kind === "milkCollected") return `牛乳を飲んだ！ 成長まで ${e.collected}/${e.required}本`;
   if (e.kind === "doorOpened") return e.id === "frontExit" ? "玄関の戸が開きました" : "休憩所の戸が開きました";
@@ -67,6 +71,8 @@ export function toastFor(e: GameEvent): string | null {
 
 export class Hud {
   private status: HTMLElement;
+  private hourglass: HTMLElement;
+  private remaining: HTMLElement;
   private hints: HTMLElement;
   private toast: HTMLElement;
   private overlay: HTMLElement;
@@ -92,6 +98,11 @@ export class Hud {
     this.settings = settings;
     root.innerHTML = "";
     this.status = el("div", "hud-status", root);
+    this.hourglass = el("div", "sauna-clock", root);
+    this.hourglass.setAttribute("role", "timer");
+    this.hourglass.hidden = true;
+    el("span", "sauna-glass", this.hourglass).setAttribute("aria-hidden", "true");
+    this.remaining = el("span", "sauna-seconds", this.hourglass);
     this.hints = el("div", "hud-hints", root);
     this.toast = el("div", "hud-toast", root);
     this.toast.setAttribute("role", "status");
@@ -273,6 +284,18 @@ export class Hud {
   }
 
   update(s: GameState, level: Level, now: number): void {
+    const stage = s.player.stage;
+    const clockWasVisible = !this.hourglass.hidden;
+    this.hourglass.hidden = stage === "duck" || !isSauna(s.player.zone) || s.outcome.kind !== "playing";
+    if (!this.hourglass.hidden && stage !== "duck") {
+      const left = Math.max(0, SAUNA_LIMIT[stage] - s.sauna.elapsed);
+      const secs = Math.ceil(left - 1e-8);
+      this.hourglass.style.setProperty("--remaining", String(left / SAUNA_LIMIT[stage]));
+      this.hourglass.setAttribute("data-urgent", String(secs <= 10));
+      this.remaining.textContent = `サウナ 残り ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+    } else if (clockWasVisible) {
+      this.hourglass.setAttribute("data-urgent", "false");
+    }
     this.status.textContent = statusLines(s).join(" · ");
     this.checkpointRestart.textContent = `直前の再開地点に戻る（${CHECKPOINT_NAME[s.lastCheckpoint]}）`;
     const showHelp = this.settings.enabled && !this.settingsOpen && s.outcome.kind === "playing" && !this.opts.isTouch?.();

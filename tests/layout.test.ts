@@ -103,15 +103,15 @@ describe("realistic layout: water, fixtures and collision agree", () => {
     }
   });
 
-  it("the trough is joined to the tub and to the hole, along the rear wall (growth route, 2026-11-21)", () => {
+  it("the joined trough and tub leave a two-meter walkable rear aisle", () => {
     const [tub, trough, , hole] = water;
     expect(trough!.maxX).toBeGreaterThan(tub!.minX); // overlaps the tub: Duck swims from the tub into it
     expect(trough!.minZ).toBeGreaterThanOrEqual(tub!.minZ);
     expect(trough!.minX).toBeLessThanOrEqual(hole!.maxX);
     expect(trough!.maxZ - trough!.minZ).toBeCloseTo(hole!.maxZ - hole!.minZ, 9);
     expect(trough!.maxZ).toBeLessThan(zone("bath").maxZ);
-    expect(zone("bath").maxZ - trough!.maxZ).toBeLessThan(0.5);
-    expect(zone("bath").maxZ - tub!.maxZ).toBeLessThan(0.3);
+    expect(zone("bath").maxZ - trough!.maxZ).toBeCloseTo(2.3, 8);
+    expect(zone("bath").maxZ - tub!.maxZ).toBeCloseTo(2.2, 8);
     expect(zone("bath").maxX - tub!.maxX).toBeGreaterThanOrEqual(2 * CHARACTER_RADIUS.adult + 0.3);
   });
 

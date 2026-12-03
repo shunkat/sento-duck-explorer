@@ -25,7 +25,8 @@ describe("E target selection is one list for hint, target and action", () => {
     const target = interactTarget(s, LEVEL)!;
     expect(target).toMatchObject({ kind: "milk", id: "milk2", available: false });
     expect(target.label).toContain("先に");
-    expect(target.label).toContain("小さな穴");
+    expect(target.label).toContain("1本目");
+    expect(target.label).not.toMatch(/小さな穴|水路|座標/);
     const result = tick(s, { ...EMPTY_INPUT, interact: true }, LEVEL);
     expect(result.state.milk).toEqual(s.milk);
     expect(result.events).toContainEqual({ kind: "rejected", reason: target.label });

@@ -10,7 +10,7 @@ export function zoneOf(level: Level, p: Vec2): ZoneId {
 
 /** Strip stored snapshots so a snapshot never nests other snapshots. */
 export function toCore(state: GameState | CoreState): CoreState {
-  const { checkpoints: _ignored, ...core } = state as GameState;
+  const { checkpoints: _ignored, wipeTicks: _stroke, ...core } = state as GameState;
   return structuredClone(core);
 }
 
@@ -33,6 +33,7 @@ export function createInitialState(level: Level): GameState {
     outcome: { kind: "playing" },
     lastCheckpoint: "start",
     tickCount: 0,
+    sauna: { elapsed: 0, warmed: false, beacon: null },
   };
-  return { ...core, checkpoints: { start: toCore(core) } };
+  return { ...core, wipeTicks: 0, checkpoints: { start: toCore(core) } };
 }

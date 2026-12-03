@@ -1,6 +1,7 @@
 // Authored world-space environment. These nodes own visibility; no runtime
 // normalization or layout inference may move the architectural geometry.
 import * as THREE from "three";
+import { expandWorld } from "./expandedWorld";
 import type { ModelLibrary } from "./models";
 import { BackgroundNpcs, NPC_LOD_IDS } from "./backgroundNpcs";
 
@@ -114,6 +115,7 @@ export class WorldEnvironment {
       console.warn("World environment failed its named-part/geometry contract; keeping the current display.");
       return;
     }
+    expandWorld(root);
     this.current?.root.removeFromParent();
     root.name = WORLD_ENVIRONMENT_ID;
     this.parent.add(root);
@@ -139,6 +141,8 @@ export class WorldEnvironment {
     p.sauna_door.visible = doorLocked;
     this.current.npcs.update(this.eye, overview);
   }
+
+  animate(seconds: number): void { this.current?.npcs.animate(seconds); }
 
   updateDetail(eye: THREE.Vector3): void {
     this.eye.copy(eye);

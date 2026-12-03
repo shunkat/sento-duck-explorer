@@ -33,9 +33,9 @@ export function childAsksGuardian(sim: Sim): void {
 
 // Each alternating gap fits Child; the bottles never grow Adult behind these rows.
 export const SAUNA_CROWD_ROUTE = [
-  W.saunaIn, { x: 13.6, z: 1.9 }, { x: 14.95, z: 1.9 },
-  { x: 14.95, z: 0.8 }, { x: 16.4, z: 0.8 }, { x: 16.4, z: 2.9 },
-  { x: 17.9, z: 2.9 }, W.saunaMilkStand,
+  W.saunaIn, { x: 13.6, z: 1.9 }, { x: 15.13, z: 1.9 },
+  { x: 15.13, z: 0.8 }, { x: 16.53, z: 0.8 }, { x: 16.53, z: 2.9 },
+  { x: 17.9, z: 2.9 }, { x: 17.9, z: .64 }, W.saunaMilkStand,
 ];
 export function childDrinksSaunaMilk(sim: Sim): void {
   sim.press("interact"); // dry before entering
@@ -49,11 +49,11 @@ export function childDrinksSaunaMilk(sim: Sim): void {
 export function saunaToOpenAir(sim: Sim): void {
   sim.walk([...SAUNA_CROWD_ROUTE].reverse());
   sim.walk([W.saunaDoorDry, W.bathMid, W.tubNorth, W.eastAisle, W.openAirDoorBath, W.openAirIn,
-    { x: 18.8, z: 7.2 }, W.openAirMilkStand]);
+    { x: 18.8, z: 7.2 }, { x: 18.8, z: W.openAirMilkStand.z }, W.openAirMilkStand]);
 }
 
 export function openAirToBath(sim: Sim): void {
-  sim.walk([{ x: 18.8, z: 7.2 }, W.openAirIn, W.openAirDoorBath, W.eastAisle, W.tubNorth, W.bathMid, { x: 3.1, z: 2.3 }, W.gateOut]);
+  sim.walk([{ x: 18.8, z: sim.pos().z }, { x: 18.8, z: 7.2 }, W.openAirIn, W.openAirDoorBath, W.eastAisle, W.tubNorth, W.bathMid, { x: 3.1, z: 2.3 }, W.gateOut]);
 }
 
 /** Child crosses the sauna crowd both ways, then grows at the open-air bath. */

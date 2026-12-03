@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+import { hallZ } from "../level/expansion";
 import type { Level } from "../level/layout";
 import { containsPoint, type AABB } from "../sim/geometry";
 import type { View } from "./deriveView";
 
 /** The first finished area: the main bath and the adjacent washing row. */
-export const BATH_FINISH_BOUNDS: AABB = { minX: 4.0, minZ: -.25, maxX: 12.25, maxZ: 9.25 };
+export const BATH_FINISH_BOUNDS: AABB = { minX: 4.0, minZ: -.25, maxX: 12.25, maxZ: hallZ(9.25) };
 
 // Three's initializer allocates four shared LTC lookup textures each time it is
 // called. Keep them for the renderer lifetime, not one set per BathLighting.
@@ -74,7 +75,7 @@ export class BathLighting {
     this.root.name = "sento_bath_lighting";
     this.fixtures.name = "bath_ceiling_lights";
     this.contacts.name = "bath_contact_shading";
-    this.water = [...level.duckWater, ...level.zones.filter(z => z.id === "pond").map(z => z.box)];
+    this.water = [...level.duckWater, ...level.fixtures.filter(f => f.kind === "plunge").map(f => f.box), ...level.zones.filter(z => z.id === "pond").map(z => z.box)];
     this.root.add(this.fixtures, this.contacts);
     // A flush frosted clerestory on the solid east-wall band, above the passage.
     const window = new THREE.Mesh(this.geometry, this.windowMaterial);
@@ -127,7 +128,7 @@ export class BathLighting {
   }
 
   private onDryFloor(x: number, z: number, radius: number): boolean {
-    if (!containsPoint(BATH_FINISH_BOUNDS, { x, z }) || x >= 11.9 || z <= .1 || z >= 8.9) return false;
+    if (!containsPoint(BATH_FINISH_BOUNDS, { x, z }) || x >= 11.9 || z <= .1 || z >= hallZ(8.9)) return false;
     // Hide before a patch reaches a pool edge; it must never float over water.
     return !this.water.some(b => x + radius > b.minX && x - radius < b.maxX &&
       z + radius > b.minZ && z - radius < b.maxZ);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { bindActivity, type ActivityId } from "./npcActivity";
 import type { ModelLibrary } from "./models";
 
 export const NPC_LOD_IDS = ["npc_staff_lod_far", "npc_seated_lod_far", "npc_bath_standing_lod_far", "npc_bath_tattooed_lod_far"] as const;
@@ -8,6 +9,10 @@ export const NPC_SLOTS = [
   ["1", "npc_seated_lod_far"], ["2", "npc_bath_tattooed_lod_far"],
   ["3", "npc_seated_lod_far"], ["4", "npc_seated_lod_far"], ["5", "npc_seated_lod_far"],
 ] as const;
+
+const SLOT_ACTIVITIES: Record<typeof NPC_SLOTS[number][0], ActivityId> = {
+  staff: "staff", "0": "seat0", "1": "seat1", "2": "stretch", "3": "seat3", "4": "seat4", "5": "seat5",
+};
 
 function finiteBounds(root: THREE.Object3D): THREE.Box3 | null {
   root.updateMatrixWorld(true);
@@ -28,6 +33,7 @@ function finiteBounds(root: THREE.Object3D): THREE.Box3 | null {
 
 /** Each far mesh inherits the exact placed near model's frame, never its own fit. */
 export class BackgroundNpcs {
+  private motions: ReturnType<typeof bindActivity>[] = [];
   private constructor(private slots: { high: THREE.Object3D; far: THREE.Object3D; center: THREE.Vector3 }[]) {}
 
   static create(world: THREE.Object3D, lib: ModelLibrary): BackgroundNpcs | null {
@@ -51,8 +57,18 @@ export class BackgroundNpcs {
       slots.push({ high, far, center });
     }
     // Only mutate the candidate world after every slot/source passed the check.
-    for (const { high, far } of slots) high.parent!.add(far);
-    return new BackgroundNpcs(slots);
+    const npcs = new BackgroundNpcs(slots);
+    slots.forEach(({high,far},i) => {
+      high.parent!.add(far);
+      const role = SLOT_ACTIVITIES[NPC_SLOTS[i]![0]];
+      npcs.motions.push(bindActivity(high,role), bindActivity(far,role));
+    });
+    npcs.animate(0);
+    return npcs;
+  }
+
+  animate(seconds: number): void {
+    for (const motion of this.motions) motion(seconds);
   }
 
   update(eye: THREE.Vector3, overview: boolean): void {

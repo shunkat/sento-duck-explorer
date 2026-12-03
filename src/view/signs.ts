@@ -4,7 +4,7 @@ import * as THREE from "three";
 import type { Level } from "../level/layout";
 import type { Vec3 } from "./deriveView";
 
-type Pictogram = "towel" | "walk" | "quiet" | "clothes" | "route" | "none";
+type Pictogram = "towel" | "walk" | "quiet" | "clothes" | "route" | "milk" | "none";
 export interface SentoSign {
   id: string;
   title: string;
@@ -36,7 +36,7 @@ export function sentoSigns(level: Level): SentoSign[] {
     { id: "dry-before-sauna", title: "サウナに入る前に", lines: ["からだを拭きましょう", "この銭湯では", "子どもは大人と一緒に"], icon: "towel",
       position: { x: sauna.minX - .025, y: 1.55, z: sauna.maxZ + .52 }, yaw: -Math.PI / 2,
       width: .72, height: .92, color: "#236c78" },
-    { id: "sauna-manners", title: "サウナのお約束", lines: ["静かに・押さずに", "牛乳はすき間を通った奥", "具合が悪いときは", "周りに知らせてください"], icon: "quiet",
+    { id: "sauna-manners", title: "サウナのお約束", lines: ["静かに・押さずに", "具合が悪いときは", "周りに知らせてください"], icon: "quiet",
       position: { x: sauna.maxX + 1, y: 1.55, z: .125 }, yaw: 0,
       width: .8, height: .92, color: "#815339" },
     { id: "walk-in-bath", title: "すべりやすい床", lines: ["走らず", "ゆっくり歩こう"], icon: "walk",
@@ -44,9 +44,9 @@ export function sentoSigns(level: Level): SentoSign[] {
       width: .72, height: .86, color: "#9a5a20" },
     { id: "towel-out-of-water", title: "みんなのお湯", lines: ["タオルは", "湯船の外へ"], icon: "towel",
       // East of the Fuji mural, which occupies x=5.275..9.925 on the rear wall.
-      position: { x: tub.maxX - .1, y: 1.55, z: 8.875 }, yaw: Math.PI,
+      position: { x: tub.maxX - .1, y: 1.55, z: level.zones.find(z => z.id === "bath")!.box.maxZ - .125 }, yaw: Math.PI,
       width: .72, height: .92, color: "#236c78" },
-    { id: "dress-before-reception", title: "受付へ出る前に", lines: ["お着替えを", "お忘れなく"], icon: "clothes",
+    { id: "dress-before-reception", title: "脱衣所出口", lines: ["お着替えを済ませて", "お通りください"], icon: "clothes",
       position: { x: screen.maxX + .025, y: 1.55, z: -3.65 }, yaw: Math.PI / 2,
       width: .76, height: .92, color: "#815339" },
     // Small architectural plaques beside the noren: wayfinding, not floating labels.
@@ -56,22 +56,19 @@ export function sentoSigns(level: Level): SentoSign[] {
     { id: "womens-bath", title: "女 湯", lines: [], icon: "none",
       position: { x: women.maxX + .025, y: 1.75, z: women.minZ - .5 }, yaw: Math.PI / 2,
       width: .7, height: .24, color: "#9b3a4a" },
-    { id: "duck-milk-route", title: "アヒルの牛乳", lines: ["水路の小さな穴へ", "青いびんは 1 → 2"], icon: "route",
-      position: { x: 4.0, y: .75, z: 8.875 }, yaw: Math.PI,
-      width: .68, height: .88, color: "#286c9d" },
-    { id: "pool-milk-order", title: "青い牛乳 2", lines: ["先に小さな穴の 1", "2本で子どもに育つ"], icon: "route",
-      position: { x: 2.275, y: .65, z: 7.6 }, yaw: -Math.PI / 2,
-      width: .68, height: .8, color: "#286c9d" },
-    { id: "child-passage-route", title: "子どもの通り道", lines: ["育ったら左のせまい道へ", "大人に声をかけよう"], icon: "route",
+    { id: "milk-bath-ad", title: "湯あがり牛乳", lines: ["サウナのあとに水風呂を", "冴えた目には、湯けむりに", "次の一本がきらり。"], icon: "milk",
+      position: { x: sauna.minX - .025, y: 1.45, z: sauna.minZ - .49 }, yaw: -Math.PI / 2,
+      width: .78, height: .96, color: "#397561" },
+    { id: "dairy-ad", title: "朝しぼり牛乳", lines: ["水音のむこうに", "ひんやり白いごほうび。"], icon: "milk",
       position: { x: 1.45, y: .65, z: 6.725 }, yaw: 0,
-      width: .78, height: .8, color: "#c36b2d" },
-    { id: "garden-key-route", title: "お帰りの方へ", lines: ["池のほとりのフックへ", "自分の下足箱の鍵を", "お忘れなく"], icon: "route", mount: "post",
+      width: .78, height: .8, color: "#397561" },
+    { id: "garden-key-route", title: "庭の休憩処", lines: ["お帰りの際は", "下足札をお忘れなく"], icon: "route", mount: "post",
       position: { x: 19.65, y: 1.3, z: 9.2 }, yaw: -Math.PI / 2,
       width: .76, height: .92, color: "#815339" },
-    { id: "personal-shoe-key", title: "自分の下足箱の鍵", lines: ["高いフックから取って", "玄関で靴を履こう"], icon: "route", mount: "post",
+    { id: "personal-shoe-key", title: "下足札掛け", lines: ["ご自分の札を", "お持ちください"], icon: "route", mount: "post",
       position: { x: level.exitItems.shoeKey.x + .105, y: .95, z: level.exitItems.shoeKey.z }, yaw: -Math.PI / 2,
       width: .76, height: .82, color: "#815339" },
-    { id: "shoe-locker", title: "自分の下足箱", lines: ["鍵を使って", "靴を履きましょう"], icon: "walk",
+    { id: "shoe-locker", title: "下足箱", lines: ["お履き物の", "お取り違えにご注意を"], icon: "walk",
       position: { x: level.exitItems.shoeLocker.x, y: 1.6, z: -8.875 }, yaw: 0,
       width: .72, height: .92, color: "#815339" },
   ];
@@ -107,6 +104,11 @@ function drawPictogram(ctx: CanvasRenderingContext2D, icon: Pictogram, color: st
     ctx.fillRect(319, 157, 48, 57);
     ctx.fillStyle = "#fff9e9";
     ctx.fillRect(235, 157, 42, 24);
+  } else if (icon === "milk") {
+    ctx.fillRect(235, 139, 42, 46);
+    ctx.fillRect(212, 182, 88, 104);
+    ctx.fillStyle = "#fff9e9";
+    ctx.fillRect(217, 217, 78, 35);
   } else if (icon === "route") {
     ctx.fillRect(164, 207, 154, 28);
     ctx.fillRect(288, 177, 30, 88);
@@ -138,7 +140,7 @@ function signTexture(sign: SentoSign): THREE.CanvasTexture {
     });
     ctx.fillStyle = sign.color;
     ctx.font = '26px system-ui, "Hiragino Sans", sans-serif';
-    ctx.fillText("当浴場からのお願い", 256, 602, 448);
+    ctx.fillText(sign.icon === "milk" ? "富士の湯 乳業部" : "当浴場", 256, 602, 448);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

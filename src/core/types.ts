@@ -78,6 +78,7 @@ export interface CoreState {
   milk: Record<MilkId, "available" | "collected">;
   doors: Record<HighDoorId, "closed" | "open">;
   guardian: GuardianState;
+  sauna: { elapsed: number; warmed: boolean; beacon: MilkId | null };
   belongings: { shoeKey: "garden" | "held" | "used"; shoes: "locker" | "worn" };
   outcome: Outcome;
   lastCheckpoint: CheckpointId;
@@ -85,6 +86,8 @@ export interface CoreState {
 }
 
 export interface GameState extends CoreState {
+  /** Remaining visual stroke, excluded from saved progress. */
+  wipeTicks: number;
   /** Snapshots are stored without their own `checkpoints` field. */
   checkpoints: Partial<Record<CheckpointId, CoreState>>;
 }
@@ -106,6 +109,7 @@ export type GameEvent =
   | { kind: "rejected"; reason: string }
   | { kind: "prompt"; text: string }
   | { kind: "milkCollected"; milk: MilkId; collected: number; required: 2 }
+  | { kind: "saunaRest" } | { kind: "clarity" }
   | { kind: "guardianJoined" }
   | { kind: "shoeKeyCollected" }
   | { kind: "shoesWorn" }

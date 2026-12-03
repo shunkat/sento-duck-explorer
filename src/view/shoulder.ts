@@ -2,9 +2,11 @@
 // Yaw 0 looks toward −Z: forward = (sin y, −cos y), right = (cos y, sin y).
 import type { Object3D } from "three";
 import type { CharacterId, CheckpointId, CoreState, Vec2 } from "../core/types";
-import type { Level } from "../level/layout";
+import { CHARACTER_RADIUS, type Level } from "../level/layout";
+import { BATH_VISITORS, seatedFronts, VISITOR_BODIES } from "../level/visitors";
+import { bathFooting, plungeAccess } from "../sim/bathing";
 import { wallsFor } from "../sim/movement";
-import type { AABB } from "../sim/geometry";
+import { closestPoint, distance, type AABB } from "../sim/geometry";
 import type { Pose } from "./camera";
 import { BODY_HEIGHT, type Vec3, type View } from "./deriveView";
 
@@ -31,6 +33,7 @@ export const CEILING_Y = 2.7;
 export const HOLE_LID_Y = 0.55;
 /** Free space the camera keeps from any obstacle (m). */
 export const CAMERA_MARGIN = 0.12;
+const SLIDE_MARGIN = CAMERA_MARGIN + .002; // Keep a slid lens outside the final hard clip.
 /** How far ahead of the shoulder the camera looks (m). */
 const LOOK_AHEAD = 4;
 /** Orbit rates. */
@@ -43,6 +46,23 @@ export const clampPitch = (p: number): number => Math.min(PITCH_MAX, Math.max(PI
 
 export const forwardOf = (yaw: number): Vec2 => ({ x: Math.sin(yaw), z: -Math.cos(yaw) });
 export const rightOf = (yaw: number): Vec2 => ({ x: Math.cos(yaw), z: Math.sin(yaw) });
+
+function smoothstep(value: number): number {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+}
+
+/** The basin contribution fades on dry tile. A near wall can still shorten the camera there. */
+export function bathFramingWeight(level: Level, focus: Vec2): number | undefined {
+  const main = level.zones.find(zone => zone.id === "bathwater")!.box;
+  const cold = plungeAccess(level).basin;
+  const gap = Math.min(distance(focus, closestPoint(main, focus)), distance(focus, closestPoint(cold, focus)));
+  if (gap >= .8 && !level.zones.some(zone => (zone.id === "bath" || zone.id === "changing") && inBox(zone.box, focus))) {
+    return undefined;
+  }
+  const blend = Math.max(0, 1 - gap / .8);
+  return smoothstep(blend);
+}
 
 /** Yaw whose forward points along `d` (d must be non-zero). */
 export const yawFromDirection = (d: Vec2): number => Math.atan2(d.x, -d.z);
@@ -88,34 +108,30 @@ export function clipSegment(from: Vec2, to: Vec2, boxes: readonly AABB[], margin
   const dx = to.x - from.x;
   const dz = to.z - from.z;
   let tHit = 1;
-  for (const b of boxes) {
-    const minX = b.minX - margin;
-    const maxX = b.maxX + margin;
-    const minZ = b.minZ - margin;
-    const maxZ = b.maxZ + margin;
-    if (from.x > minX && from.x < maxX && from.z > minZ && from.z < maxZ) continue;
-    let t0 = 0;
-    let t1 = 1;
-    let ok = true;
-    for (const [p, d, lo, hi] of [
-      [from.x, dx, minX, maxX],
-      [from.z, dz, minZ, maxZ],
-    ] as const) {
-      if (Math.abs(d) < 1e-12) {
-        if (p <= lo || p >= hi) ok = false;
-        continue;
-      }
-      let a = (lo - p) / d;
-      let c = (hi - p) / d;
-      if (a > c) [a, c] = [c, a];
-      t0 = Math.max(t0, a);
-      t1 = Math.min(t1, c);
-      if (t0 >= t1) ok = false;
-    }
-    if (ok && t0 < tHit) tHit = t0;
-  }
+  for (const b of boxes) tHit = Math.min(tHit, boxEntry(from, dx, dz, b, margin));
   const t = Math.max(0, tHit - (tHit < 1 ? 1e-3 : 0));
   return { x: from.x + dx * t, z: from.z + dz * t };
+}
+
+/** First fraction inside the padded box, or 1 for a clear segment. */
+function boxEntry(from: Vec2, dx: number, dz: number, b: AABB, margin: number): number {
+  const minX = b.minX - margin, maxX = b.maxX + margin;
+  const minZ = b.minZ - margin, maxZ = b.maxZ + margin;
+  if (Math.max(from.x, from.x + dx) <= minX || Math.min(from.x, from.x + dx) >= maxX
+    || Math.max(from.z, from.z + dz) <= minZ || Math.min(from.z, from.z + dz) >= maxZ) return 1;
+  if (from.x > minX && from.x < maxX && from.z > minZ && from.z < maxZ) return 1;
+  let start = 0, end = 1;
+  for (const [p, d, lo, hi] of [[from.x, dx, minX, maxX], [from.z, dz, minZ, maxZ]] as const) {
+    if (Math.abs(d) < 1e-12) {
+      if (p <= lo || p >= hi) return 1;
+    } else {
+      const near = (lo - p) / d, far = (hi - p) / d;
+      start = Math.max(start, Math.min(near, far));
+      end = Math.min(end, Math.max(near, far));
+      if (start >= end) return 1;
+    }
+  }
+  return start;
 }
 
 export interface Obstacles {
@@ -125,15 +141,22 @@ export interface Obstacles {
   low: readonly { box: AABB; top: number }[];
   /** The NarrowHole corridor; inside it the eye stays under the lid. */
   hole: AABB;
+  /** Clear opening below the header between the bath and the changing room. */
+  bathDoor?: AABB;
 }
 
 export const obstaclesFor = (level: Level, doors: CoreState["doors"]): Obstacles => {
   const lowFixtures = level.fixtures.filter((f) => f.height < WALL_HEIGHT - 0.4);
-  const lowSet = new Set<AABB>(lowFixtures.map((f) => f.box));
+  const rims = plungeAccess(level).rims;
+  const feet = seatedFronts(level.npcs);
+  const lowSet = new Set<AABB>([...lowFixtures.map(f => f.box), ...rims, ...feet, ...VISITOR_BODIES]);
   return {
     boxes: wallsFor(level, doors).filter((b) => !lowSet.has(b)),
-    low: lowFixtures.map((f) => ({ box: f.box, top: f.height })),
+    low: [...lowFixtures.flatMap(f => (f.kind === "plunge" ? rims : [f.box]).map(box => ({ box, top: f.height }))),
+      ...feet.map(box => ({box, top: .88})),
+      ...VISITOR_BODIES.map((box,i) => ({ box, top: 1.65 + bathFooting(level,BATH_VISITORS[i]!.pos).ground }))],
     hole: level.narrowHole.box,
+    bathDoor: level.doors.find(door => door.id === "bath_changing")?.box,
   };
 };
 
@@ -145,15 +168,68 @@ export const blockingAt = (obs: Obstacles, eyeY: number): readonly AABB[] => [
 
 const inBox = (b: AABB, p: Vec2) => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ;
 
+/** Slide the lens along the near face. The feet and lens stay on the same side of the solid. */
+function slidePastBox(eye: Vec3, base: Vec2, ground: number, box: AABB, top: number, clearance: number): void {
+  const pad = SLIDE_MARGIN;
+  const x0 = box.minX - pad, x1 = box.maxX + pad;
+  const z0 = box.minZ - pad, z1 = box.maxZ + pad;
+  const nx = base.x - Math.max(x0, Math.min(x1, base.x));
+  const nz = base.z - Math.max(z0, Math.min(z1, base.z));
+  const normalSq = nx * nx + nz * nz;
+  if (normalSq === 0 || ground >= top + pad) return;
+  // Above a low fixture the sightline may pass over it. Only protect the
+  // part of the feet-to-lens segment at or below its top.
+  const below = Math.min(1, (top + pad - ground) / Math.max(.001, eye.y - ground));
+  const dx = (eye.x - base.x) * below, dz = (eye.z - base.z) * below;
+  const penetration = -(normalSq + nx * dx + nz * dz);
+  if (penetration <= 0) return;
+
+  // The segment and rectangle can separate on X, Z or the segment normal.
+  // Their largest gap lets the push fade continuously past a finite corner.
+  const cx = (x0 + x1) / 2 - base.x, cz = (z0 + z1) / 2 - base.z;
+  const hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
+  const ax = Math.abs(dx), az = Math.abs(dz);
+  const gap = Math.max(0, Math.abs(cx - dx / 2) - hx - ax / 2, Math.abs(cz - dz / 2) - hz - az / 2,
+    (Math.abs(dx * cz - dz * cx) - ax * hz - az * hx) / (ax + az));
+  const amount = Math.max(0, 1 - gap / clearance);
+  const push = penetration * smoothstep(amount) / (below * normalSq);
+  eye.x += nx * push;
+  eye.z += nz * push;
+}
+
+function clearBathEye(base: Vec2, eye: Vec3, ground: number, obs: Obstacles, clearance: number): Vec3 {
+  for (const wall of obs.boxes) slidePastBox(eye, base, ground, wall, Infinity, clearance);
+  for (const { box, top } of obs.low) slidePastBox(eye, base, ground, box, top, clearance);
+  return safeEye(base, eye, obs);
+}
+
+/** Keep the boom between the jambs while any part of it still crosses the
+ * doorway. Once the entire segment clears the partition, its span grows again. */
+function fitDoorway(base: Vec2, eye: Vec3, door: AABB | undefined, through: number, radius: number): Vec3 {
+  if (!door) return eye;
+  const along = Math.max(0, door.minZ - Math.max(base.z, eye.z), Math.min(base.z, eye.z) - door.maxZ);
+  const across = Math.max(0, door.minX + CAMERA_MARGIN - base.x, base.x - door.maxX + CAMERA_MARGIN);
+  // A lens looking along the passage shares the player's clear walking lane.
+  // Letting the shoulder graze the locker beyond a jamb makes the whole boom swing.
+  const margin = SLIDE_MARGIN + (Math.max(radius, SLIDE_MARGIN) - SLIDE_MARGIN) * through;
+  const spread = (across + Math.max(0, along - CAMERA_MARGIN)) * (1 - through);
+  const west = Math.min(base.x, door.minX + margin) - spread;
+  const east = Math.max(base.x, door.maxX - margin) + spread;
+  eye.x = Math.max(west, Math.min(east, eye.x));
+  return eye;
+}
+
 /** Camera pose behind and right of the character at `focus`, clipped by obstacles. */
-export function shoulderPose(id: CharacterId, focus: Vec3, yaw: number, obs: Obstacles, pitch = 0, p = CAMERA_PROFILE[id]): Pose {
+export function shoulderPose(id: CharacterId, focus: Vec3, yaw: number, obs: Obstacles, pitch = 0,
+  p = CAMERA_PROFILE[id]): Pose {
   const f = forwardOf(yaw);
   const r = rightOf(yaw);
   const base = { x: focus.x, z: focus.z };
   const footHeight = focus.y - BODY_HEIGHT[id] / 2;
   const blocks = blockingAt(obs, p.eye + footHeight);
   const shoulder = clipSegment(base, { x: base.x + r.x * p.side, z: base.z + r.z * p.side }, blocks);
-  const back = clipSegment(shoulder, { x: shoulder.x - f.x * p.dist, z: shoulder.z - f.z * p.dist }, blocks);
+  const desired = { x: shoulder.x - f.x * p.dist, z: shoulder.z - f.z * p.dist };
+  const back = clipSegment(shoulder, desired, blocks);
   const eye = safeEye(base, { x: back.x, y: p.eye + footHeight, z: back.z }, obs);
   // The level view never looks above the eye; pitch then tilts the look-at point
   // only. The eye (already wall/ceiling/hole safe) is not moved by pitch.
@@ -162,6 +238,120 @@ export function shoulderPose(id: CharacterId, focus: Vec3, yaw: number, obs: Obs
     eye,
     target: { x: shoulder.x + f.x * LOOK_AHEAD, y: lookY + Math.tan(clampPitch(pitch)) * LOOK_AHEAD, z: shoulder.z + f.z * LOOK_AHEAD },
   };
+}
+
+/** On the dry side of the bath, keep framing the feet as a wall shortens the boom. */
+export function frameBathEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: number, obs: Obstacles,
+  profile: CameraProfile, basinWeight: number, aspect: number): number {
+  const f = forwardOf(yaw), r = rightOf(yaw);
+  const ground = focus.y - BODY_HEIGHT[id] / 2;
+  const radius = CHARACTER_RADIUS[id];
+  // In a basin the sightline also needs room for the submerged feet. On
+  // open, dry tile only the lens margin should affect the free shoulder view.
+  const clearance = CAMERA_MARGIN + basinWeight * radius;
+  // As the player walks through the opening, retract the boom before a
+  // jamb can switch its contact from one side of the partition to the other.
+  const door = obs.bathDoor;
+  let roomWeight = 1;
+  let throughDoor = 0;
+  if (door) {
+    const width = door.maxX - door.minX;
+    const gap = distance(focus, closestPoint(door, focus));
+    throughDoor = smoothstep(1 - Math.max(0, gap - width / 2) / profile.dist) * Math.abs(f.z);
+    // Inside the changing room, once the boom can no longer reach this
+    // doorway, ease back into the ordinary camera over one opening width.
+    if (focus.z < door.minZ) roomWeight = smoothstep((profile.dist + width - gap) / width);
+    if (roomWeight === 0) return 0;
+  }
+  // With the shoulder between the jambs the body can hide its next step.
+  // Raise the lens over the footprint and keep the rear reach within its
+  // height above the floor, including on the longer touch boom.
+  const eyeY = pose.eye.y + Math.min(radius, CEILING_Y - .15 - pose.eye.y) * throughDoor;
+  const doorwayReach = Math.min(profile.dist, Math.max(radius, eyeY - ground));
+  const reach = profile.dist + (doorwayReach - profile.dist) * throughDoor;
+  const usual = { x: focus.x + r.x * profile.side - f.x * reach, y: eyeY,
+    z: focus.z + r.z * profile.side - f.z * reach };
+  const entry = fitDoorway(focus, { ...usual }, door, throughDoor, radius);
+  const doorReach = Math.max(0, Math.min(1, ((focus.x - entry.x) * f.x + (focus.z - entry.z) * f.z) / reach));
+  const clear = clearBathEye(focus, entry, ground, obs, clearance);
+  const rear = (focus.x - clear.x) * f.x + (focus.z - clear.z) * f.z;
+  const loss = Math.max(0, Math.min(1, 1 - rear / reach));
+  const compression = smoothstep(loss / .32);
+  // Keep a side view when there is little room behind the body. A narrow
+  // canvas has less room for shoulder separation at the same vertical FOV.
+  const shoulderRoom = CAMERA_PROFILE[id].side * Math.min(3, 2 * aspect);
+  // A retracted boom in the opening needs a proportionally smaller shoulder
+  // offset too, particularly while the lens passes below the header.
+  const relief = (profile.side + (shoulderRoom - profile.side) * loss) * doorReach - profile.side;
+  usual.x += r.x * relief;
+  usual.z += r.z * relief;
+  usual.y = Math.min(CEILING_Y - .15, usual.y + profile.eye * .5 * loss);
+  fitDoorway(focus, usual, door, throughDoor, radius);
+  const ordinary = pose.eye;
+  pose.eye = loss > 0 ? clearBathEye(focus, { ...usual }, ground, obs, clearance) : clear;
+  // Sliding along a wall can create a much larger sideways offset than the
+  // selected shoulder. In a narrow view bring the lens back towards the boom.
+  if (aspect < 1 && loss > 0) {
+    const back = (focus.x - usual.x) * f.x + (focus.z - usual.z) * f.z;
+    // Centring the already-fitted shoulder can put the lens across a jamb again.
+    // Fit the centred boom to the same opening before clipping its length.
+    const centered = fitDoorway(focus, { x: focus.x - f.x * back, z: focus.z - f.z * back, y: usual.y },
+      door, throughDoor, radius);
+    const axial = safeEye(focus, centered, obs);
+    // Directly above the body its head would cover its shoes. Keep the
+    // side view when the lens cannot fit behind the character's footprint.
+    const space = distance(focus, axial) - CHARACTER_RADIUS[id];
+    const center = Math.min(1, 2 * (1 - aspect)) * compression * smoothstep(space / CAMERA_MARGIN);
+    pose.eye = clearBathEye(focus, { x: pose.eye.x + (axial.x - pose.eye.x) * center,
+      y: pose.eye.y + (axial.y - pose.eye.y) * center,
+      z: pose.eye.z + (axial.z - pose.eye.z) * center }, ground, obs, clearance);
+  }
+  if (roomWeight < 1) {
+    pose.eye = safeEye(focus, { x: ordinary.x + (pose.eye.x - ordinary.x) * roomWeight,
+      y: ordinary.y + (pose.eye.y - ordinary.y) * roomWeight, z: ordinary.z + (pose.eye.z - ordinary.z) * roomWeight }, obs);
+  }
+  return Math.max(basinWeight, compression, throughDoor) * roomWeight;
+}
+
+/** Compose from the final eye, including touch recovery. Bound the optical tilt
+ * by the head and the floor while retaining the manual yaw and drag direction. */
+export function frameBathTarget(pose: Pose, focus: Vec3, id: CharacterId, yaw: number, pitch: number, weight: number, aspect: number): void {
+  const { eye, target } = pose;
+  const dx = target.x - eye.x, dz = target.z - eye.z;
+  const reach = Math.hypot(dx, dz) || LOOK_AHEAD;
+  const forward = forwardOf(yaw);
+  const rear = Math.max(0, (focus.x - eye.x) * forward.x + (focus.z - eye.z) * forward.z);
+  const height = BODY_HEIGHT[id], footY = focus.y - height / 2;
+  const halfFov = (pose.fov ?? 55) * Math.PI / 360;
+  const headAngle = Math.atan2(footY + height - eye.y, rear);
+  // The tile on the lens side of the feet must fit as well as the body center.
+  const footAngle = Math.atan2(footY - eye.y, rear - CHARACTER_RADIUS[id]);
+  const mid = (headAngle + footAngle) / 2;
+  // Reserve a fifth of the field for the near tiles and the moving silhouette.
+  // Retain some drag travel even when a tight wall fills the nominal envelope.
+  const travel = Math.max(.04, halfFov * .8 - (headAngle - footAngle) / 2);
+  const down = Math.max(-Math.PI / 2 + .02, mid - travel);
+  const up = mid + travel;
+  const t = (clampPitch(pitch) - PITCH_MIN) / (PITCH_MAX - PITCH_MIN);
+  const bounded = down + (up - down) * t;
+  const original = Math.atan2(target.y - eye.y, reach);
+  const angle = original + (bounded - original) * weight;
+  const x = dx + (forward.x * reach - dx) * weight;
+  const z = dz + (forward.z * reach - dz) * weight;
+  pose.target = { x: eye.x + x, y: eye.y + Math.hypot(x, z) * Math.tan(angle), z: eye.z + z };
+
+  // A shoulder offset projects farther sideways at the head than at the feet.
+  // Fit both in the actual horizontal field without steering the player's yaw.
+  const right = rightOf(yaw);
+  const lateral = (focus.x - eye.x) * right.x + (focus.z - eye.z) * right.z;
+  const depth = (y: number) => Math.max(.05, rear * Math.cos(angle) + (y - eye.y) * Math.sin(angle));
+  const head = depth(footY + height), foot = depth(footY), radius = CHARACTER_RADIUS[id];
+  const left = Math.min((lateral - radius) / head, (lateral - radius) / foot);
+  const rightEdge = Math.max((lateral + radius) / head, (lateral + radius) / foot);
+  const center = (left + rightEdge) / 2;
+  const room = Math.max(0, Math.tan(halfFov) * aspect * .95 - (rightEdge - left) / 2);
+  pose.horizontalShift = (center - Math.max(-room, Math.min(room, center))) * weight;
+  if (aspect < 1) pose.outfitFit = weight * Math.min(1, 2 * (1 - aspect));
 }
 
 /**
@@ -176,6 +366,16 @@ export function safeEye(base: Vec2, eye: Vec3, obs: Obstacles): Vec3 {
   let y = Math.min(eye.y, CEILING_Y - 0.15);
   if (inBox(obs.hole, base)) y = Math.min(y, HOLE_LID_Y - 0.1);
   let e2 = clipSegment(base, { x: eye.x, z: eye.z }, blockingAt(obs, y));
+  const underHeader = 2.25 - CAMERA_MARGIN; // Underside of the rendered cedar header, with lens clearance.
+  if (obs.bathDoor && y > underHeader) {
+    const gap = distance(e2, closestPoint(obs.bathDoor, e2));
+    const width = obs.bathDoor.maxX - obs.bathDoor.minX;
+    const headroom = underHeader + (CEILING_Y - .15 - underHeader) * smoothstep((gap - CAMERA_MARGIN) / width);
+    if (y > headroom) {
+      y = headroom;
+      e2 = clipSegment(base, e2, blockingAt(obs, y));
+    }
+  }
   if (inBox(obs.hole, e2) && y > HOLE_LID_Y - 0.1) {
     y = HOLE_LID_Y - 0.1;
     e2 = clipSegment(base, { x: eye.x, z: eye.z }, blockingAt(obs, y));

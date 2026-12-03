@@ -164,7 +164,7 @@ function buildMap(doc: Document, level: Level, bounds: MapBounds, large: boolean
   });
   if (large) {
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "館内マップ。北が上。あなたの位置と向き、牛乳びん、下足箱の鍵と靴の場所を表示");
+    svg.setAttribute("aria-label", "館内マップ。北が上。あなたの位置と向き、見つけた光、下足箱の鍵と靴の場所を表示");
   } else {
     svg.setAttribute("aria-hidden", "true");
   }
@@ -260,7 +260,7 @@ function buildMap(doc: Document, level: Level, bounds: MapBounds, large: boolean
   const milkG = svgEl(doc, "g", "minimap-milks");
   for (const id of MILK_IDS) {
     const p = level.nodes[id];
-    const g = svgEl(doc, "g", `minimap-milk minimap-${id}`, { transform: `translate(${num(p.x)} ${num(p.z)})`, "data-milk": id });
+    const g = svgEl(doc, "g", `minimap-milk minimap-${id}`, { transform: `translate(${num(p.x)} ${num(p.z)})`, "data-milk": id, display: "none" });
     const color = id === "milk1" || id === "milk2" ? "#1f6fb2" : "#c36b2d";
     g.append(svgEl(doc, "circle", "minimap-milk-dot", { r: num(milkR), fill: "#ffffff", stroke: color, "stroke-width": num(milkR * 0.35) }));
     const number = svgEl(doc, "text", "minimap-milk-number", { "text-anchor": "middle", y: num(milkR * .38), "font-size": num(milkR * 1.25), "font-weight": "bold", fill: color });
@@ -449,7 +449,7 @@ export class MiniMap {
       for (const v of this.views) v.player.setAttribute("transform", t);
     }
     for (const id of MILK_IDS) {
-      const visible = state.milk[id] === "available";
+      const visible = state.milk[id] === "available" && state.sauna.beacon === id;
       if (this.lastMilk[id] === visible) continue;
       this.lastMilk[id] = visible;
       for (const v of this.views) {
@@ -500,7 +500,7 @@ export class MiniMap {
     ul.className = "minimap-legend";
     const items: [string, string][] = [
       ["minimap-legend-player", "あなた（矢印が向き・上が北）"],
-      ["minimap-legend-milk", "牛乳びん（青：アヒル／橙：子ども、各1→2）"],
+      ["minimap-legend-milk", "光が見えた牛乳びん"],
       ["minimap-legend-key", "自分の下足箱の鍵"],
       ["minimap-legend-shoes", "鍵を持って靴を履く場所"],
       ["minimap-legend-water", "水（湯船・池）"],

@@ -2,12 +2,13 @@
 // function mutates a draft state (already cloned by tick) and appends events.
 // Rejected actions leave the draft unchanged.
 import type { Level } from "../level/layout";
+import { bathFooting } from "../sim/bathing";
 import { CHARACTER_RADIUS } from "../level/layout";
 import { circleOverlapsBox, distance, type AABB } from "../sim/geometry";
 import { wallsFor } from "../sim/movement";
 import { zoneAtOr } from "../sim/zones";
 import { CHARACTER_NAME, MILK_NAME, MSG } from "./text";
-import { REACH } from "./tuning";
+import { REACH, WIPE_TICKS } from "./tuning";
 import { MILK_IDS, type GameEvent, type GameState, type HighDoorId, type MilkId, type Stage, type Vec2, type ViolationId } from "./types";
 
 const doorCenter = (level: Level, id: string) => {
@@ -34,7 +35,7 @@ export const isHuman = (s: GameState): boolean => s.player.stage !== "duck";
  */
 export function atDryingSpot(s: GameState, level: Level): boolean {
   const p = s.player;
-  if (!isHuman(s) || p.zone !== "bath") return false;
+  if (!isHuman(s) || p.zone !== "bath" || bathFooting(level, p.pos).depth > 0) return false;
   return DRYING_DOORS.some((d) => distance(p.pos, doorCenter(level, d)) <= REACH.dryAtExit);
 }
 
@@ -204,6 +205,7 @@ const CANDIDATES: Candidate[] = [
     label: () => "タオルで体を拭く",
     applies: ({ s, level }) => s.player.wet === "wet" && atDryingSpot(s, level),
     run: ({ s }) => {
+      s.wipeTicks = WIPE_TICKS;
       s.player.wet = "dry";
       s.player.towel = "head";
     },

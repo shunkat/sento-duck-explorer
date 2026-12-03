@@ -19,22 +19,24 @@ it("applies mobile projection and active-body fade, and restores both for deskto
   const updateProjection = vi.spyOn(camera, "updateProjectionMatrix");
   const feedback = { update: vi.fn(() => "none"), hide: vi.fn() };
   const fixture = {
-    setOverview: vi.fn(), chars, rings: { duck: ring },
+    setOverview: vi.fn(), plumes: new THREE.Object3D(), beacon: new THREE.Object3D(), steam: new THREE.Fog(0xffffff,2,13), chars, rings: { duck: ring },
     bathLighting: { update: vi.fn() },
     items: { milk1: new THREE.Object3D(), milk2: new THREE.Object3D(), milk3: new THREE.Object3D(), milk4: new THREE.Object3D() },
+    waterStands: {},
     highDoors: { kidsGate: new THREE.Object3D(), frontExit: new THREE.Object3D() },
     worldEnvironment: { setView() {}, hasGrowthDoors: true, updateDetail() {} },
     growthFallback: new THREE.Group(), environmentModels: { updateDetail() {} },
     camera, feedback, size: new THREE.Vector2(), scene: new THREE.Scene(),
     renderer: { getSize: (v: THREE.Vector2) => v.set(390, 844), render: vi.fn() },
   };
-  const pose: Pose = { eye: { x: 7, y: .5, z: 7 }, target: view.focus, fov: 65, activeBodyOpacity: .3 };
+  const pose: Pose = { eye: { x: 7, y: .5, z: 7 }, target: view.focus, fov: 65, horizontalShift: -.2, activeBodyOpacity: .3 };
   const render = (next: Pose, overview = false) => GameScene.prototype.render.call(
     fixture as unknown as GameScene, view, next, overview,
     { target: null, enabled: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } },
   );
   feedback.update.mockImplementation(() => {
     expect(camera.fov).toBe(65);
+    expect(camera.filmOffset).toBeCloseTo(-.2 * camera.getFilmWidth());
     expect(camera.projectionMatrix.equals(originalProjection)).toBe(false);
     return "none";
   });
@@ -59,6 +61,7 @@ it("applies mobile projection and active-body fade, and restores both for deskto
   render(pose);
   render({ eye: pose.eye, target: pose.target });
   expect(camera.fov).toBe(55);
+  expect(camera.projectionMatrix.equals(originalProjection)).toBe(true);
   expect(chars.duck.material.opacity).toBe(1);
   expect(chars.duck.material.transparent).toBe(false);
 });

@@ -37,6 +37,19 @@ describe("drying (E at a bath-side exit)", () => {
     }
   });
 
+  it("stops the drying stroke after a towel change, rewetting or restart", () => {
+    const at = W.bathDoorDry;
+    const drying = step(human(at), { interact: true }).state;
+    expect(drying.wipeTicks).toBeGreaterThan(0);
+    expect(step(drying, {toggleTowel:true}).state.wipeTicks).toBe(0);
+    const tub = human({...W.tubNorth, z:5.8}, {wet:"dry", towel:"head"});
+    tub.wipeTicks = drying.wipeTicks;
+    const rewet = step(tub, {}).state;
+    expect(rewet.player.wet).toBe("wet");
+    expect(rewet.wipeTicks).toBe(0);
+    expect(step(drying, {restart:true}).state.wipeTicks).toBe(0);
+  });
+
   it("not too far away, not in the tub or the splash, not on the changing-room side, not as Duck", () => {
     const c = doorCenter("bath_changing");
     const far = human({ x: c.x + 0.2, z: c.z + REACH.dryAtExit + 0.3 });

@@ -29,7 +29,7 @@ export function compressedBodyOpacity(distance: number, preferredDistance: numbe
 
 /** A bounded-time transition separate from the existing growth interpolation. */
 export class MobileCameraFraming {
-  private aspect = 1;
+  private viewportAspect = 1;
   private amount = 0;
   private portrait = 0;
   private fromAmount = 0;
@@ -39,10 +39,10 @@ export class MobileCameraFraming {
   private elapsed = MOBILE_FRAMING_SECONDS;
 
   setViewport(width: number, height: number, touch: boolean, immediate: boolean): void {
-    this.aspect = usableAspect(width, height, this.aspect);
+    this.viewportAspect = usableAspect(width, height, this.viewportAspect);
     const amount = touch ? 1 : 0;
     // Landscape remains 55 degrees; portrait reaches 65 at aspect <= 1/2.
-    const portrait = clamp01((1 - this.aspect) * 2);
+    const portrait = clamp01((1 - this.viewportAspect) * 2);
     if (immediate) {
       this.amount = this.fromAmount = this.toAmount = amount;
       this.portrait = this.fromPortrait = this.toPortrait = portrait;
@@ -75,4 +75,5 @@ export class MobileCameraFraming {
   }
 
   get fov(): number { return 55 + 10 * this.portrait * this.amount; }
+  get aspect(): number { return this.viewportAspect; }
 }

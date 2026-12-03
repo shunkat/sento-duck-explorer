@@ -3,7 +3,7 @@
 import type { CharacterId } from "../core/types";
 import { LEVEL, type Level } from "../level/layout";
 import type { Vec3 } from "./deriveView";
-import { CAMERA_PROFILE, clampPitch, type Obstacles, safeEye, shoulderPose } from "./shoulder";
+import { CAMERA_PROFILE, clampPitch, frameBathEye, frameBathTarget, type Obstacles, safeEye, shoulderPose } from "./shoulder";
 import { compressedBodyOpacity, MobileCameraFraming } from "./mobileCamera";
 
 export const SWITCH_SECONDS = 0.4;
@@ -13,6 +13,10 @@ export interface Pose {
   target: Vec3;
   /** Omitted on desktop, whose projection remains 55 degrees. */
   fov?: number;
+  /** Horizontal lens shift at unit depth; keeps manual yaw independent of framing. */
+  horizontalShift?: number;
+  /** How much of the posed outfit's horizontal fit to use on a narrow canvas. */
+  outfitFit?: number;
   /** Touch-only active-body fade; the renderer defaults to fully opaque. */
   activeBodyOpacity?: number;
 }
@@ -38,10 +42,14 @@ export const OVERVIEW: Pose = overviewPose(LEVEL);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) });
 
+function switchWeight(elapsed: number): number {
+  const u = Math.min(Math.max(elapsed / SWITCH_SECONDS, 0), 1);
+  return u * u * (3 - 2 * u);
+}
+
 /** Smoothstep blend between two poses; t in seconds since the switch. */
 export function blendPose(from: Pose, to: Pose, elapsed: number): Pose {
-  const u = Math.min(Math.max(elapsed / SWITCH_SECONDS, 0), 1);
-  const k = u * u * (3 - 2 * u);
+  const k = switchWeight(elapsed);
   return { eye: lerp3(from.eye, to.eye, k), target: lerp3(from.target, to.target, k) };
 }
 
@@ -137,7 +145,7 @@ export class FollowCamera {
    * by explicit input (orbit, tilt, recenter, checkpoint reset). A growth keeps
    * the view angles: only the body profile (distance, height, shoulder) blends.
    */
-  update(id: CharacterId, focus: Vec3, dt: number, obstacles: Obstacles): Pose {
+  update(id: CharacterId, focus: Vec3, dt: number, obstacles: Obstacles, basinWeight?: number): Pose {
     const elapsed = Number.isFinite(dt) ? Math.max(0, dt) : 0;
     if (this.lastId !== null && this.lastId !== id) this.startBlend();
     this.lastId = id;
@@ -147,19 +155,18 @@ export class FollowCamera {
       return this.current;
     }
     this.framing.update(elapsed);
-    const profile = this.touch ? this.framing.profile(id) : undefined;
+    const profile = this.touch ? this.framing.profile(id) : CAMERA_PROFILE[id];
     const goal = shoulderPose(id, focus, this.yaw, obstacles, this.pitch, profile);
+    const bathWeight = basinWeight === undefined ? 0 : frameBathEye(goal, focus, id, this.yaw, obstacles, profile, basinWeight, this.framing.aspect);
     this.elapsed += elapsed;
-    this.preferredDistance = (profile ?? CAMERA_PROFILE[id]).dist;
-    if (!this.from || this.elapsed >= SWITCH_SECONDS) {
-      this.current = goal;
-    } else {
+    this.preferredDistance = profile.dist;
+    this.current = goal;
+    const blend = switchWeight(this.elapsed);
+    if (this.from && blend < 1) {
       // Every in-between eye is made safe for the new character, including a
       // simultaneous resize. Resize does not restart this growth interpolation.
-      const b = blendPose(this.from, goal, this.elapsed);
-      this.current = { eye: safeEye({ x: focus.x, z: focus.z }, b.eye, obstacles), target: b.target };
-      const u = this.elapsed / SWITCH_SECONDS;
-      this.preferredDistance = lerp(this.fromDistance, this.preferredDistance, u * u * (3 - 2 * u));
+      this.current.eye = safeEye(focus, lerp3(this.from.eye, goal.eye, blend), obstacles);
+      this.preferredDistance = lerp(this.fromDistance, this.preferredDistance, blend);
     }
     if (this.touch) {
       let distance = Math.hypot(this.current.eye.x - focus.x, this.current.eye.z - focus.z);
@@ -184,6 +191,16 @@ export class FollowCamera {
       this.opacity += Math.sign(wanted - this.opacity) * Math.min(Math.abs(wanted - this.opacity), step);
       this.current.fov = this.framing.fov;
       this.current.activeBodyOpacity = this.opacity;
+    }
+    if (bathWeight > 0) frameBathTarget(this.current, focus, id, this.yaw, this.pitch, bathWeight, this.framing.aspect);
+    if (this.from && blend < 1) {
+      this.current.target = lerp3(this.from.target, this.current.target, blend);
+      if (this.from.horizontalShift || this.current.horizontalShift) {
+        this.current.horizontalShift = lerp(this.from.horizontalShift ?? 0, this.current.horizontalShift ?? 0, blend);
+      }
+      if (this.from.outfitFit || this.current.outfitFit) {
+        this.current.outfitFit = lerp(this.from.outfitFit ?? 0, this.current.outfitFit ?? 0, blend);
+      }
     }
     return this.current;
   }

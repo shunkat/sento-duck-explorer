@@ -9,6 +9,8 @@
 import type { CharacterId, HighDoorId, MilkId, NodeId, Vec2, ZoneId } from "../core/types";
 import { type AABB, box } from "../sim/geometry";
 
+import { hallX, hallZ } from "./expansion";
+
 export const WALL_T = 0.2;
 
 /** Collision radius per character. PassWidth = 2 × radius. */
@@ -395,7 +397,7 @@ const WAYPOINTS = {
   gardenIn: { x: 21.6, z: 8.0 },
 } satisfies Record<string, Vec2>;
 
-export const LEVEL: Level = {
+export const AUTHORED_LEVEL: Level = {
   zones: [
     { id: "narrow_hole", box: box(NH_END_X, NH_Z0, 0, NH_Z1) },
     { id: "kids_pool", box: box(0, 6.7, KIDS_X1, 9) },
@@ -472,4 +474,36 @@ export const LEVEL: Level = {
   },
   waypoints: WAYPOINTS,
 };
+
+// Preserve shared box identities between fixtures, render layers and collision.
+function expandHall(source: Level): Level {
+  const level = structuredClone(source);
+  const boxes = new Set([...level.walls, ...level.npcs, ...level.duckWater,
+    ...level.zones.map(z => z.box), ...level.fixtures.map(f => f.box), ...level.decor.map(d => d.box),
+    ...level.doors.map(d => d.box), ...level.crowdGaps.map(g => g.box), level.narrowHole.box,
+    ...Object.values(level.highDoors).map(d => d.blocker), level.womensEntrance.doorway, level.womensEntrance.step]);
+  for (const b of boxes) {
+    b.minX = hallX(b.minX); b.maxX = hallX(b.maxX);
+    b.minZ = hallZ(b.minZ); b.maxZ = hallZ(b.maxZ);
+  }
+  for (const p of new Set([level.start, level.locker, ...level.guardianPath, ...Object.values(level.nodes),
+    ...Object.values(level.growthSpots), ...Object.values(level.exitItems), ...Object.values(level.waypoints),
+    ...level.soaps.map(s => s.pos), ...Object.values(level.highDoors).map(d => d.handle)])) {
+    p.x = hallX(p.x); p.z = hallZ(p.z);
+  }
+  // Keep the ordinary east-west aisle on dry tile beyond the new plunge steps.
+  level.waypoints.tubNorth.z = 5.28;
+  level.waypoints.eastAisle.z = 5.28;
+  level.fixtures.find(f => f.kind === "plunge")!.label = "水風呂";
+  // The last bottle is behind the outdoor vessel, in the new wraparound aisle.
+  level.nodes.milk2 = { x: 1.87, z: 7.50 };
+  level.nodes.milk3 = { x: 18.51, z: .55 };
+  level.nodes.milk4 = { x: 15.1, z: 14.03 };
+  Object.assign(level.waypoints, { milk1Swim: level.nodes.milk2, saunaMilkStand: level.nodes.milk3,
+    openAirMilkStand: level.nodes.milk4 });
+  Object.assign(level.growthSpots, { milk2: { x: 1.74, z: 7.65 },
+    milk3: { ...level.nodes.milk3 }, milk4: { x: 15.1, z: 14.2 } });
+  return level;
+}
+export const LEVEL = expandHall(AUTHORED_LEVEL);
 

@@ -26,7 +26,7 @@ export function takeSnapshot(s: GameState, id: CheckpointId, level: Level, milk?
   const snap = toCore(s);
   snap.outcome = { kind: "playing" };
   snap.lastCheckpoint = id;
-  if (milk) {
+  if (milk && !(milk === "milk3" && s.player.zone === "bath")) {
     const spot = level.growthSpots[milk];
     snap.player.pos = { ...spot };
     snap.player.zone = zoneOf(level, spot);
@@ -49,5 +49,5 @@ export function restoreLatest(s: GameState): GameState {
   const id = s.lastCheckpoint;
   const snap = s.checkpoints[id] ?? s.checkpoints.start!;
   const restored = structuredClone(snap);
-  return { ...restored, tickCount: s.tickCount, checkpoints: structuredClone(s.checkpoints) };
+  return { ...restored, wipeTicks: 0, tickCount: s.tickCount, checkpoints: structuredClone(s.checkpoints) };
 }

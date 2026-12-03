@@ -1,5 +1,8 @@
 import { MILK_IDS, type CoreState, type GameState, type Stage } from "./types";
 
+import { SAUNA_LIMIT } from "./tuning";
+import { isSauna } from "../sim/zones";
+
 const ORDER: readonly Stage[] = ["duck", "child", "adult"];
 
 /** Returns the list of violated invariants (empty when consistent). */
@@ -13,6 +16,11 @@ export function checkInvariants(s: GameState | CoreState): string[] {
   MILK_IDS.forEach((id, i) => {
     if (s.milk[id] === "collected" && MILK_IDS.slice(0, i).some((prior) => s.milk[prior] !== "collected")) out.push(`${id} out of order`);
   });
+  if (s.sauna.beacon && MILK_IDS.find(id => s.milk[id] === "available") !== s.sauna.beacon)
+    out.push("sauna light points to the wrong bottle");
+  if (!Number.isFinite(s.sauna.elapsed) || s.sauna.elapsed < 0
+    || (p.stage !== "duck" && s.sauna.elapsed >= SAUNA_LIMIT[p.stage])
+    || (!isSauna(p.zone) && s.sauna.elapsed !== 0)) out.push("invalid sauna residence");
   if (p.stage === "duck") {
     if (p.towel !== "none") out.push("duck: has a towel");
     if (p.clothing !== "unclothed") out.push("duck: clothed");

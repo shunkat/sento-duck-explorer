@@ -7,6 +7,7 @@ import { createInitialState } from "../src/core/initialState";
 import { deriveView } from "../src/view/deriveView";
 import { OVERVIEW } from "../src/view/camera";
 import { GameScene } from "../src/view/scene";
+import { expandWorld } from "../src/view/expandedWorld";
 import { createSentoSigns, sentoSigns } from "../src/view/signs";
 import { ENVIRONMENT_MODEL_URLS } from "../src/view/modelEntry";
 
@@ -61,10 +62,21 @@ describe("world notices replace floating descriptions", () => {
     for (const sign of signs) expect([sign.title, ...sign.lines].join(" ")).not.toMatch(/\b[EQRVF]\b|キー|ゲームオーバー|操作/);
   });
 
+  it("hints at heat, cold and one glimmer on a dairy advertisement without giving bottle positions", () => {
+    const ads = sentoSigns(LEVEL).filter(sign => sign.icon === "milk");
+    expect(ads).toHaveLength(2);
+    expect(ads.some(sign => /サウナ.*水風呂.*冴え.*次の一本.*きらり/.test(sign.lines.join("")))).toBe(true);
+    for (const ad of ads) {
+      expect(ad.mount).toBeUndefined();
+      expect([ad.title,...ad.lines].join("")).not.toMatch(/本目|座標|水路の奥|湯だまりの角|棚の裏|露天風呂の奥/);
+    }
+  });
+
   it("sits just in front of real exported wall surfaces and leaves its printed faces unobstructed", async () => {
     const loader = new GLTFLoader().register(() => ({ name: "skip_image_decode", loadTexture: async () => new THREE.Texture() }));
     const bytes = readFileSync(new URL(`../public/${ENVIRONMENT_MODEL_URLS.sento_environment}`, import.meta.url));
     const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, "");
+    expandWorld(gltf.scene);
     gltf.scene.updateMatrixWorld(true);
     const signs = createSentoSigns(LEVEL);
     signs.updateMatrixWorld(true);

@@ -2,7 +2,10 @@
 
 export const DT = 1 / 60;
 
-export const WALK_SPEED = { duck: 1.5, child: 2.5, adult: 2.5 } as const;
+export const WALK_SPEED = { duck: 1.5, child: 1.32, adult: 2.5 } as const;
+export const CHILD_RUN_SPEED = 2.22;
+export const WIPE_TICKS = 155;
+export const SAUNA_LIMIT = { child: 60, adult: 300 } as const;
 export const RUN_SPEED = 4.5; // humans only; Duck cannot run
 
 /** Interaction distances. */

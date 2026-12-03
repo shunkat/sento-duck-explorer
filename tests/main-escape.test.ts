@@ -4,10 +4,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Pose } from "../src/view/camera";
 import type { View } from "../src/view/deriveView";
+import type { GameState } from "../src/core/types";
+import { ElementStub, installEntryDom } from "./helpers/entryDom";
 
 const h = vi.hoisted(() => ({
   canvas: null as unknown as ElementStub,
-  hud: null as unknown as { isSettingsOpen: boolean; closeSettings(): void },
+  hud: null as unknown as { isSettingsOpen: boolean; closeSettings(): void; continuePlay(): void },
   win: null as unknown as EventTarget,
   hideFeedback: vi.fn(),
   app: null as unknown as ElementStub,
@@ -25,31 +27,9 @@ const h = vi.hoisted(() => ({
   sceneFails: false,
   contextLost: false,
   loadStatus: vi.fn(),
+  updateHud: vi.fn(),
 }));
 
-class ElementStub extends EventTarget {
-  style = {};
-  clientWidth = 844;
-  clientHeight = 390;
-  private classes = new Set<string>();
-  classList = {
-    add: (name: string) => this.classes.add(name),
-    remove: (name: string) => this.classes.delete(name),
-    contains: (name: string) => this.classes.has(name),
-    toggle() {},
-  };
-  disabled = false;
-  attributes = new Map<string, string>();
-  hidden = false;
-  textContent = "";
-  value = 0;
-  max = 1;
-  appendChild(child: ElementStub) { return child; }
-  setAttribute(name: string, value: string) { this.attributes.set(name, value); }
-  removeAttribute(name: string) { this.attributes.delete(name); }
-  focus() {}
-  getBoundingClientRect() { return { left: 0, top: 0, width: 112, height: 112 }; }
-}
 
 vi.mock("../src/view/modelEntry", () => ({
   get CHARACTER_MODEL_URLS() { return h.modelEntries; }, ITEM_MODEL_URLS: {}, ENVIRONMENT_MODEL_URLS: {},
@@ -77,7 +57,8 @@ vi.mock("../src/view/scene", () => ({ GameScene: class {
 vi.mock("../src/view/minimap", () => ({ MiniMap: class { expanded = false; update() {} } }));
 vi.mock("../src/view/hud", () => ({ Hud: class {
   isSettingsOpen = false;
-  constructor(_root: unknown, private changed: () => void) { h.hud = this; }
+  constructor(_root: unknown, private changed: () => void, _help: unknown, private options: { onContinue(): void }) { h.hud = this; }
+  continuePlay() { this.options.onContinue(); }
   openSettings() { this.isSettingsOpen = true; this.changed(); }
   closeSettings() { this.isSettingsOpen = false; this.changed(); }
   setPrompt() {}
@@ -86,7 +67,7 @@ vi.mock("../src/view/hud", () => ({ Hud: class {
   setLoadStatus = h.loadStatus;
   setBackgroundInert() {}
   setPause = h.pause;
-  update() {}
+  update = h.updateHud;
 } }));
 
 beforeEach(() => {
@@ -97,6 +78,7 @@ beforeEach(() => {
   h.useModels.mockReset();
   h.loadModel.mockReset();
   h.pause.mockClear();
+  h.updateHud.mockClear();
   h.modelEntries = {};
   h.loaderFails = false;
   h.sceneFails = false;
@@ -105,16 +87,7 @@ beforeEach(() => {
   h.coarse = false;
   h.now = performance.now();
   h.canvas = new ElementStub();
-  h.app = new ElementStub();
-  h.win = Object.assign(new EventTarget(), { innerWidth: 844, innerHeight: 390, devicePixelRatio: 1 });
-  h.elements = new Map(["app", "hud", "map", "touch", "loading", "loading-message", "loading-detail", "loading-progress", "loading-duck", "loading-play-caption", "loading-retry"].map(id => [id, id === "app" ? h.app : new ElementStub()]));
-  for (const id of ["app", "hud", "map", "touch"]) h.elements.get(id)!.setAttribute("inert", "");
-  h.elements.get("loading-retry")!.hidden = true;
-  vi.stubGlobal("window", h.win);
-  vi.stubGlobal("document", Object.assign(new EventTarget(), {
-    body: new ElementStub(), visibilityState: "visible", pointerLockElement: null,
-    getElementById: (id: string) => h.elements.get(id), createElement: () => new ElementStub(),
-  }));
+  Object.assign(h, installEntryDom());
   vi.stubGlobal("matchMedia", () => ({ matches: h.coarse }));
 });
 
@@ -296,6 +269,116 @@ it("keeps the last model pending past 20 seconds while the duck plays, then unco
   duck.dispatchEvent(new Event("click"));
   expect(caption.textContent).toContain("52回");
 });
+
+it("counts sauna residence during play and excludes settings and away time across resume", async () => {
+  vi.spyOn(performance, "now").mockImplementation(() => h.now);
+  const { LEVEL } = await import("../src/level/layout");
+  const initial = await import("../src/core/initialState");
+  const state = initial.createInitialState(LEVEL);
+  Object.assign(state.player, { stage: "child", pos: LEVEL.waypoints.saunaIn, zone: "sauna_entry", wet: "dry", towel: "head" });
+  state.milk.milk1 = state.milk.milk2 = "collected";
+  state.guardian.escortRequested = true;
+  vi.spyOn(initial, "createInitialState").mockReturnValue(state);
+  await import("../src/main");
+  const step = (ms: number) => h.frame(h.now += ms);
+  const elapsed = () => h.updateHud.mock.lastCall![0].sauna.elapsed as number;
+  step(16); // First draw finishes loading.
+  step(1000);
+  expect(elapsed()).toBeCloseTo(1);
+  h.win.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { code: "Escape", repeat: false, shiftKey: false }));
+  expect(h.hud.isSettingsOpen).toBe(true);
+  step(180000);
+  h.hud.closeSettings();
+  step(250);
+  expect(elapsed()).toBeCloseTo(1.25);
+  h.win.dispatchEvent(new Event("blur"));
+  expect(h.pause).toHaveBeenCalledWith("away");
+  step(300000);
+  h.hud.continuePlay();
+  step(500);
+  expect(elapsed()).toBeCloseTo(1.75);
+});
+
+for (const stage of ["child","adult"] as const) for (const device of ["keyboard","touch"] as const) {
+  it.each([false,true])(`${stage} releases held ${device} controls on sauna rest (dry before re-entry: %s)`,async dry => {
+    vi.spyOn(performance,"now").mockImplementation(()=>h.now);
+    const { LEVEL }=await import("../src/level/layout");
+    const { SAUNA_LIMIT, DT }=await import("../src/core/tuning");
+    const initial=await import("../src/core/initialState");
+    const ticks=vi.spyOn(await import("../src/core/tick"),"tick");
+    const state=initial.createInitialState(LEVEL);
+    const w=LEVEL.waypoints;
+    Object.assign(state.player,{stage,pos:{...w.saunaIn},zone:"sauna_entry",wet:"dry",towel:"head"});
+    state.milk.milk1=state.milk.milk2="collected";
+    if(stage==="adult") state.milk.milk3=state.milk.milk4="collected";
+    state.sauna.elapsed=SAUNA_LIMIT[stage]-.2;
+    state.guardian={at:8,pos:{...LEVEL.guardianPath[8]!},escortRequested:true};
+    vi.spyOn(initial,"createInitialState").mockReturnValue(state);
+    h.coarse=device==="touch";
+    await import("../src/main");
+    const step=(ms=1000*DT)=>h.frame(h.now+=ms);
+    const current=()=>h.updateHud.mock.lastCall![0] as GameState;
+    const key=(type:string,code:string,repeat=false,shiftKey=false)=>
+      h.win.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code,repeat,shiftKey}));
+    const control=(name:string)=>element("touch").find(name)!;
+    const pad=control("touch-pad"),run=control("touch-run"),interact=control("touch-primary");
+    const pointer=(target:ElementStub,type:string,id:number)=>target.dispatchEvent(Object.assign(
+      new Event(type,{cancelable:true}),{pointerId:id,pointerType:"touch",clientX:56,clientY:108}));
+    const click=(button:ElementStub)=>button.dispatchEvent(Object.assign(new Event("click"),{detail:1}));
+    step(); // reveal the first frame with the actual entry-point handlers
+    if(device==="keyboard") {
+      key("keydown","ShiftLeft",false,true);key("keydown","KeyS",false,true);
+    } else {
+      click(run); pointer(pad,"pointerdown",7);
+    }
+    step();
+    expect(ticks.mock.lastCall![1].run).toBe(true);
+    expect(current().player.pos.x).toBeGreaterThan(w.saunaIn.x);
+    // An action queued before the timeout, and a button pressed but not yet released.
+    if(device==="keyboard") key("keydown","KeyE",false,true);
+    else { click(interact); pointer(interact,"pointerdown",9); }
+    step(1000);
+    expect(current().player).toMatchObject({pos:w.saunaDoorDry,zone:"bath",wet:"wet"});
+    if(device==="touch") {
+      expect(run.attributes.get("aria-pressed")).toBe("false");
+      pointer(interact,"pointerup",9);
+      interact.dispatchEvent(Object.assign(new Event("click"),{detail:dry ? 0 : 1,pointerType:"touch",pointerId:9}));
+    }
+    for(let i=0;i<75;i++) {
+      if(device==="keyboard") {
+        key("keydown","KeyS",true,true); key("keydown","KeyE",true,true);
+      } else pointer(pad,"pointermove",7);
+      step();
+      expect(ticks.mock.lastCall![1]).toMatchObject({move:{x:0,z:0},interact:false,run:false});
+      expect(current().player).toMatchObject({pos:w.saunaDoorDry,zone:"bath",wet:"wet"});
+      expect(current().outcome.kind).toBe("playing");
+    }
+    if(device==="keyboard") {key("keyup","KeyS",false,true);key("keyup","KeyE",false,true);}
+    else pointer(pad,"pointerup",7);
+    if(dry) {
+      if(device==="keyboard") { key("keydown","KeyE",false,true); key("keyup","KeyE",false,true); }
+      else { pointer(interact,"pointerdown",9);pointer(interact,"pointerup",9);click(interact); }
+      step();expect(current().player.wet).toBe("dry");
+    }
+    const releasedAt = current().tickCount;
+    if(device==="keyboard") key("keydown","KeyS",false,true); // Shift itself was never released.
+    else pointer(pad,"pointerdown",7); // Same physical pointer id, now a new press.
+    step();expect(ticks.mock.lastCall![1].run).toBe(false);
+    for(let i=0;i<60 && current().player.zone==="bath" && current().outcome.kind==="playing";i++) step();
+    expect(current().tickCount-releasedAt).toBeGreaterThan(1);
+    if(dry) {
+      expect(current().player.zone).toBe("sauna_entry");
+      expect(current().sauna.elapsed).toBeCloseTo(DT,7);
+      expect(current().outcome.kind).toBe("playing");
+      if(device==="keyboard") {
+        key("keyup","ShiftLeft"); key("keydown","ShiftLeft",false,true);
+      } else {
+        pointer(run,"pointerdown",9); pointer(run,"pointerup",9); click(run);
+      }
+      step(); expect(ticks.mock.lastCall![1].run).toBe(true);
+    } else expect(current().outcome).toEqual({kind:"gameOver",reason:"F5"});
+  });
+}
 
 it("responds with text only when reduced motion is requested", async () => {
   vi.useFakeTimers();

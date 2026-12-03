@@ -266,15 +266,17 @@ describe("MiniMap DOM", () => {
     for (const id of ["milk1", "milk2", "milk3", "milk4"]) {
       const markers = byClass(host, `minimap-${id}`);
       expect(markers).toHaveLength(2);
-      expect(markers.every(m => m.getAttribute("display") === null)).toBe(true);
+      expect(markers.every(m => m.getAttribute("display") === "none")).toBe(true);
     }
     const milk1 = byClass(host, "minimap-milk1");
-    expect(milk1.every((m) => m.getAttribute("display") === null)).toBe(true);
+    expect(milk1.every((m) => m.getAttribute("display") === "none")).toBe(true);
+    map.update({ ...state, sauna: { ...state.sauna, beacon: "milk1" } }, 0);
+    expect(milk1.every(m => m.getAttribute("display") === null)).toBe(true);
 
     const next = { ...state, milk: { ...state.milk, milk1: "collected" }, doors: { ...state.doors, frontExit: "open" } } as GameState;
     map.update(next, Math.PI / 2);
     expect(milk1.every((m) => m.getAttribute("display") === "none")).toBe(true);
-    expect(byClass(host, "minimap-milk2").every((m) => m.getAttribute("display") === null)).toBe(true);
+    expect(byClass(host, "minimap-milk2").every((m) => m.getAttribute("display") === "none")).toBe(true);
     expect(players[0]!.getAttribute("transform")).toContain("rotate(90)");
     const door = byClass(host, "minimap-door-high").filter((d) => d.getAttribute("data-door") === "frontExit");
     expect(door.every((d) => d.getAttribute("data-state") === "open" && hasClass(d, "minimap-door-open"))).toBe(true);

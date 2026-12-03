@@ -44,7 +44,7 @@ class ElementStub extends EventTarget {
   children: ElementStub[] = [];
   textContent = "";
   innerHTML = "";
-  style: Record<string, string> = {};
+  style = { opacity: "", setProperty: vi.fn() };
   hidden = false;
   checked = false;
   open = false;
@@ -87,6 +87,31 @@ describe("settings HUD", () => {
     dialog.dispatchEvent(new Event("close"));
     expect(changes).toHaveBeenCalledTimes(2);
     expect(kb.takeFrame()).toMatchObject({ restart: true, move: { x: 0, z: 0 }, run: false, interact: false });
+  });
+
+  it.each([["child",60],["adult",300]] as const)("tracks the real %s hourglass with help off", (stage, limit) => {
+    vi.stubGlobal("document", { createElement: () => new ElementStub() });
+    const root = new ElementStub(), settings = new HelpSettings(memoryStorage());
+    settings.setEnabled(false);
+    const hud = new Hud(root as unknown as HTMLElement, undefined, settings);
+    const state = createInitialState(LEVEL);
+    Object.assign(state.player, { stage, zone: "sauna_entry" });
+    const clock = root.find("sauna-clock")!;
+    const samples = [
+      [limit, limit], [limit / 2, limit / 2], [11, 11],
+      [10 + 1e-10, 10], [10, 10], [1, 1], [0.3, 1],
+    ] as const;
+    for (const [left, seconds] of samples) {
+      state.sauna.elapsed = limit-left;
+      hud.update(state,LEVEL,0);
+      expect(clock.hidden).toBe(false);
+      expect(clock.style.setProperty).toHaveBeenLastCalledWith("--remaining", String((limit-state.sauna.elapsed)/limit));
+      expect(clock.attributes.get("data-urgent")).toBe(String(seconds <= 10));
+      expect(root.find("sauna-seconds")!.textContent).toContain(Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"));
+    }
+    state.player.zone = "bath"; hud.update(state,LEVEL,1);
+    expect(clock.hidden).toBe(true);
+    expect(clock.attributes.get("data-urgent")).toBe("false");
   });
 
   it("keeps key and shoes milestones visible over their checkpoint messages", () => {

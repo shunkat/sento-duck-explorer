@@ -58,8 +58,8 @@ export const ZONE_NAME: Record<ZoneId, string> = {
 };
 
 export const MILK_NAME: Record<MilkId, string> = {
-  milk1: "小さな穴の牛乳びん", milk2: "浅い湯だまりの牛乳びん",
-  milk3: "サウナの奥の牛乳びん", milk4: "露天風呂の牛乳びん",
+  milk1: "1本目の牛乳びん", milk2: "2本目の牛乳びん",
+  milk3: "3本目の牛乳びん", milk4: "4本目の牛乳びん",
 };
 
 export const CHECKPOINT_NAME: Record<CheckpointId, string> = {

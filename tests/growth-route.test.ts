@@ -94,7 +94,7 @@ describe("early exit is blocked by the high handle", () => {
   it("the Child cannot leave the kids' corner: the gate's latch is too high and the gate blocks", () => {
     const sim = new Sim();
     R.duckDrinksMilk1(sim);
-    sim.walk([W.passageSouth, W.passageNorth, { x: 0.9, z: 3.4 }]); // near the latch, out of milk2's reach
+    sim.walk([W.passageSouth, W.passageNorth, { x: 1.1, z: 3.83 }]); // within latch reach, outside the arriving guardian’s speaking range
     const ev = sim.press("interact");
     expect(ev.some((e) => e.kind === "rejected")).toBe(true);
     expect(sim.state.doors.kidsGate).toBe("closed");

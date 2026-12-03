@@ -14,7 +14,7 @@ describe("personal key and shoes", () => {
     sim.walk([{ x: 18.8, z: 7.2 }, W.gardenGateOut, W.gardenIn, LEVEL.exitItems.shoeKey]);
     expect(interactTarget(sim.state, LEVEL)).toMatchObject({ kind: "shoeKey", available: false });
     sim.press("interact"); expect(sim.state.belongings).toEqual({ shoeKey: "garden", shoes: "locker" });
-    sim.walk([W.gardenIn, W.gardenGateOut, { x: 18.8, z: 7.2 }, W.openAirMilkStand]); sim.press("interact");
+    sim.walk([W.gardenIn, W.gardenGateOut, { x: 18.8, z: 7.2 }, { x:18.8, z:W.openAirMilkStand.z }, W.openAirMilkStand]); sim.press("interact");
     R.adultCollectsShoeKey(sim); R.adultDriesAndDresses(sim); R.adultGetsShoes(sim); R.adultOpensFrontExit(sim); R.adultLeaves(sim);
     expect(sim.log.filter(e => e.kind === "shoeKeyCollected")).toHaveLength(1);
     expect(sim.log.filter(e => e.kind === "shoesWorn")).toHaveLength(1);

@@ -4,10 +4,62 @@
 //   socket_hand_r, socket_label  — both humans; socket_carry — Adult only (y 0.90 m)
 // Both outfits share the bottom-center origin. Materials, textures and triangle
 // budgets are checked by the asset pipeline, not here (no DOM image API in tests).
-import { Vector3, type Object3D } from "three";
+import { Matrix4, SkinnedMesh, Vector3, type BufferGeometry, type Object3D, type PerspectiveCamera } from "three";
 import type { HumanId } from "../core/types";
 
 export type Clothing = "clothed" | "unclothed";
+
+const silhouetteByGeometry = new WeakMap<BufferGeometry, number[]>();
+const viewMatrix = new Matrix4(), vertex = new Vector3();
+
+/** Cache the six extreme vertices of each limb. Only these points need skinning
+ * to keep its moving silhouette in a compressed portrait view. */
+function silhouetteVertices(geometry: BufferGeometry): number[] {
+  const cached = silhouetteByGeometry.get(geometry);
+  if (cached) return cached;
+  const positions = geometry.getAttribute("position"), joints = geometry.getAttribute("skinIndex");
+  if (!positions || !joints) return [];
+  const extremaByJoint = new Map<number, number[]>();
+  for (let i = 0; i < positions.count; i++) {
+    const joint = joints.getX(i);
+    let ends = extremaByJoint.get(joint);
+    if (!ends) {
+      ends = Array<number>(6).fill(i);
+      extremaByJoint.set(joint, ends);
+    }
+    for (let axis = 0; axis < 3; axis++) {
+      const p = positions.getComponent(i, axis), low = axis * 2, high = low + 1;
+      if (p < positions.getComponent(ends[low]!, axis)) ends[low] = i;
+      if (p > positions.getComponent(ends[high]!, axis)) ends[high] = i;
+    }
+  }
+  const result = [...new Set([...extremaByJoint.values()].flat())];
+  silhouetteByGeometry.set(geometry, result);
+  return result;
+}
+
+/** Shift the lens just far enough to include the posed outfit. Yaw, pitch
+ * and vertical FOV are kept, including the direction used by movement. */
+export function fitPortraitOutfit(root: Object3D, clothing: Clothing, camera: PerspectiveCamera, fov: number, shift: number): number {
+  const outfit = root.getObjectByName(clothing === "clothed" ? "outfit_clothed" : "outfit_bath");
+  if (!(outfit instanceof SkinnedMesh)) return shift;
+  root.updateWorldMatrix(true, false);
+  root.updateMatrixWorld(true); // SkinnedMesh refreshes its inverse bind matrix here, as in render.
+  viewMatrix.multiplyMatrices(camera.matrixWorldInverse, outfit.matrixWorld);
+  let left = Infinity, right = -Infinity, nearest = Infinity;
+  for (const i of silhouetteVertices(outfit.geometry)) {
+    outfit.getVertexPosition(i, vertex).applyMatrix4(viewMatrix);
+    if (vertex.z >= -camera.near) return shift;
+    nearest = Math.min(nearest, -vertex.z);
+    const x = -vertex.x / vertex.z;
+    left = Math.min(left, x); right = Math.max(right, x);
+  }
+  const halfWidth = .94 * Math.tan(fov * Math.PI / 360) * camera.aspect;
+  const fit = right - left > 2 * halfWidth ? (left + right) / 2 :
+    Math.max(right - halfWidth, Math.min(left + halfWidth, shift));
+  // Ease back to the geometric framing if part of the body reaches the lens.
+  return shift + (fit - shift) * Math.min(1, (nearest - camera.near) / camera.near);
+}
 
 /** Show the outfit for `clothing` (unclothed = bath). Returns false when the root lacks an outfit group. */
 export function applyOutfit(root: Object3D, clothing: Clothing): boolean {

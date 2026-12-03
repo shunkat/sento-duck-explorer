@@ -38,11 +38,13 @@ export class KeyboardState {
   private held = new Set<string>();
   private pressed = new Set<PressAction>();
   private shiftFromModifier = false;
+  private ignoreHeldShift = false;
 
   keyDown(code: string, repeat = false): void {
     // A key held while a dialog was opened must be released before it can
     // move the player again. Repeats after blur are not new presses.
     if (repeat && !this.held.has(code)) return;
+    if (!repeat && RUN_KEYS.has(code)) this.ignoreHeldShift = false;
     this.held.add(code);
     const action = PRESS_KEYS[code];
     if (action && !repeat) this.pressed.add(action);
@@ -76,11 +78,13 @@ export class KeyboardState {
    * leave the next ordinary movement running.
    */
   syncShiftModifier(shift: boolean): void {
-    this.shiftFromModifier = shift && this.moveHeld();
+    if (!shift) this.ignoreHeldShift = false;
+    this.shiftFromModifier = shift && !this.ignoreHeldShift && this.moveHeld();
   }
 
   /** Focus loss: forget held keys (no stuck movement) and pending presses. */
   blur(): void {
+    this.ignoreHeldShift ||= this.shiftFromModifier || this.held.has("ShiftLeft") || this.held.has("ShiftRight");
     this.held.clear();
     this.pressed.clear();
     this.shiftFromModifier = false;

@@ -8,9 +8,18 @@ import { restoreLatest, saveCheckpointIfReached } from "./checkpoints";
 import { guardianReadyForSauna, guardianTarget, stepGuardian } from "./guardian";
 import { crossesFrontExit, decideOutcome, entryViolation, npcWithinPushReach, pushesIntoWomensEntrance, stepsOnSoap } from "./rules";
 import { MSG } from "./text";
+import { bathFooting } from "../sim/bathing";
+import { DT, SAUNA_LIMIT } from "./tuning";
+import { EMPTY_INPUT, MILK_IDS } from "./types";
 import type { GameEvent, GameState, HumanId, InputFrame, TickResult } from "./types";
 
-export function tick(state: GameState, input: InputFrame, level: Level): TickResult {
+export function saunaVisitExpires(s: GameState, seconds: number): boolean {
+  const stage = s.player.stage;
+  return s.outcome.kind === "playing" && stage !== "duck" && isSauna(s.player.zone)
+    && s.sauna.elapsed + seconds >= SAUNA_LIMIT[stage] - 1e-8;
+}
+
+export function tick(state: GameState, input: InputFrame, level: Level, seconds = DT): TickResult {
   const events: GameEvent[] = [];
 
   // Rescue is a whole tick, both during play and after failure. Cleared games restart in the view.
@@ -29,15 +38,21 @@ export function tick(state: GameState, input: InputFrame, level: Level): TickRes
 
   const s: GameState = structuredClone(state);
   s.tickCount += 1;
+  s.wipeTicks = Math.max(0, s.wipeTicks - 1);
   const c: Ctx = { s, level, events, pending: [], grew: false };
   const p = s.player;
   const human: HumanId | null = p.stage === "duck" ? null : p.stage;
 
+  // On a long foreground frame the unsimulated interval passed before this
+  // newly sampled input. An already expired visit cannot collect a bottle.
+  const expiredAtDoor = saunaVisitExpires(state, seconds);
+  if (expiredAtDoor && Math.abs(seconds - DT) > 1e-8) input = EMPTY_INPUT;
+
   // 2. Action stage: one discrete action per tick.
-  if (input.interact) interact(c);
+  if (input.interact && !expiredAtDoor) interact(c);
   else if (input.toggleTowel) {
     // Explicit towel move (T or the action menu). Duck has no towel.
-    if (human) p.towel = p.towel === "head" ? "held" : "head";
+    if (human) { p.towel = p.towel === "head" ? "held" : "head"; s.wipeTicks = 0; }
   } else if (input.dipTowel) {
     // F1 only when the towel actually goes into the water: it must be in the hand.
     if (human && inBathWater(level, p.pos)) {
@@ -66,7 +81,8 @@ export function tick(state: GameState, input: InputFrame, level: Level): TickRes
       }
     } else {
       const before = p.pos;
-      const next = stepWalk(human, before, input.move, input.run, walls);
+      const footing = bathFooting(level,before);
+      const next = stepWalk(human, before, input.move, input.run, walls, footing.depth, footing.grade);
       // F8: the player pushes into the 女湯 entrance. Checked before and after
       // the move, so the step collision stopping the body still counts.
       const r = CHARACTER_RADIUS[human];
@@ -97,6 +113,29 @@ export function tick(state: GameState, input: InputFrame, level: Level): TickRes
 
   // 4. Wetness from water zones.
   if (isWetSource(p.zone) || inBathWater(level, p.pos)) p.wet = "wet";
+
+  if (s.sauna.beacon && s.milk[s.sauna.beacon] === "collected") s.sauna.beacon = null;
+  if (!c.pending.length && human && (isSauna(p.zone) || expiredAtDoor)) {
+    const limit = SAUNA_LIMIT[human];
+    s.sauna.elapsed += seconds;
+    s.sauna.warmed = true;
+    if (s.sauna.elapsed >= limit - 1e-8) {
+      p.pos = { ...level.waypoints.saunaDoorDry };
+      p.zone = zoneAtOr(level, p.pos, "bath");
+      p.vel = { x: 0, z: 0 }; p.wet = "wet";
+      s.sauna.elapsed = 0;
+      events.push({ kind: "saunaRest" });
+    }
+  } else if (!isSauna(p.zone)) {
+    s.sauna.elapsed = 0;
+    if (human && s.sauna.warmed && bathFooting(level, p.pos).cold && !bathFooting(level, state.player.pos).cold) {
+      s.sauna.warmed = false;
+      s.sauna.beacon = MILK_IDS.find(id => s.milk[id] === "available") ?? null;
+      if (s.sauna.beacon) events.push({ kind: "clarity" });
+    }
+  }
+
+  if (p.wet === "wet" || c.grew || p.clothing !== state.player.clothing) s.wipeTicks = 0;
 
   // 5. The guardian keeps watch (scripted; never blocks).
   s.guardian = stepGuardian(s.guardian, guardianTarget(s, level), level);
