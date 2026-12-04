@@ -46,7 +46,12 @@ describe('six-tier sauna production geometry',()=>{
     const start=20+file.readUInt32LE(12)+8,v=g.bufferViews[g.images[i].bufferView];
     return file.subarray(start+(v.byteOffset??0),start+(v.byteOffset??0)+v.byteLength);
   };
-  for(let i=0;i<baseline.images.length;i++)expect(pngPixels(imageBytes(bytes,current,i))).toEqual(pngPixels(imageBytes(oldBytes,baseline,i)));
+  // Both buffers include the decoded PNG header and every pixel byte.
+  // Native exact byte comparison avoids generic deep traversal of large images.
+  for(let i=0;i<baseline.images.length;i++) {
+   const actual=pngPixels(imageBytes(bytes,current,i)),expected=pngPixels(imageBytes(oldBytes,baseline,i));
+   expect(actual.equals(expected),`image ${i}: decoded header and pixels`).toBe(true);
+  }
 
   const packing=JSON.parse(read('assets/sauna-tiered/packing.json').toString());
   expect(packing.output_sha256).toBe(audit.output_sha256);

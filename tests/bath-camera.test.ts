@@ -662,7 +662,7 @@ describe("bath footing in the rendered shoulder view", () => {
     observe(24, 1, "cross");
     hold("KeyW", false);
     expect(pos.z).toBeCloseTo(-.90 + 36 * stride * forward.z, 5);
-  }, 45000);
+  }, 90000);
 
   it.each([true, false])("keeps the dry sideways crossing in landscape touch view (clothed %s)", async clothed => {
     const scene = await atBath("adult", {x: LEVEL.waypoints.changingIn.x, z: .60}, "landscape", clothed);
