@@ -1,6 +1,7 @@
 // Input-only route scripts. Every state change passes through tick.
 import { expect } from "vitest";
 import { LEVEL } from "../../src/level/layout";
+import { SAUNA_ROUTE } from "../../src/level/sauna";
 import type { Sim } from "./sim";
 const W = LEVEL.waypoints;
 
@@ -33,9 +34,7 @@ export function childAsksGuardian(sim: Sim): void {
 
 // Each alternating gap fits Child; the bottles never grow Adult behind these rows.
 export const SAUNA_CROWD_ROUTE = [
-  W.saunaIn, { x: 13.6, z: 1.9 }, { x: 15.13, z: 1.9 },
-  { x: 15.13, z: 0.8 }, { x: 16.53, z: 0.8 }, { x: 16.53, z: 2.9 },
-  { x: 17.9, z: 2.9 }, { x: 17.9, z: .64 }, W.saunaMilkStand,
+  W.saunaIn, ...SAUNA_ROUTE,
 ];
 export function childDrinksSaunaMilk(sim: Sim): void {
   sim.press("interact"); // dry before entering

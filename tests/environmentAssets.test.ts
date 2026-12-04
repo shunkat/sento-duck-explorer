@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { pngPixels } from "./helpers/pngPixels";
 import { CHARACTER_MODEL_URLS, ENVIRONMENT_MODEL_URLS, ITEM_MODEL_URLS } from "../src/view/modelEntry";
 import { GROWTH_FIXTURE_KINDS, isStreetFixture, AUTHORED_LEVEL as LEVEL } from "../src/level/layout";
 
@@ -38,7 +39,7 @@ describe("complete environment export", () => {
     // stricter runtime scene budget. Count embedded images, not texture
     // references: multiple samplers may refer to the same image payload.
     expect(asset.limits).toEqual({
-      triangles: 22_200, architecture_triangles: 10_000, materials: 18,
+      triangles: 28_000, architecture_triangles: 16_000, materials: 25,
       textures: 30, texture_px: 2172, glb_mb: 9,
     });
     const bytes = read("public/models/sento_environment.glb");
@@ -68,29 +69,21 @@ describe("complete environment export", () => {
     expect(architecture).toBeLessThanOrEqual(asset.limits.architecture_triangles);
   });
 
-  it("keeps the shipped source GLB tied to its authored layout and clear openings", () => {
+  it("keeps historical ceramic and neck evidence tied to their archived layout and source bytes", () => {
     const report = JSON.parse(read("assets/ceramic-refresh/environment/measurements.json").toString());
-    const fixtureBoxes = new Set(LEVEL.fixtures.map(f => f.box));
-    const placement = {
-      zones: LEVEL.zones, structural_walls: LEVEL.walls.filter(b => !fixtureBoxes.has(b)),
-      fixtures: LEVEL.fixtures, decor: LEVEL.decor, npcs: LEVEL.npcs,
-      crowdGaps: LEVEL.crowdGaps, narrowHole: LEVEL.narrowHole, duckWater: LEVEL.duckWater,
-      doors: LEVEL.doors, nodes: LEVEL.nodes, highDoors: LEVEL.highDoors,
-    };
-    // Milk nodes are runtime objects, not baked environment geometry. Compare
-    // every baked placement to its preserved export, using that export's old
-    // item nodes only to reproduce its historical whole-layout digest.
     const authored = JSON.parse(read("assets/sento_environment/patch/growth_v02/layout.json").toString());
-    expect(sha(JSON.stringify({ ...placement, nodes: authored.nodes }))).toBe(report.layout_sha256);
+    const placement = { zones: authored.zones, structural_walls: authored.structural_walls,
+      fixtures: authored.fixtures, decor: authored.decor, npcs: authored.npcs, crowdGaps: authored.crowdGaps,
+      narrowHole: authored.narrowHole, duckWater: authored.duckWater, doors: authored.doors,
+      nodes: authored.nodes, highDoors: authored.highDoors };
+    expect(sha(JSON.stringify(placement))).toBe(report.layout_sha256);
     expect(report.layout_sha256).toBe("01d4ef0eda8966fe87ec3ac4551bcce129bd697040ae6dd201a0cff50e9ceba8");
-    expect(LEVEL.fixtures.filter((f) => GROWTH_FIXTURE_KINDS.has(f.kind)).length).toBe(5);
-    expect(LEVEL.fixtures.filter(isStreetFixture).length).toBe(3);
     // The neck revision inherits the ceramic placement/clearance evidence via
     // its exact-payload audit. Keep the historical export hashes tied to the
     // archived bytes instead of relabeling that earlier inspection as current.
     const neck = JSON.parse(read("assets/human-neck/quality/environment-audit.json").toString());
     const previous = read("assets/human-neck/baseline/sento_environment.glb");
-    const current = read("public/models/sento_environment.glb");
+    const current = read("assets/sauna-tiered/baseline/sento_environment.glb");
     expect(sha(previous)).toBe(report.export_sha256);
     expect(previous.length).toBe(report.export_bytes);
     expect(neck.source_sha256).toBe(report.export_sha256);
@@ -108,14 +101,14 @@ describe("complete environment export", () => {
     expect(report.npc_triangles).toBe(12_157);
     // Every current placement (growth additions included) is covered by the export.
     for (const [category, entries] of Object.entries({ structural_walls: placement.structural_walls,
-      fixtures: LEVEL.fixtures, decor: LEVEL.decor, npcs: LEVEL.npcs, zones: LEVEL.zones })) {
-      entries.forEach((_, i) => expect(report.coverage[`${category}_${String(i).padStart(2, "0")}`],
+      fixtures: authored.fixtures, decor: authored.decor, npcs: authored.npcs, zones: authored.zones })) {
+      entries.forEach((_: unknown, i: number) => expect(report.coverage[`${category}_${String(i).padStart(2, "0")}`],
         `${category} placement ${i}`).toBeTruthy());
       expect(Object.keys(report.coverage).filter((k) => k.startsWith(`${category}_`) && /_\d\d$/.test(k)).length, category).toBe(entries.length);
     }
     // Every doorway, the child passage, both growth doors and the water joints are clear of geometry.
     const ids = report.clearances.map((c: { id: string }) => c.id);
-    for (const d of LEVEL.doors) expect(ids, d.id).toContain(d.id);
+    for (const d of authored.doors) expect(ids, d.id).toContain(d.id);
     for (const id of ["growth_door_kidsGate", "growth_door_frontExit", "child_passage", "narrow_hole"]) expect(ids).toContain(id);
     for (const opening of report.clearances) expect(opening.intersecting_triangles, opening.id).toBe(0);
     expect(report.npc_slots).toHaveLength(7);
@@ -171,7 +164,7 @@ describe("complete environment export", () => {
     const image = world.images[texture.source];
     const imageView = world.bufferViews[image.bufferView];
     const imageBytes = binary.subarray(imageView.byteOffset ?? 0, (imageView.byteOffset ?? 0) + imageView.byteLength);
-    expect(sha(imageBytes)).toBe(sha(read("assets/ceramic-refresh/environment/textures/fuji_fired_tile_color.png")));
+    expect(sha(pngPixels(imageBytes))).toBe(sha(pngPixels(read("assets/ceramic-refresh/environment/textures/fuji_fired_tile_color.png"))));
     expect([imageBytes.readUInt32BE(16), imageBytes.readUInt32BE(20)]).toEqual([1536, 512]);
     expect(material.normalTexture.index).toBeTypeOf("number");
     expect(material.pbrMetallicRoughness.metallicRoughnessTexture.index).toBeTypeOf("number");

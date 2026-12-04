@@ -1,0 +1,30 @@
+{
+  "sha256": "f995a08748fc0ac47c9b4ed080e5718e87c298fbcaa8ef59c07a955b4dee47a7",
+  "glb_bytes": 6622784,
+  "glb_mb": 6.622784,
+  "triangles": 24178,
+  "architecture_triangles": 12021,
+  "npc_triangles": 12157,
+  "vertices": 35371,
+  "materials": 25,
+  "textures": 31,
+  "images": 25,
+  "finite_vertices": true,
+  "bounds": {
+    "min": [
+      -3.200000047683716,
+      -0.28999999165534973,
+      -9.100000381469727
+    ],
+    "max": [
+      36.099998474121094,
+      4.5000000186264515,
+      12.100000381469727
+    ]
+  },
+  "width": 39.29999852180481,
+  "depth": 21.200000762939453,
+  "height": 4.790000010281801,
+  "measured_date": "2026-12-04",
+  "tool": "Three.js GLTFLoader actual geometry, image decoding skipped; lossless decoded-pixel equality recorded in packing audit"
+}

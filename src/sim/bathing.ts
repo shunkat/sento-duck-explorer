@@ -2,6 +2,7 @@ import type { Vec2 } from "../core/types";
 import type { Level } from "../level/layout";
 import { shoreOf, inAny } from "./waterRegion";
 import { box, containsPoint } from "./geometry";
+import { saunaFloor } from "../level/sauna";
 
 export const MAIN_BATH_DEPTH = .23;
 const MAIN_SURFACE = .032;
@@ -33,6 +34,8 @@ export function plungeAccess(level: Level) {
 }
 
 export function bathFooting(level: Level, p: Vec2): { ground: number; depth: number; cold: boolean; grade: number } {
+  const sauna = saunaFloor(p);
+  if (sauna) return { ...sauna, depth: 0, cold: false };
   if (inAny(level.duckWater,p)) {
     // Use the outside edge of the connected basin, including the play pool and
     // tunnel. The joint between water rectangles has no dry ridge.

@@ -670,3 +670,15 @@ This user-requested presentation change supersedes earlier permanent HUD objecti
 - Settings isolate pointer/keyboard input and pause the simulation; opening/closing clears queued/held input. Failure/restart and clear/new-game overlays remain available with help disabled.
 - Fixed world boards have opaque textured faces, depth testing and ordinary perspective. Procedural Japanese text and drawn pictograms are original code artwork under the repository MIT license; no third-party raster or model asset is introduced. They stay outside environment placeholder groups so loaded GLBs do not replace them. Door-side placement and orientation are checked against the real architecture.
 - Ordinary controls are shown at their usable location rather than as a permanent walkthrough. Physical manners notices remain visible regardless of the help setting. Readability and approach visibility belong to the supervisor's combined final visual checks.
+
+## Six-tier sauna redesign (2026-12-04, Codex)
+
+The user's request replaces the flat three-row room with six rising seating levels and darker finishes. Codex implements this task under the user's explicit exception; Kiro recovery continues separately. This is not recorded as Kiro-authored implementation.
+
+The official six-tier room at [Asaka Sauna Nagomi](https://asaka-sauna-nagomi.com/saunas/) informs the broad timber seating, horizontal risers, entry landing and low warm light. Its darker room photographs inform the wall and ceiling palette. Photographs are reference only; no photograph, logo or copied texture is distributed. Room dimensions are original game design choices, not measurements of the facility.
+
+`src/level/sauna.ts` is the common source for six foot platforms, seat surfaces, smaller access steps, room bounds, ceiling, side gallery and visitor anchors. A wide main stair allows either human stage to reach every level. An upper side gallery retains the three Child-only crowd gaps and the reversible milk3 route, without narrowing the main stair. Real partitions prevent collection through the side wall or from a different floor. The sauna bottle still leaves the player as Child; growth occurs at milk4 outside.
+
+Room-specific dark timber/charcoal materials and restrained amber light preserve readable step edges and the exit. Shared cedar materials and global exposure must not darken the other rooms. The GLB and fallback use the same geometry contract; former flat benches and the low ceiling are removed rather than covered. Player footing, camera headroom and visitor feet/seats follow the new support heights.
+
+Automated coverage targets ascent/descent, support height, camera clearance, the three gaps, milk/checkpoint round trips and existing sauna rules. Fixed-camera material inspection is distinct from normal-input play. Existing verification ownership and the user's periodic-release authorization remain in force; no new full playthrough or blanket quality approval is implied.

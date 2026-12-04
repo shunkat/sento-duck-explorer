@@ -3,6 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import type { GameState, HumanId } from "../src/core/types";
 import { DT, WALK_SPEED } from "../src/core/tuning";
 import { CHARACTER_RADIUS, LEVEL } from "../src/level/layout";
+import { SAUNA_ROUTE } from "../src/level/sauna";
 import { loadBathTiles } from "./helpers/bathTiles";
 import { startRigEntry } from "./helpers/rigEntry";
 import { childDrinksMilk2, duckDrinksMilk1 } from "./helpers/route";
@@ -103,14 +104,14 @@ for (const age of ["child","adult"] as const) for (const outfit of ["unclothed",
     sim.state=structuredClone(starts[age]);
     sim.walk([way.tubNorth,way.bathMid,way.saunaDoorDry]);
     sim.press("interact"); sim.idle(120);
-    sim.walk([way.saunaIn,{x:13.6,z:1.9}]);
+    sim.walk([way.saunaIn,...SAUNA_ROUTE.slice(0,-1),{x:19,z:-1.05}]);
     const {input,frame,shoes,point}=await character(age,outfit,s=>Object.assign(s,sim.state));
-    const gap=LEVEL.crowdGaps[0]!.box;
+    const gap=LEVEL.crowdGaps[2]!.box;
     let crossed=false;
-    input("KeyS","keydown");
+    input("KeyW","keydown");
     for (let n=0;n<80;n++) {
       const view=frame();
-      crossed ||= view.focus.x > gap.maxX;
+      crossed ||= view.focus.x < gap.minX;
       for (const {i} of shoes) {
         const p=point(i);
         if (p.x<=gap.minX || p.x>=gap.maxX) continue;
@@ -119,7 +120,7 @@ for (const age of ["child","adult"] as const) for (const outfit of ["unclothed",
       }
       if (crossed) break;
     }
-    input("KeyS","keyup");
+    input("KeyW","keyup");
     expect(crossed).toBe(age==="child");
   });
   it.each(["direct","diagonal","restart","immediate reversal"] as const)(`keeps both ${outfit} ${age} shoes inside the dry bath wall on a %s approach`,async path => {

@@ -3,6 +3,7 @@
 import type { Object3D } from "three";
 import type { CharacterId, CheckpointId, CoreState, Vec2 } from "../core/types";
 import { CHARACTER_RADIUS, type Level } from "../level/layout";
+import { SAUNA_ROOM, SAUNA_CEILING_Y, SAUNA_NPC_ANCHORS } from "../level/sauna";
 import { BATH_VISITORS, seatedFronts, VISITOR_BODIES } from "../level/visitors";
 import { bathFooting, plungeAccess } from "../sim/bathing";
 import { wallsFor } from "../sim/movement";
@@ -143,20 +144,25 @@ export interface Obstacles {
   hole: AABB;
   /** Clear opening below the header between the bath and the changing room. */
   bathDoor?: AABB;
+  /** Local raised rooms; other rooms keep the original ceiling. */
+  ceilings?: readonly { box: AABB; y: number }[];
 }
 
 export const obstaclesFor = (level: Level, doors: CoreState["doors"]): Obstacles => {
-  const lowFixtures = level.fixtures.filter((f) => f.height < WALL_HEIGHT - 0.4);
+  const lowFixtures = level.fixtures.filter((f) => f.height <
+    (inBox(SAUNA_ROOM, { x: (f.box.minX + f.box.maxX) / 2, z: (f.box.minZ + f.box.maxZ) / 2 }) ? SAUNA_CEILING_Y : WALL_HEIGHT) - .4);
   const rims = plungeAccess(level).rims;
   const feet = seatedFronts(level.npcs);
-  const lowSet = new Set<AABB>([...lowFixtures.map(f => f.box), ...rims, ...feet, ...VISITOR_BODIES]);
+  const lowSet = new Set<AABB>([...lowFixtures.map(f => f.box), ...rims, ...feet, ...VISITOR_BODIES, ...level.npcs]);
   return {
     boxes: wallsFor(level, doors).filter((b) => !lowSet.has(b)),
     low: [...lowFixtures.flatMap(f => (f.kind === "plunge" ? rims : [f.box]).map(box => ({ box, top: f.height }))),
-      ...feet.map(box => ({box, top: .88})),
+      ...feet.map(box => ({box, top: .88 + bathFooting(level, { x: box.minX, z: box.minZ }).ground})),
+      ...level.npcs.map((box, i) => ({ box, top: (SAUNA_NPC_ANCHORS[i]?.standing ? 1.7 : 1.25) + bathFooting(level, { x: box.minX, z: box.minZ }).ground })),
       ...VISITOR_BODIES.map((box,i) => ({ box, top: 1.65 + bathFooting(level,BATH_VISITORS[i]!.pos).ground }))],
     hole: level.narrowHole.box,
     bathDoor: level.doors.find(door => door.id === "bath_changing")?.box,
+    ceilings: [{ box: SAUNA_ROOM, y: SAUNA_CEILING_Y }],
   };
 };
 
@@ -363,14 +369,20 @@ export function frameBathTarget(pose: Pose, focus: Vec3, id: CharacterId, yaw: n
 export function safeEye(base: Vec2, eye: Vec3, obs: Obstacles): Vec3 {
   // Clip with the blockers for the height the eye will finally have: low
   // fixtures (e.g. the hole's sides) block an eye that the lid pushes down.
-  let y = Math.min(eye.y, CEILING_Y - 0.15);
+  const ceilingAt = (p: Vec2) => obs.ceilings?.find(c => inBox(c.box, p))?.y ?? CEILING_Y;
+  let y = Math.min(eye.y, ceilingAt(base) - 0.15);
   if (inBox(obs.hole, base)) y = Math.min(y, HOLE_LID_Y - 0.1);
   let e2 = clipSegment(base, { x: eye.x, z: eye.z }, blockingAt(obs, y));
+  // A lens over a neighbouring low roof cannot use the tall room's ceiling.
+  if (y > ceilingAt(e2) - .15) {
+    y = ceilingAt(e2) - .15;
+    e2 = clipSegment(base, e2, blockingAt(obs, y));
+  }
   const underHeader = 2.25 - CAMERA_MARGIN; // Underside of the rendered cedar header, with lens clearance.
   if (obs.bathDoor && y > underHeader) {
     const gap = distance(e2, closestPoint(obs.bathDoor, e2));
     const width = obs.bathDoor.maxX - obs.bathDoor.minX;
-    const headroom = underHeader + (CEILING_Y - .15 - underHeader) * smoothstep((gap - CAMERA_MARGIN) / width);
+    const headroom = underHeader + (ceilingAt(e2) - .15 - underHeader) * smoothstep((gap - CAMERA_MARGIN) / width);
     if (y > headroom) {
       y = headroom;
       e2 = clipSegment(base, e2, blockingAt(obs, y));
@@ -440,7 +452,7 @@ export const CHECKPOINT_VIEW_YAW: Record<CheckpointId, number> = {
   duckMilkFound: Math.PI / 2,
   childGrown: 0,
   escortJoined: Math.PI / 2,
-  childMilkFound: Math.PI,
+  childMilkFound: Math.PI / 2, // face the reversible upper gallery toward its stair
   adultGrown: 0,
   shoeKeyFound: -Math.PI / 2,
   shoesWorn: Math.PI / 2,

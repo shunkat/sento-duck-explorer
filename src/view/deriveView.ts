@@ -79,7 +79,7 @@ export function deriveView(s: GameState, level: Level): View {
   const milk = {} as View["milk"];
   for (const id of MILK_IDS) {
     const n = level.nodes[id];
-    milk[id] = { pos: { x: n.x, y: 0, z: n.z }, visible: s.milk[id] === "available" };
+    milk[id] = { pos: { x: n.x, y: id === "milk3" ? bathFooting(level, n).ground : 0, z: n.z }, visible: s.milk[id] === "available" };
   }
   const a = characters[s.player.stage];
   const footing = bathFooting(level, s.player.pos);

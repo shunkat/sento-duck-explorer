@@ -64,3 +64,13 @@ Editable masters and production methods: assets/ceramic-refresh/.
 and exact-payload environment integration by the Sento Duck Explorer project.
 Original source credits and licenses above remain applicable.
 Editable NPC masters, methods and preservation records: assets/human-neck/.
+
+2026-12-04 six-tier sauna: original project geometry authored directly through
+Codex and Blender under the user's specific authorization. Six timber seats,
+broad access steps, a separate upper gallery, dark room-only finishes and
+recessed amber lighting replace the old flat sauna benches. Existing shared
+material definitions, unrelated room geometry and NPC mesh payloads remain.
+The six sauna visitor placement frames move to the new supported gallery.
+PNG compression is optimized losslessly; decoded pixel arrays remain identical.
+Official sauna photography was viewed only as reference and is not included.
+Shared geometry source and measured evidence: assets/sauna-tiered/README.md.

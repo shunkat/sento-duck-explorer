@@ -2,6 +2,7 @@
 // normalization or layout inference may move the architectural geometry.
 import * as THREE from "three";
 import { expandWorld } from "./expandedWorld";
+import { finishSaunaMaterials } from "./saunaAppearance";
 import type { ModelLibrary } from "./models";
 import { BackgroundNpcs, NPC_LOD_IDS } from "./backgroundNpcs";
 
@@ -116,6 +117,7 @@ export class WorldEnvironment {
       return;
     }
     expandWorld(root);
+    finishSaunaMaterials(root);
     this.current?.root.removeFromParent();
     root.name = WORLD_ENVIRONMENT_ID;
     this.parent.add(root);

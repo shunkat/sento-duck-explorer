@@ -5,6 +5,7 @@ import { decideOutcome } from "../src/core/rules";
 import { tick } from "../src/core/tick";
 import { EMPTY_INPUT } from "../src/core/types";
 import { LEVEL } from "../src/level/layout";
+import { SAUNA_ROUTE } from "../src/level/sauna";
 import * as R from "./helpers/route";
 import { Sim } from "./helpers/sim";
 
@@ -74,8 +75,8 @@ describe("F1–F8 for the human player", () => {
       const sim = adultOut();
       sim.walk([{ x: 3.0, z: 2.3 }, W.bathMid, W.saunaDoorDry]);
       sim.press("interact"); // dry at the sauna door
-      sim.walk([W.saunaIn, { x: 13.6, z: 1.9 }]);
-      expect(sim.state.player.zone).toBe("sauna_entry");
+      sim.walk([W.saunaIn, ...SAUNA_ROUTE.slice(0,-1), { x: 18.95, z: -1.05 }]);
+      expect(sim.state.player.zone).toBe("sauna_crowd");
       sim.press(key);
       over(sim, id);
     }
@@ -85,8 +86,8 @@ describe("F1–F8 for the human player", () => {
     const sim = adultOut();
     sim.walk([{ x: 3.0, z: 2.3 }, W.bathMid, W.saunaDoorDry]);
     sim.press("interact");
-    sim.walk([W.saunaIn, { x: 13.6, z: 1.9 }]);
-    sim.hold({ x: 1, z: 0 }, 60); // into the first row (blocked, Adult does not fit a gap)
+    sim.walk([W.saunaIn, ...SAUNA_ROUTE.slice(0,-1), { x: 18.95, z: -1.05 }]);
+    sim.hold({ x: -1, z: 0 }, 60); // the crowd blocks the side gallery, not the main stair
     sim.expectPlaying();
   });
 

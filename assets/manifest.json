@@ -149,7 +149,7 @@
           1.25
         ],
         "wall_visual_height": [
-          1.0,
+          1,
           1.2
         ]
       },
@@ -214,7 +214,7 @@
         "bounds": {
           "min": [
             -0.30918975174523816,
-            -2.6679847309866634e-08,
+            -2.6679847309866634e-8,
             -0.20662735926059123
           ],
           "max": [
@@ -244,9 +244,9 @@
           "meaning": "Right forearm bone attachment; this is the unchanged root-local rest position; follows the animated hand."
         },
         "socket_label": {
-          "x": 0.0,
+          "x": 0,
           "y": 1.340000033378601,
-          "z": -0.0,
+          "z": 0,
           "meaning": "label anchor above the head; excluded from mesh bounds"
         }
       },
@@ -313,7 +313,7 @@
         "bounds": {
           "min": [
             -0.3861035423965371,
-            -4.405990112474328e-07,
+            -4.405990112474328e-7,
             -0.2743406623627991
           ],
           "max": [
@@ -343,9 +343,9 @@
           "meaning": "Right forearm bone attachment; this is the unchanged root-local rest position; follows the animated hand."
         },
         "socket_label": {
-          "x": 0.0,
+          "x": 0,
           "y": 1.850000023841858,
-          "z": -0.0,
+          "z": 0,
           "meaning": "label anchor above the head; excluded from mesh bounds"
         }
       },
@@ -1138,24 +1138,24 @@
     "sento_environment": {
       "stage": 3,
       "status": "exported",
-      "revision": "human-neck-v01",
+      "revision": "sauna-six-tier-v01",
       "origin": "Identity root; authored world coordinates from LEVEL, not normalized",
       "limits": {
-        "triangles": 22200,
-        "architecture_triangles": 10000,
-        "materials": 18,
+        "triangles": 28000,
+        "architecture_triangles": 16000,
+        "materials": 25,
         "textures": 30,
         "texture_px": 2172,
         "glb_mb": 9
       },
       "measured": {
-        "height": 3.0399999916553497,
+        "height": 4.790000010281801,
         "width": 39.29999852180481,
         "depth": 21.200000762939453,
         "max_width": 39.29999852180481,
-        "triangles": 22064,
-        "vertices": 29963,
-        "materials": 17,
+        "triangles": 24178,
+        "vertices": 35371,
+        "materials": 25,
         "textures": 31,
         "images": 25,
         "texture_px": 1536,
@@ -1269,22 +1269,22 @@
           ],
           "max": [
             36.099998474121094,
-            2.75,
+            4.5000000186264515,
             12.100000381469727
           ]
         },
-        "glb_bytes": 8560196,
-        "glb_mb": 8.560196,
-        "sha256": "27b49962cbd576db8c7bd350231168935a3176017a97ef629b26d28ce7320bf3",
+        "glb_bytes": 6622784,
+        "glb_mb": 6.622784,
+        "sha256": "f995a08748fc0ac47c9b4ed080e5718e87c298fbcaa8ef59c07a955b4dee47a7",
         "finite_vertices": true,
-        "architecture_triangles": 9907,
+        "architecture_triangles": 12021,
         "npc_triangles": 12157,
-        "measured_date": "2026-12-01",
-        "tool": "Three.js GLTFLoader actual geometry; image decoding skipped; embedded image headers measured"
+        "measured_date": "2026-12-04",
+        "tool": "Three.js GLTFLoader actual geometry, image decoding skipped; lossless decoded-pixel equality recorded in packing audit"
       },
       "layout_sha256": "01d4ef0eda8966fe87ec3ac4551bcce129bd697040ae6dd201a0cff50e9ceba8",
-      "quality_record": "assets/sento_environment/quality/measurements.json",
-      "notes": "Exact-payload integration of seven corrected NPC necks from the standalone Blender assets; all architecture, materials, textures, UVs, indices and node transforms retained."
+      "quality_record": "assets/sauna-tiered/measurements.json",
+      "notes": "Original six-tier sauna, broad stair and dark dedicated finishes. Local Blender patch preserves all other-room materials/textures and NPC mesh bytes; six gallery placement frames updated. Historical neck/ceramic evidence remains on archived revisions."
     },
     "npc_bath_tattooed": {
       "stage": 3,

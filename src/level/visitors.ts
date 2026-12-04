@@ -15,7 +15,11 @@ export function seatedFronts(benches: readonly AABB[]): AABB[] {
   if (!fronts) {
     fronts = benches.filter(b => b.maxZ - b.minZ >= .6).map(b => {
       const center = (b.minZ + b.maxZ)/2;
-      return box(b.maxX, center-.23, b.maxX+.20, center+.23);
+      // The unchanged 0.9-scale seated model reaches 0.484 m forward
+      // from its placement center. Narrow gallery seats must still protect
+      // those knees/toes; the old 0.20 m extension assumed wider benches.
+      const forward = Math.max(.20, .50 - (b.maxX - b.minX) / 2);
+      return box(b.maxX, center-.23, b.maxX+forward, center+.23);
     });
     seatFronts.set(benches, fronts);
   }

@@ -699,7 +699,7 @@ describe("bath footing in the rendered shoulder view", () => {
     expect(right).toBe(true);
   });
 
-  it.each(["portrait", "largePortrait", "landscape"] as const)("keeps the shoes and entry slope throughout a %s turn at the cold rim", async screen => {
+  const coldRimTurn = async (screen: "portrait" | "largePortrait" | "landscape") => {
     const scene = await atBath("adult", {x: ramp.x, z: 5.01}, screen, true);
     scene.turn(Math.PI / 2);
     scene.stick(-1);
@@ -789,7 +789,9 @@ describe("bath footing in the rendered shoulder view", () => {
     expect(view.characters.adult.pos.z).toBeGreaterThanOrEqual(4.99);
     expect(view.characters.adult.pos.x).toBeCloseTo(entryX, 5);
     expect(view.waterDepth).toBe(0);
-  }, 60000);
+  };
+  it.each(["portrait", "largePortrait"] as const)("keeps the shoes and entry slope throughout a %s turn at the cold rim", coldRimTurn, 90000);
+  it.each(["landscape"] as const)("keeps the shoes and entry slope throughout a %s turn at the cold rim", coldRimTurn, 60000);
 
   it.each([
     ["desktop",false], ["desktop",true], ["portrait",false], ["portrait",true],

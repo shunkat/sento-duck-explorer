@@ -37,7 +37,7 @@ export function sentoSigns(level: Level): SentoSign[] {
       position: { x: sauna.minX - .025, y: 1.55, z: sauna.maxZ + .52 }, yaw: -Math.PI / 2,
       width: .72, height: .92, color: "#236c78" },
     { id: "sauna-manners", title: "サウナのお約束", lines: ["静かに・押さずに", "具合が悪いときは", "周りに知らせてください"], icon: "quiet",
-      position: { x: sauna.maxX + 1, y: 1.55, z: .125 }, yaw: 0,
+      position: { x: sauna.maxX + .045, y: 1.55, z: -.65 }, yaw: Math.PI / 2,
       width: .8, height: .92, color: "#815339" },
     { id: "walk-in-bath", title: "すべりやすい床", lines: ["走らず", "ゆっくり歩こう"], icon: "walk",
       position: { x: level.soaps[0]!.pos.x, y: 1.84, z: changing.maxZ + .055 }, yaw: 0,

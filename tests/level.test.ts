@@ -12,6 +12,7 @@ import {
 import { moveCircle } from "../src/sim/collision";
 import { type AABB, circleOverlapsBox, distance, scale, sub } from "../src/sim/geometry";
 import { zoneAt } from "../src/sim/zones";
+import { SAUNA_ROUTE } from "../src/level/sauna";
 
 const SAUNA_WALLS: AABB[] = [...LEVEL.walls, ...LEVEL.npcs];
 const BATH_WALLS: AABB[] = [...LEVEL.walls, ...LEVEL.npcs];
@@ -103,20 +104,13 @@ describe("Collision against narrow openings", () => {
     );
   });
 
-  // Weaving path through the three seated rows' gaps, starting in the sauna entry.
-  const saunaPath: Vec2[] = [
-    ...LEVEL.crowdGaps.flatMap((g) => {
-      const z = (g.box.minZ + g.box.maxZ) / 2;
-      return [{ x: g.box.minX - 0.4, z }, { x: (g.box.minX + g.box.maxX) / 2, z }, { x: g.box.maxX + 0.4, z }];
-    }),
-    { x: 17.9, z: 2.0 }, // in front of the (now empty) shelf
-  ];
+  const saunaPath: Vec2[] = SAUNA_ROUTE;
   const W = LEVEL.waypoints;
 
-  it("a Child body still weaves through all three CrowdGaps to the shelf (geometry; the sauna is optional)", () => {
+  it("a Child body crosses all three side-gallery gaps to the bottle", () => {
     const trail = walk("child", W.saunaIn, saunaPath, SAUNA_WALLS);
     const end = trail[trail.length - 1]!;
-    expect(distance(end, { x: 17.9, z: 2.0 })).toBeLessThan(0.1);
+    expect(distance(end, LEVEL.nodes.milk3)).toBeLessThan(0.1);
     expect(zoneAt(LEVEL, end)).toBe("sauna_crowd");
     // Child never overlaps an NPC body (incidental contact is resolved, not tunnelled).
     for (const p of trail) {
@@ -124,12 +118,12 @@ describe("Collision against narrow openings", () => {
     }
   });
 
-  it("Adult never gets its center into sauna_crowd (any aim through the first gap)", () => {
+  it("Adult cannot cross the gallery crowd gap from any approach", () => {
     fc.assert(
-      fc.property(fc.double({ min: 0.3, max: 3.7, noNaN: true }), (aimZ) => {
-        const row = LEVEL.crowdGaps[0]!.box;
-        const trail = walk("adult", W.saunaIn, [{ x: row.maxX + 1.5, z: aimZ }], SAUNA_WALLS, 600);
-        return trail.every((p) => zoneAt(LEVEL, p) !== "sauna_crowd");
+      fc.property(fc.double({ min: -1.65, max: -.45, noNaN: true }), (aimZ) => {
+        const row = LEVEL.crowdGaps[2]!.box;
+        const trail = walk("adult", { x: 19.95, z: -1.05 }, [{ x: row.minX - .5, z: aimZ }], SAUNA_WALLS, 600);
+        return trail.every((p) => p.x > row.maxX);
       }),
       { numRuns: 100 },
     );

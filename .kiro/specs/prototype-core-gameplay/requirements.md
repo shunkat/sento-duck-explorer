@@ -300,3 +300,14 @@ Scope note: this spec ends when the full route is playable with placeholder shap
 3. The surprise SHALL end automatically and return the visitor to its ordinary pose. A later genuine growth event MAY trigger a new reaction. The reaction SHALL NOT move a visitor into gameplay paths or change game rules, collection, collision, checkpoints or escort state.
 4. Exact visitor count, positions, proximity range and motion timing are provisional visual design choices. The existing scene geometry budget SHALL remain enforced, and existing asset provenance SHALL be preserved.
 5. Visitor readability and the nearby/distant reaction distinction SHALL join the same designated supervisor's final verification batch as Requirement 11. Automated animation/placement checks and independent review SHALL NOT be reported as browser evidence.
+
+### Requirement 14: Six-tier, dimly lit sauna (2026-12-04)
+
+**User request:** Reconsider the sauna structure using photographs of real saunas, provide about six seating levels, and make the entire room darker. Six levels are the adopted interpretation. The user explicitly authorized Codex to implement this particular change directly while Kiro recovery continues independently.
+
+1. The room SHALL have six distinct rising seating levels with usable foot platforms and a separate stair. Both human stages SHALL be able to ascend and descend the main stair without walking through seats or floating over the floor.
+2. The structure SHALL take reference from real tiered sauna rooms: broad timber seats, coherent risers and backrests, an entry landing, protected heater and adequate headroom. Reference photographs SHALL NOT be redistributed as game textures.
+3. Sauna walls, ceiling, floor and seats SHALL use a darker brown/charcoal palette with restrained warm indirect light. Tier edges, the exit, visitors, timer and required objects SHALL remain distinguishable. Other rooms' materials and exposure SHALL remain unchanged.
+4. Visible platforms, player support height, camera clearance, visitor seating and collision SHALL share the same room dimensions. Loaded environment models and fallback geometry SHALL show the new room without overlapping the former benches or low ceiling.
+5. The three Child-only crowd gaps, reversible milk3 route, escort, wet entry rule, F5–F7, Child/Adult timers, timeout exit, checkpoints and subsequent growth/exit route SHALL remain functional. The wider stair SHALL NOT provide a shortcut to milk3 through a wall or from another height.
+6. Focused automated regression checks and independent review SHALL accompany the change. Material inspection SHALL be labelled separately from normal-input play; remaining play checks join the established verification owner rather than adding a new full playthrough.

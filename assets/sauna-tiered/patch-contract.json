@@ -1,0 +1,49 @@
+{
+  "layout_sha256": "2b813f8761b2078a1a5dd1c35917aa767af8489290b17f2e2aadee7573342f25",
+  "source_sha256": "27b49962cbd576db8c7bd350231168935a3176017a97ef629b26d28ce7320bf3",
+  "replacements": {
+    "environment_ceiling__warm_plaster": "121b39cf8e68074459d0e23eb4caac0d11cd438e0a647291b5089ef1d12402c2",
+    "environment_static__cedar": "86dff2ae4e1581d787d0af93f132dcddf889f99c8f148faeaaf64a73b1a54b0b",
+    "environment_static__dark_cedar": "7aa9ec101a87eb030c79fd137726d7f1fcb13c063f91c6a0ae39f2af57780078",
+    "environment_static__garden_stone": "0172f767272d3b1d268967492907e62e2eba6de997ee8ccab990ae719648f590",
+    "environment_upper__cedar": "c4f2e6364897d933c4986e021a29f449a584492b7bb1b62c39e5b5d20473628d",
+    "environment_upper__dark_cedar": "1e9fa2f04dd7efad9de27fd98498e1f0b9d57a0851eec3c27ef9c28ea8efc174"
+  },
+  "additions": {
+    "sauna_architecture": "environment_static",
+    "sauna_upper": "environment_upper",
+    "sauna_ceiling": "environment_ceiling"
+  },
+  "changes": [
+    {
+      "node": "environment_ceiling__warm_plaster",
+      "removed_surface_area_m2": 55.679203320498914,
+      "source_zero_area_triangles_removed": 0
+    },
+    {
+      "node": "environment_static__cedar",
+      "removed_surface_area_m2": 120.41657077899004,
+      "source_zero_area_triangles_removed": 0
+    },
+    {
+      "node": "environment_static__dark_cedar",
+      "removed_surface_area_m2": 7.326246415040778,
+      "source_zero_area_triangles_removed": 0
+    },
+    {
+      "node": "environment_static__garden_stone",
+      "removed_surface_area_m2": 2.9765677152272474,
+      "source_zero_area_triangles_removed": 0
+    },
+    {
+      "node": "environment_upper__cedar",
+      "removed_surface_area_m2": 59.80150595368135,
+      "source_zero_area_triangles_removed": 0
+    },
+    {
+      "node": "environment_upper__dark_cedar",
+      "removed_surface_area_m2": 5.73987252622063,
+      "source_zero_area_triangles_removed": 0
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createInitialState } from "../src/core/initialState";
 import { LEVEL } from "../src/level/layout";
+import { SAUNA_NPC_ANCHORS } from "../src/level/sauna";
 import { containsPoint } from "../src/sim/geometry";
 import { wallsFor } from "../src/sim/movement";
 import { BATH_VISITORS } from "../src/level/visitors";
@@ -190,18 +191,22 @@ it.each(["bench","washing"] as const)("keeps the %s elbow solid and the cloth in
 
 it("protects the seated guests' real knees and toes wherever they extend in front of a bench", () => {
   const walls = wallsFor(LEVEL, {kidsGate:"open", frontExit:"closed"});
-  draw(5);
-  for (const {id,mesh} of actors.filter(a => a.id.startsWith("seat"))) {
-    const bench = LEVEL.npcs[Number(id.slice(4))]!;
-    const count = mesh.geometry.getAttribute("position").count;
-    let beyond = 0;
-    for (let i = 0; i < count; i++) {
-      const p = mesh.localToWorld(mesh.getVertexPosition(i,new THREE.Vector3()));
-      if (p.y >= .55 || p.x <= bench.maxX) continue;
-      expect(walls.some(w => containsPoint(w,p)), id).toBe(true);
-      beyond++;
+  for (const time of [0, 2.5, 5, 7]) {
+    draw(time);
+    for (const {id,mesh} of actors.filter(a => a.id.startsWith("seat"))) {
+      const slot = Number(id.slice(4));
+      const bench = LEVEL.npcs[slot]!;
+      const floorY = SAUNA_NPC_ANCHORS[slot]!.floorY;
+      const count = mesh.geometry.getAttribute("position").count;
+      let beyond = 0;
+      for (let i = 0; i < count; i++) {
+        const p = mesh.localToWorld(mesh.getVertexPosition(i,new THREE.Vector3()));
+        if (p.y - floorY >= .55 || p.x <= bench.maxX) continue;
+        expect(walls.some(w => containsPoint(w,p)), `${id} foot/knee ${p.toArray().join(",")}`).toBe(true);
+        beyond++;
+      }
+      expect(beyond,id).toBeGreaterThan(0);
     }
-    expect(beyond,id).toBeGreaterThan(0);
   }
 });
 

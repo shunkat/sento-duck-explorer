@@ -20,7 +20,8 @@ it("applies mobile projection and active-body fade, and restores both for deskto
   const feedback = { update: vi.fn(() => "none"), hide: vi.fn() };
   const fixture = {
     setOverview: vi.fn(), plumes: new THREE.Object3D(), beacon: new THREE.Object3D(), steam: new THREE.Fog(0xffffff,2,13), chars, rings: { duck: ring },
-    bathLighting: { update: vi.fn() },
+    bathLighting: { update: vi.fn() }, saunaLighting: { update: vi.fn() },
+    saunaSteam: new THREE.Fog(0x392b20, 3, 15),
     items: { milk1: new THREE.Object3D(), milk2: new THREE.Object3D(), milk3: new THREE.Object3D(), milk4: new THREE.Object3D() },
     waterStands: {},
     highDoors: { kidsGate: new THREE.Object3D(), frontExit: new THREE.Object3D() },

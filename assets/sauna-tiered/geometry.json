@@ -1,0 +1,4252 @@
+{
+  "room": {
+    "minX": 12,
+    "minZ": -2.1,
+    "maxX": 20.9,
+    "maxZ": 4
+  },
+  "ceiling": 4.4,
+  "tiers": [
+    {
+      "index": 0,
+      "floorY": 0,
+      "seatY": 0.405,
+      "foot": {
+        "minX": 13.6,
+        "minZ": 0.1,
+        "maxX": 14.35,
+        "maxZ": 3.9
+      },
+      "seat": {
+        "minX": 14.35,
+        "minZ": 0.1,
+        "maxX": 14.799999999999999,
+        "maxZ": 2.5
+      }
+    },
+    {
+      "index": 1,
+      "floorY": 0.35,
+      "seatY": 0.755,
+      "foot": {
+        "minX": 14.799999999999999,
+        "minZ": 0.1,
+        "maxX": 15.549999999999999,
+        "maxZ": 3.9
+      },
+      "seat": {
+        "minX": 15.549999999999999,
+        "minZ": 0.1,
+        "maxX": 15.999999999999998,
+        "maxZ": 2.5
+      }
+    },
+    {
+      "index": 2,
+      "floorY": 0.7,
+      "seatY": 1.105,
+      "foot": {
+        "minX": 16,
+        "minZ": 0.1,
+        "maxX": 16.75,
+        "maxZ": 3.9
+      },
+      "seat": {
+        "minX": 16.75,
+        "minZ": 0.1,
+        "maxX": 17.2,
+        "maxZ": 2.5
+      }
+    },
+    {
+      "index": 3,
+      "floorY": 1.0499999999999998,
+      "seatY": 1.4549999999999998,
+      "foot": {
+        "minX": 17.2,
+        "minZ": 0.1,
+        "maxX": 17.95,
+        "maxZ": 3.9
+      },
+      "seat": {
+        "minX": 17.95,
+        "minZ": 0.1,
+        "maxX": 18.4,
+        "maxZ": 2.5
+      }
+    },
+    {
+      "index": 4,
+      "floorY": 1.4,
+      "seatY": 1.805,
+      "foot": {
+        "minX": 18.4,
+        "minZ": 0.1,
+        "maxX": 19.15,
+        "maxZ": 3.9
+      },
+      "seat": {
+        "minX": 19.15,
+        "minZ": 0.1,
+        "maxX": 19.599999999999998,
+        "maxZ": 2.5
+      }
+    },
+    {
+      "index": 5,
+      "floorY": 1.75,
+      "seatY": 2.1550000000000002,
+      "foot": {
+        "minX": 19.6,
+        "minZ": 0.1,
+        "maxX": 20.35,
+        "maxZ": 3.9
+      },
+      "seat": {
+        "minX": 20.35,
+        "minZ": 0.1,
+        "maxX": 20.8,
+        "maxZ": 2.5
+      }
+    }
+  ],
+  "steps": [
+    {
+      "box": {
+        "minX": 14.35,
+        "minZ": 2.5,
+        "maxX": 14.575,
+        "maxZ": 3.9
+      },
+      "top": 0.175
+    },
+    {
+      "box": {
+        "minX": 14.575,
+        "minZ": 2.5,
+        "maxX": 14.799999999999999,
+        "maxZ": 3.9
+      },
+      "top": 0.35
+    },
+    {
+      "box": {
+        "minX": 15.549999999999999,
+        "minZ": 2.5,
+        "maxX": 15.774999999999999,
+        "maxZ": 3.9
+      },
+      "top": 0.5249999999999999
+    },
+    {
+      "box": {
+        "minX": 15.774999999999999,
+        "minZ": 2.5,
+        "maxX": 15.999999999999998,
+        "maxZ": 3.9
+      },
+      "top": 0.7
+    },
+    {
+      "box": {
+        "minX": 16.75,
+        "minZ": 2.5,
+        "maxX": 16.975,
+        "maxZ": 3.9
+      },
+      "top": 0.875
+    },
+    {
+      "box": {
+        "minX": 16.975,
+        "minZ": 2.5,
+        "maxX": 17.2,
+        "maxZ": 3.9
+      },
+      "top": 1.0499999999999998
+    },
+    {
+      "box": {
+        "minX": 17.95,
+        "minZ": 2.5,
+        "maxX": 18.175,
+        "maxZ": 3.9
+      },
+      "top": 1.2249999999999999
+    },
+    {
+      "box": {
+        "minX": 18.175,
+        "minZ": 2.5,
+        "maxX": 18.4,
+        "maxZ": 3.9
+      },
+      "top": 1.4
+    },
+    {
+      "box": {
+        "minX": 19.15,
+        "minZ": 2.5,
+        "maxX": 19.375,
+        "maxZ": 3.9
+      },
+      "top": 1.575
+    },
+    {
+      "box": {
+        "minX": 19.375,
+        "minZ": 2.5,
+        "maxX": 19.599999999999998,
+        "maxZ": 3.9
+      },
+      "top": 1.75
+    },
+    {
+      "box": {
+        "minX": 20.35,
+        "minZ": 2.5,
+        "maxX": 20.8,
+        "maxZ": 3.9
+      },
+      "top": 1.75
+    }
+  ],
+  "gallery": {
+    "box": {
+      "minX": 13.6,
+      "minZ": -2,
+      "maxX": 20.8,
+      "maxZ": -0.1
+    },
+    "floorY": 1.75
+  },
+  "npcs": [
+    {
+      "slot": "0",
+      "x": 14.924999999999999,
+      "z": -1.675,
+      "floorY": 1.75,
+      "yaw": 1.5707963267948966,
+      "standing": false
+    },
+    {
+      "slot": "1",
+      "x": 14.924999999999999,
+      "z": -0.425,
+      "floorY": 1.75,
+      "yaw": 1.5707963267948966,
+      "standing": false
+    },
+    {
+      "slot": "2",
+      "x": 16.525,
+      "z": -1.675,
+      "floorY": 1.75,
+      "yaw": 1.5707963267948966,
+      "standing": true
+    },
+    {
+      "slot": "3",
+      "x": 16.525,
+      "z": -0.425,
+      "floorY": 1.75,
+      "yaw": 1.5707963267948966,
+      "standing": false
+    },
+    {
+      "slot": "4",
+      "x": 18.125,
+      "z": -1.675,
+      "floorY": 1.75,
+      "yaw": 1.5707963267948966,
+      "standing": false
+    },
+    {
+      "slot": "5",
+      "x": 18.125,
+      "z": -0.425,
+      "floorY": 1.75,
+      "yaw": 1.5707963267948966,
+      "standing": false
+    }
+  ],
+  "materials": {
+    "sauna_wood": {
+      "color": 6769201,
+      "linearColor": [
+        0.3712376804741491,
+        0.26225065752969623,
+        0.162029375639111
+      ],
+      "source": "cedar",
+      "roughness": 0.86
+    },
+    "sauna_wood_alt": {
+      "color": 5980460,
+      "linearColor": [
+        0.29177064981753587,
+        0.20155625379439707,
+        0.12743768043564743
+      ],
+      "source": "cedar",
+      "roughness": 0.88
+    },
+    "sauna_edge": {
+      "color": 8412476,
+      "linearColor": [
+        0.47353149614800955,
+        0.35153259950043936,
+        0.21586050011389926
+      ],
+      "source": "cedar",
+      "roughness": 0.78
+    },
+    "sauna_wall": {
+      "color": 2696479,
+      "linearColor": [
+        0.1651321945016676,
+        0.13843161503245183,
+        0.09305896284668745
+      ],
+      "source": "dark_cedar",
+      "roughness": 0.94
+    },
+    "sauna_ceiling": {
+      "color": 3155742,
+      "linearColor": [
+        0.18782077230067787,
+        0.13286832155381798,
+        0.07618538148130785
+      ],
+      "source": "dark_cedar",
+      "roughness": 0.94
+    },
+    "sauna_shadow": {
+      "color": 1578256,
+      "linearColor": [
+        0.009134058702220787,
+        0.007499032043226175,
+        0.005181516702338386
+      ],
+      "roughness": 0.96
+    },
+    "sauna_stone": {
+      "color": 3420974,
+      "linearColor": [
+        0.03433980680868217,
+        0.033104766570885055,
+        0.027320891639074894
+      ],
+      "roughness": 0.95
+    },
+    "sauna_lamp": {
+      "color": 12027204,
+      "linearColor": [
+        0.47353149614800955,
+        0.23455058216100522,
+        0.05780543019106723
+      ],
+      "roughness": 0.58,
+      "emissive": [
+        0.42,
+        0.18,
+        0.045
+      ]
+    }
+  },
+  "boxes": [
+    {
+      "name": "sauna_foundation",
+      "box": [
+        12.1,
+        -2,
+        20.799999999999997,
+        3.9
+      ],
+      "bottom": -0.13,
+      "height": 0.075,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_0",
+      "box": [
+        12.103,
+        -1.997,
+        12.311285714285713,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_1",
+      "box": [
+        12.317285714285713,
+        -1.997,
+        12.525571428571428,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_2",
+      "box": [
+        12.531571428571429,
+        -1.997,
+        12.739857142857142,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_3",
+      "box": [
+        12.745857142857142,
+        -1.997,
+        12.954142857142857,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_4",
+      "box": [
+        12.960142857142857,
+        -1.997,
+        13.16842857142857,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_5",
+      "box": [
+        13.174428571428571,
+        -1.997,
+        13.382714285714286,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_entry_floor_plank_6",
+      "box": [
+        13.388714285714286,
+        -1.997,
+        13.597,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_riser",
+      "box": [
+        13.6,
+        0.1,
+        14.35,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_foot_plank_0",
+      "box": [
+        13.603,
+        0.10300000000000001,
+        13.7845,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_foot_plank_1",
+      "box": [
+        13.7905,
+        0.10300000000000001,
+        13.972,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_foot_plank_2",
+      "box": [
+        13.978,
+        0.10300000000000001,
+        14.1595,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_foot_plank_3",
+      "box": [
+        14.1655,
+        0.10300000000000001,
+        14.347,
+        3.897
+      ],
+      "bottom": -0.055,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_seat_plank_0",
+      "box": [
+        14.353,
+        0.10300000000000001,
+        14.497,
+        2.497
+      ],
+      "bottom": 0.35000000000000003,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_seat_plank_1",
+      "box": [
+        14.503,
+        0.10300000000000001,
+        14.646999999999998,
+        2.497
+      ],
+      "bottom": 0.35000000000000003,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_seat_plank_2",
+      "box": [
+        14.652999999999999,
+        0.10300000000000001,
+        14.796999999999999,
+        2.497
+      ],
+      "bottom": 0.35000000000000003,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_noseline",
+      "box": [
+        14.336,
+        0.1,
+        14.385,
+        2.5
+      ],
+      "bottom": 0.335,
+      "height": 0.07,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_fascia_0",
+      "box": [
+        14.395,
+        0.115,
+        14.435,
+        2.485
+      ],
+      "bottom": 0.055,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_fascia_1",
+      "box": [
+        14.395,
+        0.115,
+        14.435,
+        2.485
+      ],
+      "bottom": 0.155,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_fascia_2",
+      "box": [
+        14.395,
+        0.115,
+        14.435,
+        2.485
+      ],
+      "bottom": 0.255,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_leg_0.22",
+      "box": [
+        14.469999999999999,
+        0.22,
+        14.729999999999999,
+        0.295
+      ],
+      "bottom": 0,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_leg_2.3",
+      "box": [
+        14.469999999999999,
+        2.3,
+        14.729999999999999,
+        2.375
+      ],
+      "bottom": 0,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_1_recessed_light",
+      "box": [
+        14.365,
+        0.2,
+        14.376,
+        2.4
+      ],
+      "bottom": 0.31300000000000006,
+      "height": 0.012,
+      "material": "sauna_lamp",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_riser",
+      "box": [
+        14.799999999999999,
+        0.1,
+        15.549999999999999,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_foot_plank_0",
+      "box": [
+        14.802999999999999,
+        0.10300000000000001,
+        14.984499999999999,
+        3.897
+      ],
+      "bottom": 0.295,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_foot_plank_1",
+      "box": [
+        14.990499999999999,
+        0.10300000000000001,
+        15.171999999999999,
+        3.897
+      ],
+      "bottom": 0.295,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_foot_plank_2",
+      "box": [
+        15.177999999999999,
+        0.10300000000000001,
+        15.359499999999999,
+        3.897
+      ],
+      "bottom": 0.295,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_foot_plank_3",
+      "box": [
+        15.365499999999999,
+        0.10300000000000001,
+        15.546999999999999,
+        3.897
+      ],
+      "bottom": 0.295,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_seat_plank_0",
+      "box": [
+        15.552999999999999,
+        0.10300000000000001,
+        15.697,
+        2.497
+      ],
+      "bottom": 0.7,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_seat_plank_1",
+      "box": [
+        15.703,
+        0.10300000000000001,
+        15.846999999999998,
+        2.497
+      ],
+      "bottom": 0.7,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_seat_plank_2",
+      "box": [
+        15.852999999999998,
+        0.10300000000000001,
+        15.996999999999998,
+        2.497
+      ],
+      "bottom": 0.7,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_noseline",
+      "box": [
+        15.536,
+        0.1,
+        15.584999999999999,
+        2.5
+      ],
+      "bottom": 0.685,
+      "height": 0.07,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_fascia_0",
+      "box": [
+        15.594999999999999,
+        0.115,
+        15.635,
+        2.485
+      ],
+      "bottom": 0.40499999999999997,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_fascia_1",
+      "box": [
+        15.594999999999999,
+        0.115,
+        15.635,
+        2.485
+      ],
+      "bottom": 0.505,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_fascia_2",
+      "box": [
+        15.594999999999999,
+        0.115,
+        15.635,
+        2.485
+      ],
+      "bottom": 0.605,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_leg_0.22",
+      "box": [
+        15.669999999999998,
+        0.22,
+        15.929999999999998,
+        0.295
+      ],
+      "bottom": 0.35,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_leg_2.3",
+      "box": [
+        15.669999999999998,
+        2.3,
+        15.929999999999998,
+        2.375
+      ],
+      "bottom": 0.35,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_2_recessed_light",
+      "box": [
+        15.565,
+        0.2,
+        15.575999999999999,
+        2.4
+      ],
+      "bottom": 0.663,
+      "height": 0.012,
+      "material": "sauna_lamp",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_riser",
+      "box": [
+        16,
+        0.1,
+        16.75,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.7,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_foot_plank_0",
+      "box": [
+        16.003,
+        0.10300000000000001,
+        16.1845,
+        3.897
+      ],
+      "bottom": 0.6449999999999999,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_foot_plank_1",
+      "box": [
+        16.1905,
+        0.10300000000000001,
+        16.372,
+        3.897
+      ],
+      "bottom": 0.6449999999999999,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_foot_plank_2",
+      "box": [
+        16.378,
+        0.10300000000000001,
+        16.5595,
+        3.897
+      ],
+      "bottom": 0.6449999999999999,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_foot_plank_3",
+      "box": [
+        16.5655,
+        0.10300000000000001,
+        16.747,
+        3.897
+      ],
+      "bottom": 0.6449999999999999,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_seat_plank_0",
+      "box": [
+        16.753,
+        0.10300000000000001,
+        16.897,
+        2.497
+      ],
+      "bottom": 1.05,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_seat_plank_1",
+      "box": [
+        16.903,
+        0.10300000000000001,
+        17.047,
+        2.497
+      ],
+      "bottom": 1.05,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_seat_plank_2",
+      "box": [
+        17.053,
+        0.10300000000000001,
+        17.197,
+        2.497
+      ],
+      "bottom": 1.05,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_noseline",
+      "box": [
+        16.736,
+        0.1,
+        16.785,
+        2.5
+      ],
+      "bottom": 1.035,
+      "height": 0.07,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_fascia_0",
+      "box": [
+        16.795,
+        0.115,
+        16.835,
+        2.485
+      ],
+      "bottom": 0.755,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_fascia_1",
+      "box": [
+        16.795,
+        0.115,
+        16.835,
+        2.485
+      ],
+      "bottom": 0.855,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_fascia_2",
+      "box": [
+        16.795,
+        0.115,
+        16.835,
+        2.485
+      ],
+      "bottom": 0.9550000000000001,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_leg_0.22",
+      "box": [
+        16.87,
+        0.22,
+        17.13,
+        0.295
+      ],
+      "bottom": 0.7,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_leg_2.3",
+      "box": [
+        16.87,
+        2.3,
+        17.13,
+        2.375
+      ],
+      "bottom": 0.7,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_3_recessed_light",
+      "box": [
+        16.765,
+        0.2,
+        16.776,
+        2.4
+      ],
+      "bottom": 1.013,
+      "height": 0.012,
+      "material": "sauna_lamp",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_riser",
+      "box": [
+        17.2,
+        0.1,
+        17.95,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.0499999999999998,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_foot_plank_0",
+      "box": [
+        17.203,
+        0.10300000000000001,
+        17.3845,
+        3.897
+      ],
+      "bottom": 0.9949999999999998,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_foot_plank_1",
+      "box": [
+        17.3905,
+        0.10300000000000001,
+        17.572,
+        3.897
+      ],
+      "bottom": 0.9949999999999998,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_foot_plank_2",
+      "box": [
+        17.578,
+        0.10300000000000001,
+        17.7595,
+        3.897
+      ],
+      "bottom": 0.9949999999999998,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_foot_plank_3",
+      "box": [
+        17.7655,
+        0.10300000000000001,
+        17.947,
+        3.897
+      ],
+      "bottom": 0.9949999999999998,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_seat_plank_0",
+      "box": [
+        17.953,
+        0.10300000000000001,
+        18.096999999999998,
+        2.497
+      ],
+      "bottom": 1.4,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_seat_plank_1",
+      "box": [
+        18.102999999999998,
+        0.10300000000000001,
+        18.247,
+        2.497
+      ],
+      "bottom": 1.4,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_seat_plank_2",
+      "box": [
+        18.253,
+        0.10300000000000001,
+        18.397,
+        2.497
+      ],
+      "bottom": 1.4,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_noseline",
+      "box": [
+        17.936,
+        0.1,
+        17.985,
+        2.5
+      ],
+      "bottom": 1.3849999999999998,
+      "height": 0.07,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_fascia_0",
+      "box": [
+        17.995,
+        0.115,
+        18.035,
+        2.485
+      ],
+      "bottom": 1.1049999999999998,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_fascia_1",
+      "box": [
+        17.995,
+        0.115,
+        18.035,
+        2.485
+      ],
+      "bottom": 1.2049999999999998,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_fascia_2",
+      "box": [
+        17.995,
+        0.115,
+        18.035,
+        2.485
+      ],
+      "bottom": 1.3049999999999997,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_leg_0.22",
+      "box": [
+        18.07,
+        0.22,
+        18.33,
+        0.295
+      ],
+      "bottom": 1.0499999999999998,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_leg_2.3",
+      "box": [
+        18.07,
+        2.3,
+        18.33,
+        2.375
+      ],
+      "bottom": 1.0499999999999998,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_4_recessed_light",
+      "box": [
+        17.965,
+        0.2,
+        17.976,
+        2.4
+      ],
+      "bottom": 1.3629999999999998,
+      "height": 0.012,
+      "material": "sauna_lamp",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_riser",
+      "box": [
+        18.4,
+        0.1,
+        19.15,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.4,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_foot_plank_0",
+      "box": [
+        18.403,
+        0.10300000000000001,
+        18.5845,
+        3.897
+      ],
+      "bottom": 1.345,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_foot_plank_1",
+      "box": [
+        18.5905,
+        0.10300000000000001,
+        18.772,
+        3.897
+      ],
+      "bottom": 1.345,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_foot_plank_2",
+      "box": [
+        18.778,
+        0.10300000000000001,
+        18.9595,
+        3.897
+      ],
+      "bottom": 1.345,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_foot_plank_3",
+      "box": [
+        18.9655,
+        0.10300000000000001,
+        19.147,
+        3.897
+      ],
+      "bottom": 1.345,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_seat_plank_0",
+      "box": [
+        19.153,
+        0.10300000000000001,
+        19.296999999999997,
+        2.497
+      ],
+      "bottom": 1.75,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_seat_plank_1",
+      "box": [
+        19.302999999999997,
+        0.10300000000000001,
+        19.447,
+        2.497
+      ],
+      "bottom": 1.75,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_seat_plank_2",
+      "box": [
+        19.453,
+        0.10300000000000001,
+        19.596999999999998,
+        2.497
+      ],
+      "bottom": 1.75,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_noseline",
+      "box": [
+        19.136,
+        0.1,
+        19.185,
+        2.5
+      ],
+      "bottom": 1.7349999999999999,
+      "height": 0.07,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_fascia_0",
+      "box": [
+        19.195,
+        0.115,
+        19.235,
+        2.485
+      ],
+      "bottom": 1.4549999999999998,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_fascia_1",
+      "box": [
+        19.195,
+        0.115,
+        19.235,
+        2.485
+      ],
+      "bottom": 1.555,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_fascia_2",
+      "box": [
+        19.195,
+        0.115,
+        19.235,
+        2.485
+      ],
+      "bottom": 1.6549999999999998,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_leg_0.22",
+      "box": [
+        19.27,
+        0.22,
+        19.529999999999998,
+        0.295
+      ],
+      "bottom": 1.4,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_leg_2.3",
+      "box": [
+        19.27,
+        2.3,
+        19.529999999999998,
+        2.375
+      ],
+      "bottom": 1.4,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_5_recessed_light",
+      "box": [
+        19.165,
+        0.2,
+        19.176,
+        2.4
+      ],
+      "bottom": 1.7129999999999999,
+      "height": 0.012,
+      "material": "sauna_lamp",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_riser",
+      "box": [
+        19.6,
+        0.1,
+        20.35,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.75,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_foot_plank_0",
+      "box": [
+        19.603,
+        0.10300000000000001,
+        19.7845,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_foot_plank_1",
+      "box": [
+        19.7905,
+        0.10300000000000001,
+        19.972,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_foot_plank_2",
+      "box": [
+        19.978,
+        0.10300000000000001,
+        20.1595,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_foot_plank_3",
+      "box": [
+        20.1655,
+        0.10300000000000001,
+        20.347,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_seat_plank_0",
+      "box": [
+        20.353,
+        0.10300000000000001,
+        20.497,
+        2.497
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_seat_plank_1",
+      "box": [
+        20.503,
+        0.10300000000000001,
+        20.647000000000002,
+        2.497
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_seat_plank_2",
+      "box": [
+        20.653000000000002,
+        0.10300000000000001,
+        20.797,
+        2.497
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_noseline",
+      "box": [
+        20.336000000000002,
+        0.1,
+        20.385,
+        2.5
+      ],
+      "bottom": 2.0850000000000004,
+      "height": 0.07,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_fascia_0",
+      "box": [
+        20.395000000000003,
+        0.115,
+        20.435000000000002,
+        2.485
+      ],
+      "bottom": 1.805,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_fascia_1",
+      "box": [
+        20.395000000000003,
+        0.115,
+        20.435000000000002,
+        2.485
+      ],
+      "bottom": 1.905,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_fascia_2",
+      "box": [
+        20.395000000000003,
+        0.115,
+        20.435000000000002,
+        2.485
+      ],
+      "bottom": 2.005,
+      "height": 0.075,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_leg_0.22",
+      "box": [
+        20.470000000000002,
+        0.22,
+        20.73,
+        0.295
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_leg_2.3",
+      "box": [
+        20.470000000000002,
+        2.3,
+        20.73,
+        2.375
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_tier_6_recessed_light",
+      "box": [
+        20.365000000000002,
+        0.2,
+        20.376,
+        2.4
+      ],
+      "bottom": 2.063,
+      "height": 0.012,
+      "material": "sauna_lamp",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_0_solid",
+      "box": [
+        14.35,
+        2.5,
+        14.575,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.22999999999999998,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_0_plank_0",
+      "box": [
+        14.353,
+        2.503,
+        14.572,
+        3.897
+      ],
+      "bottom": 0.12,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_0_edge",
+      "box": [
+        14.35,
+        2.5,
+        14.385,
+        3.9
+      ],
+      "bottom": 0.13,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_1_solid",
+      "box": [
+        14.575,
+        2.5,
+        14.799999999999999,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.40499999999999997,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_1_plank_0",
+      "box": [
+        14.578,
+        2.503,
+        14.796999999999999,
+        3.897
+      ],
+      "bottom": 0.295,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_1_edge",
+      "box": [
+        14.575,
+        2.5,
+        14.61,
+        3.9
+      ],
+      "bottom": 0.305,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_2_solid",
+      "box": [
+        15.549999999999999,
+        2.5,
+        15.774999999999999,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.58,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_2_plank_0",
+      "box": [
+        15.552999999999999,
+        2.503,
+        15.771999999999998,
+        3.897
+      ],
+      "bottom": 0.4699999999999999,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_2_edge",
+      "box": [
+        15.549999999999999,
+        2.5,
+        15.584999999999999,
+        3.9
+      ],
+      "bottom": 0.4799999999999999,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_3_solid",
+      "box": [
+        15.774999999999999,
+        2.5,
+        15.999999999999998,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.755,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_3_plank_0",
+      "box": [
+        15.777999999999999,
+        2.503,
+        15.996999999999998,
+        3.897
+      ],
+      "bottom": 0.6449999999999999,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_3_edge",
+      "box": [
+        15.774999999999999,
+        2.5,
+        15.809999999999999,
+        3.9
+      ],
+      "bottom": 0.6549999999999999,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_4_solid",
+      "box": [
+        16.75,
+        2.5,
+        16.975,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 0.93,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_4_plank_0",
+      "box": [
+        16.753,
+        2.503,
+        16.8595,
+        3.897
+      ],
+      "bottom": 0.82,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_4_plank_1",
+      "box": [
+        16.8655,
+        2.503,
+        16.972,
+        3.897
+      ],
+      "bottom": 0.82,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_4_edge",
+      "box": [
+        16.75,
+        2.5,
+        16.785,
+        3.9
+      ],
+      "bottom": 0.83,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_5_solid",
+      "box": [
+        16.975,
+        2.5,
+        17.2,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.1049999999999998,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_5_plank_0",
+      "box": [
+        16.978,
+        2.503,
+        17.197,
+        3.897
+      ],
+      "bottom": 0.9949999999999998,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_5_edge",
+      "box": [
+        16.975,
+        2.5,
+        17.01,
+        3.9
+      ],
+      "bottom": 1.005,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_6_solid",
+      "box": [
+        17.95,
+        2.5,
+        18.175,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.2799999999999998,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_6_plank_0",
+      "box": [
+        17.953,
+        2.503,
+        18.0595,
+        3.897
+      ],
+      "bottom": 1.17,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_6_plank_1",
+      "box": [
+        18.0655,
+        2.503,
+        18.172,
+        3.897
+      ],
+      "bottom": 1.17,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_6_edge",
+      "box": [
+        17.95,
+        2.5,
+        17.985,
+        3.9
+      ],
+      "bottom": 1.18,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_7_solid",
+      "box": [
+        18.175,
+        2.5,
+        18.4,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.4549999999999998,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_7_plank_0",
+      "box": [
+        18.178,
+        2.503,
+        18.397,
+        3.897
+      ],
+      "bottom": 1.345,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_7_edge",
+      "box": [
+        18.175,
+        2.5,
+        18.21,
+        3.9
+      ],
+      "bottom": 1.355,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_8_solid",
+      "box": [
+        19.15,
+        2.5,
+        19.375,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.63,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_8_plank_0",
+      "box": [
+        19.153,
+        2.503,
+        19.2595,
+        3.897
+      ],
+      "bottom": 1.52,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_8_plank_1",
+      "box": [
+        19.2655,
+        2.503,
+        19.372,
+        3.897
+      ],
+      "bottom": 1.52,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_8_edge",
+      "box": [
+        19.15,
+        2.5,
+        19.185,
+        3.9
+      ],
+      "bottom": 1.53,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_9_solid",
+      "box": [
+        19.375,
+        2.5,
+        19.599999999999998,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.805,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_9_plank_0",
+      "box": [
+        19.378,
+        2.503,
+        19.596999999999998,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_9_edge",
+      "box": [
+        19.375,
+        2.5,
+        19.41,
+        3.9
+      ],
+      "bottom": 1.705,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_10_solid",
+      "box": [
+        20.35,
+        2.5,
+        20.8,
+        3.9
+      ],
+      "bottom": -0.055,
+      "height": 1.805,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_10_plank_0",
+      "box": [
+        20.353,
+        2.503,
+        20.572000000000003,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_10_plank_1",
+      "box": [
+        20.578000000000003,
+        2.503,
+        20.797,
+        3.897
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stair_10_edge",
+      "box": [
+        20.35,
+        2.5,
+        20.385,
+        3.9
+      ],
+      "bottom": 1.705,
+      "height": 0.045,
+      "material": "sauna_edge",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_solid",
+      "box": [
+        13.6,
+        -2,
+        20.8,
+        -0.1
+      ],
+      "bottom": -0.055,
+      "height": 1.75,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_0",
+      "box": [
+        13.603,
+        -1.997,
+        13.815181818181818,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_1",
+      "box": [
+        13.821181818181818,
+        -1.997,
+        14.033363636363635,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_2",
+      "box": [
+        14.039363636363635,
+        -1.997,
+        14.251545454545454,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_3",
+      "box": [
+        14.257545454545454,
+        -1.997,
+        14.469727272727273,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_4",
+      "box": [
+        14.475727272727273,
+        -1.997,
+        14.687909090909091,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_5",
+      "box": [
+        14.693909090909091,
+        -1.997,
+        14.906090909090908,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_6",
+      "box": [
+        14.912090909090908,
+        -1.997,
+        15.124272727272727,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_7",
+      "box": [
+        15.130272727272727,
+        -1.997,
+        15.342454545454546,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_8",
+      "box": [
+        15.348454545454546,
+        -1.997,
+        15.560636363636364,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_9",
+      "box": [
+        15.566636363636364,
+        -1.997,
+        15.778818181818181,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_10",
+      "box": [
+        15.784818181818181,
+        -1.997,
+        15.997,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_11",
+      "box": [
+        16.003,
+        -1.997,
+        16.21518181818182,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_12",
+      "box": [
+        16.22118181818182,
+        -1.997,
+        16.433363636363637,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_13",
+      "box": [
+        16.439363636363638,
+        -1.997,
+        16.651545454545456,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_14",
+      "box": [
+        16.657545454545456,
+        -1.997,
+        16.869727272727275,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_15",
+      "box": [
+        16.875727272727275,
+        -1.997,
+        17.08790909090909,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_16",
+      "box": [
+        17.09390909090909,
+        -1.997,
+        17.30609090909091,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_17",
+      "box": [
+        17.31209090909091,
+        -1.997,
+        17.524272727272727,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_18",
+      "box": [
+        17.530272727272727,
+        -1.997,
+        17.742454545454546,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_19",
+      "box": [
+        17.748454545454546,
+        -1.997,
+        17.960636363636365,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_20",
+      "box": [
+        17.966636363636365,
+        -1.997,
+        18.17881818181818,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_21",
+      "box": [
+        18.18481818181818,
+        -1.997,
+        18.397,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_22",
+      "box": [
+        18.403,
+        -1.997,
+        18.615181818181817,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_23",
+      "box": [
+        18.621181818181817,
+        -1.997,
+        18.833363636363636,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_24",
+      "box": [
+        18.839363636363636,
+        -1.997,
+        19.051545454545455,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_25",
+      "box": [
+        19.057545454545455,
+        -1.997,
+        19.269727272727273,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_26",
+      "box": [
+        19.275727272727273,
+        -1.997,
+        19.487909090909092,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_27",
+      "box": [
+        19.493909090909092,
+        -1.997,
+        19.70609090909091,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_28",
+      "box": [
+        19.71209090909091,
+        -1.997,
+        19.92427272727273,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_29",
+      "box": [
+        19.93027272727273,
+        -1.997,
+        20.142454545454548,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_30",
+      "box": [
+        20.14845454545455,
+        -1.997,
+        20.360636363636367,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_31",
+      "box": [
+        20.366636363636367,
+        -1.997,
+        20.578818181818182,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_plank_32",
+      "box": [
+        20.584818181818182,
+        -1.997,
+        20.797,
+        -0.10300000000000001
+      ],
+      "bottom": 1.695,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_screen_0_low",
+      "box": [
+        13.5,
+        -2,
+        13.6,
+        0.1
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_screen_0_high",
+      "box": [
+        13.5,
+        -2,
+        13.6,
+        0.1
+      ],
+      "bottom": 1,
+      "height": 1.5499999999999998,
+      "material": "sauna_wood_alt",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_screen_1_low",
+      "box": [
+        13.6,
+        -0.1,
+        19.6,
+        0.1
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_screen_1_high",
+      "box": [
+        13.6,
+        -0.1,
+        19.6,
+        0.1
+      ],
+      "bottom": 1,
+      "height": 1.5499999999999998,
+      "material": "sauna_wood_alt",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_screen_2_low",
+      "box": [
+        20.35,
+        -0.1,
+        20.8,
+        0.1
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_screen_2_high",
+      "box": [
+        20.35,
+        -0.1,
+        20.8,
+        0.1
+      ],
+      "bottom": 1,
+      "height": 1.5499999999999998,
+      "material": "sauna_wood_alt",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_0_plank_0",
+      "box": [
+        14.703,
+        -1.967,
+        14.847,
+        -1.383
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_0_plank_1",
+      "box": [
+        14.853,
+        -1.967,
+        14.996999999999998,
+        -1.383
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_0_plank_2",
+      "box": [
+        15.002999999999998,
+        -1.967,
+        15.146999999999998,
+        -1.383
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_0_-1.94",
+      "box": [
+        14.729999999999999,
+        -1.94,
+        15.12,
+        -1.89
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_0_-1.4600000000000002",
+      "box": [
+        14.729999999999999,
+        -1.4600000000000002,
+        15.12,
+        -1.4100000000000001
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_1_plank_0",
+      "box": [
+        14.703,
+        -0.717,
+        14.847,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_1_plank_1",
+      "box": [
+        14.853,
+        -0.717,
+        14.996999999999998,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_1_plank_2",
+      "box": [
+        15.002999999999998,
+        -0.717,
+        15.146999999999998,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_1_-0.69",
+      "box": [
+        14.729999999999999,
+        -0.69,
+        15.12,
+        -0.6399999999999999
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_1_-0.21000000000000002",
+      "box": [
+        14.729999999999999,
+        -0.21000000000000002,
+        15.12,
+        -0.16000000000000003
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_3_plank_0",
+      "box": [
+        16.303,
+        -0.717,
+        16.447,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_3_plank_1",
+      "box": [
+        16.453,
+        -0.717,
+        16.597,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_3_plank_2",
+      "box": [
+        16.603,
+        -0.717,
+        16.747,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_3_-0.69",
+      "box": [
+        16.330000000000002,
+        -0.69,
+        16.72,
+        -0.6399999999999999
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_3_-0.21000000000000002",
+      "box": [
+        16.330000000000002,
+        -0.21000000000000002,
+        16.72,
+        -0.16000000000000003
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_4_plank_0",
+      "box": [
+        17.903,
+        -1.967,
+        18.046999999999997,
+        -1.383
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_4_plank_1",
+      "box": [
+        18.052999999999997,
+        -1.967,
+        18.197,
+        -1.383
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_4_plank_2",
+      "box": [
+        18.203,
+        -1.967,
+        18.346999999999998,
+        -1.383
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_4_-1.94",
+      "box": [
+        17.93,
+        -1.94,
+        18.319999999999997,
+        -1.89
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_4_-1.4600000000000002",
+      "box": [
+        17.93,
+        -1.4600000000000002,
+        18.319999999999997,
+        -1.4100000000000001
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_5_plank_0",
+      "box": [
+        17.903,
+        -0.717,
+        18.046999999999997,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood_alt",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_5_plank_1",
+      "box": [
+        18.052999999999997,
+        -0.717,
+        18.197,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_5_plank_2",
+      "box": [
+        18.203,
+        -0.717,
+        18.346999999999998,
+        -0.133
+      ],
+      "bottom": 2.1,
+      "height": 0.055,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_5_-0.69",
+      "box": [
+        17.93,
+        -0.69,
+        18.319999999999997,
+        -0.6399999999999999
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_gallery_seat_leg_5_-0.21000000000000002",
+      "box": [
+        17.93,
+        -0.21000000000000002,
+        18.319999999999997,
+        -0.16000000000000003
+      ],
+      "bottom": 1.75,
+      "height": 0.35,
+      "material": "sauna_shadow",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_north_wall_low",
+      "box": [
+        12,
+        -2.1,
+        20.9,
+        -2
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wall",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_north_wall_high",
+      "box": [
+        12,
+        -2.1,
+        20.9,
+        -2
+      ],
+      "bottom": 1,
+      "height": 3.4000000000000004,
+      "material": "sauna_wall",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_south_wall_low",
+      "box": [
+        12.1,
+        3.9,
+        20.9,
+        4.1
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wall",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_south_wall_high",
+      "box": [
+        12.1,
+        3.9,
+        20.9,
+        4.1
+      ],
+      "bottom": 1,
+      "height": 3.4000000000000004,
+      "material": "sauna_wall",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_east_wall_low",
+      "box": [
+        20.799999999999997,
+        -2,
+        21,
+        3.9
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wall",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_east_wall_high",
+      "box": [
+        20.799999999999997,
+        -2,
+        21,
+        3.9
+      ],
+      "bottom": 1,
+      "height": 3.4000000000000004,
+      "material": "sauna_wall",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_west_lining_north_low",
+      "box": [
+        12.1002,
+        -2,
+        12.14,
+        1.2
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wall",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_west_lining_north_high",
+      "box": [
+        12.1002,
+        -2,
+        12.14,
+        1.2
+      ],
+      "bottom": 1,
+      "height": 3.4000000000000004,
+      "material": "sauna_wall",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_west_lining_south_low",
+      "box": [
+        12.1002,
+        2.4,
+        12.14,
+        3.9
+      ],
+      "bottom": 0,
+      "height": 1,
+      "material": "sauna_wall",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_west_lining_south_high",
+      "box": [
+        12.1002,
+        2.4,
+        12.14,
+        3.9
+      ],
+      "bottom": 1,
+      "height": 3.4000000000000004,
+      "material": "sauna_wall",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_door_lintel_high",
+      "box": [
+        11.9,
+        1.2,
+        12.14,
+        2.4
+      ],
+      "bottom": 2.25,
+      "height": 2.1500000000000004,
+      "material": "sauna_wall",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_0",
+      "box": [
+        12.1,
+        -1.997,
+        20.799999999999997,
+        -1.813
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_1",
+      "box": [
+        12.1,
+        -1.8070000000000002,
+        20.799999999999997,
+        -1.623
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_2",
+      "box": [
+        12.1,
+        -1.6170000000000002,
+        20.799999999999997,
+        -1.433
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_3",
+      "box": [
+        12.1,
+        -1.4270000000000003,
+        20.799999999999997,
+        -1.243
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_4",
+      "box": [
+        12.1,
+        -1.2370000000000003,
+        20.799999999999997,
+        -1.0530000000000002
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_5",
+      "box": [
+        12.1,
+        -1.0470000000000004,
+        20.799999999999997,
+        -0.8630000000000002
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_6",
+      "box": [
+        12.1,
+        -0.8570000000000003,
+        20.799999999999997,
+        -0.6730000000000003
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_7",
+      "box": [
+        12.1,
+        -0.6670000000000004,
+        20.799999999999997,
+        -0.4830000000000004
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_8",
+      "box": [
+        12.1,
+        -0.47700000000000037,
+        20.799999999999997,
+        -0.29300000000000037
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_9",
+      "box": [
+        12.1,
+        -0.28700000000000037,
+        20.799999999999997,
+        -0.10300000000000037
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_10",
+      "box": [
+        12.1,
+        -0.09700000000000036,
+        20.799999999999997,
+        0.08699999999999963
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_11",
+      "box": [
+        12.1,
+        0.09299999999999964,
+        20.799999999999997,
+        0.27699999999999964
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_12",
+      "box": [
+        12.1,
+        0.28299999999999964,
+        20.799999999999997,
+        0.46699999999999964
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_13",
+      "box": [
+        12.1,
+        0.47299999999999964,
+        20.799999999999997,
+        0.6569999999999996
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_14",
+      "box": [
+        12.1,
+        0.6629999999999997,
+        20.799999999999997,
+        0.8469999999999998
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_15",
+      "box": [
+        12.1,
+        0.8529999999999996,
+        20.799999999999997,
+        1.0369999999999997
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_16",
+      "box": [
+        12.1,
+        1.0429999999999995,
+        20.799999999999997,
+        1.2269999999999996
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_17",
+      "box": [
+        12.1,
+        1.2329999999999994,
+        20.799999999999997,
+        1.4169999999999996
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_18",
+      "box": [
+        12.1,
+        1.4229999999999994,
+        20.799999999999997,
+        1.6069999999999995
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_19",
+      "box": [
+        12.1,
+        1.6129999999999993,
+        20.799999999999997,
+        1.7969999999999995
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_20",
+      "box": [
+        12.1,
+        1.8029999999999993,
+        20.799999999999997,
+        1.9869999999999994
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_21",
+      "box": [
+        12.1,
+        1.9929999999999992,
+        20.799999999999997,
+        2.176999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_22",
+      "box": [
+        12.1,
+        2.1829999999999994,
+        20.799999999999997,
+        2.366999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_23",
+      "box": [
+        12.1,
+        2.3729999999999993,
+        20.799999999999997,
+        2.556999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_24",
+      "box": [
+        12.1,
+        2.5629999999999993,
+        20.799999999999997,
+        2.746999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_25",
+      "box": [
+        12.1,
+        2.7529999999999992,
+        20.799999999999997,
+        2.936999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_26",
+      "box": [
+        12.1,
+        2.942999999999999,
+        20.799999999999997,
+        3.126999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_27",
+      "box": [
+        12.1,
+        3.132999999999999,
+        20.799999999999997,
+        3.316999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_28",
+      "box": [
+        12.1,
+        3.322999999999999,
+        20.799999999999997,
+        3.506999999999999
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_29",
+      "box": [
+        12.1,
+        3.512999999999999,
+        20.799999999999997,
+        3.6969999999999987
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_30",
+      "box": [
+        12.1,
+        3.702999999999999,
+        20.799999999999997,
+        3.8869999999999987
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_wall",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_board_31",
+      "box": [
+        12.1,
+        3.892999999999999,
+        20.799999999999997,
+        3.9
+      ],
+      "bottom": 4.4,
+      "height": 0.06,
+      "material": "sauna_ceiling",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_ceiling_backing",
+      "box": [
+        12.1,
+        -2,
+        20.799999999999997,
+        3.9
+      ],
+      "bottom": 4.46,
+      "height": 0.04,
+      "material": "sauna_shadow",
+      "part": "ceiling",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_backrest_5_0.22",
+      "box": [
+        20.755,
+        0.13,
+        20.794,
+        2.44
+      ],
+      "bottom": 2.3750000000000004,
+      "height": 0.15,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_backrest_5_0.43",
+      "box": [
+        20.755,
+        0.13,
+        20.794,
+        2.44
+      ],
+      "bottom": 2.5850000000000004,
+      "height": 0.15,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_vent_0",
+      "box": [
+        20.755,
+        0.5,
+        20.78,
+        0.94
+      ],
+      "bottom": 3.48,
+      "height": 0.022,
+      "material": "sauna_shadow",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_vent_1",
+      "box": [
+        20.755,
+        0.5,
+        20.78,
+        0.94
+      ],
+      "bottom": 3.528,
+      "height": 0.022,
+      "material": "sauna_shadow",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_vent_2",
+      "box": [
+        20.755,
+        0.5,
+        20.78,
+        0.94
+      ],
+      "bottom": 3.576,
+      "height": 0.022,
+      "material": "sauna_shadow",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_vent_3",
+      "box": [
+        20.755,
+        0.5,
+        20.78,
+        0.94
+      ],
+      "bottom": 3.624,
+      "height": 0.022,
+      "material": "sauna_shadow",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_vent_4",
+      "box": [
+        20.755,
+        0.5,
+        20.78,
+        0.94
+      ],
+      "bottom": 3.672,
+      "height": 0.022,
+      "material": "sauna_shadow",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_body",
+      "box": [
+        12.29,
+        3.08,
+        13.22,
+        3.72
+      ],
+      "bottom": 0.04,
+      "height": 0.81,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_heater_guard_0",
+      "box": [
+        12.2,
+        3,
+        13.3,
+        3.045
+      ],
+      "bottom": 0.13,
+      "height": 0.08,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_heater_guard_1",
+      "box": [
+        12.2,
+        3,
+        13.3,
+        3.045
+      ],
+      "bottom": 0.35,
+      "height": 0.08,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_heater_guard_2",
+      "box": [
+        12.2,
+        3,
+        13.3,
+        3.045
+      ],
+      "bottom": 0.5700000000000001,
+      "height": 0.08,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_heater_guard_3",
+      "box": [
+        12.2,
+        3,
+        13.3,
+        3.045
+      ],
+      "bottom": 0.79,
+      "height": 0.08,
+      "material": "sauna_wood",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.36_3.17",
+      "box": [
+        12.36,
+        3.17,
+        12.5,
+        3.29
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.36_3.33",
+      "box": [
+        12.36,
+        3.33,
+        12.5,
+        3.45
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.36_3.49",
+      "box": [
+        12.36,
+        3.49,
+        12.5,
+        3.6100000000000003
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.36_3.6500000000000004",
+      "box": [
+        12.36,
+        3.6500000000000004,
+        12.5,
+        3.7700000000000005
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.54_3.17",
+      "box": [
+        12.54,
+        3.17,
+        12.68,
+        3.29
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.54_3.33",
+      "box": [
+        12.54,
+        3.33,
+        12.68,
+        3.45
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.54_3.49",
+      "box": [
+        12.54,
+        3.49,
+        12.68,
+        3.6100000000000003
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.54_3.6500000000000004",
+      "box": [
+        12.54,
+        3.6500000000000004,
+        12.68,
+        3.7700000000000005
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.719999999999999_3.17",
+      "box": [
+        12.719999999999999,
+        3.17,
+        12.86,
+        3.29
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.719999999999999_3.33",
+      "box": [
+        12.719999999999999,
+        3.33,
+        12.86,
+        3.45
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.719999999999999_3.49",
+      "box": [
+        12.719999999999999,
+        3.49,
+        12.86,
+        3.6100000000000003
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.719999999999999_3.6500000000000004",
+      "box": [
+        12.719999999999999,
+        3.6500000000000004,
+        12.86,
+        3.7700000000000005
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.899999999999999_3.17",
+      "box": [
+        12.899999999999999,
+        3.17,
+        13.04,
+        3.29
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.899999999999999_3.33",
+      "box": [
+        12.899999999999999,
+        3.33,
+        13.04,
+        3.45
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.899999999999999_3.49",
+      "box": [
+        12.899999999999999,
+        3.49,
+        13.04,
+        3.6100000000000003
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_12.899999999999999_3.6500000000000004",
+      "box": [
+        12.899999999999999,
+        3.6500000000000004,
+        13.04,
+        3.7700000000000005
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_13.079999999999998_3.17",
+      "box": [
+        13.079999999999998,
+        3.17,
+        13.219999999999999,
+        3.29
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_13.079999999999998_3.33",
+      "box": [
+        13.079999999999998,
+        3.33,
+        13.219999999999999,
+        3.45
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_13.079999999999998_3.49",
+      "box": [
+        13.079999999999998,
+        3.49,
+        13.219999999999999,
+        3.6100000000000003
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_stove_rock_13.079999999999998_3.6500000000000004",
+      "box": [
+        13.079999999999998,
+        3.6500000000000004,
+        13.219999999999999,
+        3.7700000000000005
+      ],
+      "bottom": 0.85,
+      "height": 0.1,
+      "material": "sauna_stone",
+      "part": "architecture",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_exit_lamp_back",
+      "box": [
+        12.15,
+        2.56,
+        12.23,
+        2.84
+      ],
+      "bottom": 2.03,
+      "height": 0.36,
+      "material": "sauna_shadow",
+      "part": "upper",
+      "bevel": 0
+    },
+    {
+      "name": "sauna_exit_lamp_diffuser",
+      "box": [
+        12.23,
+        2.6,
+        12.25,
+        2.8
+      ],
+      "bottom": 2.08,
+      "height": 0.26,
+      "material": "sauna_lamp",
+      "part": "upper",
+      "bevel": 0
+    }
+  ],
+  "sha256": "2b813f8761b2078a1a5dd1c35917aa767af8489290b17f2e2aadee7573342f25"
+}

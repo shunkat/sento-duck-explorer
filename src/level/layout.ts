@@ -10,6 +10,7 @@ import type { CharacterId, HighDoorId, MilkId, NodeId, Vec2, ZoneId } from "../c
 import { type AABB, box } from "../sim/geometry";
 
 import { hallX, hallZ } from "./expansion";
+import { SAUNA_ROOM, SAUNA_TIERS, SAUNA_SIDE_PARTITIONS, SAUNA_CROWD_GAPS, SAUNA_NPC_BLOCKS, SAUNA_MILK } from "./sauna";
 
 export const WALL_T = 0.2;
 
@@ -215,24 +216,9 @@ const STREET_DOOR: [number, number] = [-7.6, -7.6 + DOOR_WIDTH]; // on x=11
 const STREET_X1 = 13;
 const FRONT_EXIT_BLOCKER = box(11 - H, STREET_DOOR[0], 11 + H, STREET_DOOR[1]);
 
-// Sauna: compact seated room. Each seated row is a line of bathers with one clear gap.
-const SAUNA_X1 = 18.9; // 0.5 m longer than first drafted: 1.0 m in front of the hat shelf (review M-1)
-const SAUNA_IN_Z0 = 0 + H;
-const SAUNA_IN_Z1 = 4 - H;
-const CROWD_ROWS: { x0: number; x1: number; gapZ0: number }[] = [
-  { x0: 14.0, x1: 14.6, gapZ0: 1.6 },
-  { x0: 15.4, x1: 16.0, gapZ0: 0.5 },
-  { x0: 16.8, x1: 17.4, gapZ0: 2.6 },
-];
-
-const npcs: AABB[] = [];
-const crowdGaps: CrowdGap[] = [];
-for (const row of CROWD_ROWS) {
-  const gapZ1 = row.gapZ0 + CROWD_GAP_WIDTH;
-  npcs.push(box(row.x0, SAUNA_IN_Z0, row.x1, row.gapZ0));
-  npcs.push(box(row.x0, gapZ1, row.x1, SAUNA_IN_Z1));
-  crowdGaps.push({ box: box(row.x0, row.gapZ0, row.x1, gapZ1), width: CROWD_GAP_WIDTH });
-}
+const SAUNA_X1 = SAUNA_ROOM.maxX;
+const npcs: AABB[] = SAUNA_NPC_BLOCKS.map(b => ({ ...b }));
+const crowdGaps: CrowdGap[] = SAUNA_CROWD_GAPS.map(g => ({ box: { ...g.box }, width: g.width }));
 
 const fixtures: Fixture[] = [];
 const fix = (kind: FixtureKind, b: AABB, height: number, label?: string): AABB => {
@@ -306,9 +292,8 @@ deco("poolEdge", box(KIDS_POOL.minX - 0.1, KIDS_POOL.minZ - 0.1, KIDS_POOL.maxX 
 
 // Sauna.
 fix("heater", box(12.2, 3.0, 13.3, 3.8), 1.0, "ストーブ（近づかない）");
-// Shelf kept as scenery (the hat is retired, 2026-11-21); 1.0 m stays clear in front of it.
-const HAT_SHELF = box(18.4, 1.5, SAUNA_X1 - H, 2.5);
-fix("shelf", HAT_SHELF, 0.9);
+for (const tier of SAUNA_TIERS) fix("bench", { ...tier.seat }, tier.seatY);
+for (const wall of SAUNA_SIDE_PARTITIONS) fix("partition", { ...wall.box }, wall.height);
 
 // Open air, garden and pond (outdoors).
 fix("outdoorBath", box(14.2, 8.6, 18.2, 11.6), 0.55, "露天風呂（岩の縁があり入れません）");
@@ -340,11 +325,12 @@ const walls: AABB[] = [
   ...vWall(0, -5, 0),
   ...vWall(8, -5, 0),
   // Bath hall and sauna
-  ...hWall(0, 0, SAUNA_X1, [BATH_DOOR]),
+  ...hWall(0, 0, 12, [BATH_DOOR]),
+  ...hWall(SAUNA_ROOM.minZ, 12, SAUNA_X1),
   ...vWall(0, 0, 9, [[NH_Z0, NH_Z1]]),
   ...hWall(9, 0, 12),
-  ...vWall(12, 0, 12, [SAUNA_DOOR, OPEN_AIR_DOOR]),
-  ...vWall(SAUNA_X1, 0, 4),
+  ...vWall(12, SAUNA_ROOM.minZ, 12, [SAUNA_DOOR, OPEN_AIR_DOOR]),
+  ...vWall(SAUNA_X1, SAUNA_ROOM.minZ, 4),
   ...hWall(4, 12, SAUNA_X1),
   // Outdoors: fences, the garden hedge with its gate, the low pond edges.
   ...lowH("fence", 4, SAUNA_X1, 23, FENCE_HEIGHT),
@@ -411,8 +397,8 @@ export const AUTHORED_LEVEL: Level = {
     { id: "common", box: box(0, -9, 4, -5) },
     { id: "genkan", box: box(8, -9, 11, -5) },
     { id: "street", box: box(11, -9, STREET_X1, -5) },
-    { id: "sauna_crowd", box: box(CROWD_ROWS[0]!.x0, 0, SAUNA_X1, 4) },
-    { id: "sauna_entry", box: box(12, 0, CROWD_ROWS[0]!.x0, 4) },
+    { id: "sauna_crowd", box: box(13.6, SAUNA_ROOM.minZ, SAUNA_X1, 4) },
+    { id: "sauna_entry", box: box(12, SAUNA_ROOM.minZ, 13.6, 4) },
     { id: "open_air", box: box(12, 4, 20, 12) },
     { id: "pond_entrance", box: box(20, 4, 23, 12) },
     { id: "pond", box: box(23, 4, 36, 12) },
@@ -497,7 +483,7 @@ function expandHall(source: Level): Level {
   level.fixtures.find(f => f.kind === "plunge")!.label = "水風呂";
   // The last bottle is behind the outdoor vessel, in the new wraparound aisle.
   level.nodes.milk2 = { x: 1.87, z: 7.50 };
-  level.nodes.milk3 = { x: 18.51, z: .55 };
+  level.nodes.milk3 = { ...SAUNA_MILK };
   level.nodes.milk4 = { x: 15.1, z: 14.03 };
   Object.assign(level.waypoints, { milk1Swim: level.nodes.milk2, saunaMilkStand: level.nodes.milk3,
     openAirMilkStand: level.nodes.milk4 });

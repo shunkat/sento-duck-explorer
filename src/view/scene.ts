@@ -14,6 +14,9 @@ import { createEnvironmentLight } from "./environmentLight";
 import { BathLighting, BATH_FINISH_BOUNDS } from "./bathLighting";
 import { BathMaterials } from "./bathMaterials";
 import { WorldEnvironment } from "./worldEnvironment";
+import { createSaunaFallback, SaunaLighting, isInSauna } from "./saunaAppearance";
+import { isSaunaArchitecture } from "./saunaArchitecture";
+import { saunaFloor } from "../level/sauna";
 import { SENTO_BACKGROUND_COLOR, WaterAppearance } from "./waterAppearance";
 import { batchOpaqueMeshes } from "./staticMeshes";
 import { applyOutfit, checkHumanContract, type Clothing, TOWEL_DEPTH, TOWEL_THICKNESS, TOWEL_WIDTH, fitPortraitOutfit, headAnchor, towelPose } from "./humanModel";
@@ -126,6 +129,7 @@ export class GameScene {
   private waterAppearance: WaterAppearance;
   private bathLighting: BathLighting;
   private bathMaterials = new BathMaterials(BATH_FINISH_BOUNDS);
+  private saunaLighting = new SaunaLighting();
   private fixtureWater: { mesh: THREE.Mesh; rimHeight: number; hollow: boolean }[] = [];
   private camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200);
   private chars = {} as Record<CharacterId, THREE.Group>;
@@ -165,6 +169,7 @@ export class GameScene {
   private tmp = new THREE.Vector3();
   private readonly plumes: ReturnType<typeof bathSteam>;
   private readonly steam = new THREE.Fog(0xe2e8e2, 2.0, 13);
+  private readonly saunaSteam = new THREE.Fog(0x392b20, 3.0, 15);
   private readonly beacon = new THREE.Mesh(new THREE.OctahedronGeometry(.17), new THREE.MeshBasicMaterial({ color: 0xffe793, fog: false, depthTest: false, depthWrite: false, transparent: true, opacity: .82 }));
   private drawnYaw?: number;
   private carryBlend: Partial<Record<HumanId, number>> = {};
@@ -181,7 +186,7 @@ export class GameScene {
   private readonly groundAt: (x: number, z: number) => number;
 
   constructor(container: HTMLElement, level: Level) {
-    this.groundAt = (x,z) => bathFooting(level,{x,z}).ground;
+    this.groundAt = (x,z) => (saunaFloor({x,z}) ?? bathFooting(level,{x,z})).ground;
     this.waterAppearance = new WaterAppearance(level.zones.find(z => z.id === "bathwater")?.box);
     this.bathLighting = new BathLighting(level);
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -209,7 +214,7 @@ export class GameScene {
     sun.shadow.normalBias = .018;
     sun.shadow.bias = -.00015;
     this.scene.add(sun, sun.target);
-    this.scene.add(this.bathLighting.root);
+    this.scene.add(this.bathLighting.root, this.saunaLighting.root);
     this.environmentFallback.name = "environment_fallback";
     this.scene.add(this.environmentFallback);
     const staticSurfaces: THREE.Mesh[] = [];
@@ -246,6 +251,7 @@ export class GameScene {
     // Floors keep their materials; places are identified by the architecture and signs.
     const tubBox = level.zones.find(z => z.id === "bathwater")!.box;
     for (const z of [...level.zones].reverse()) {
+      if (z.id.startsWith("sauna_")) continue;
       if (z.id === "bath" || z.id === "kids_pool") {
         for (const tile of dryTiles(z.box,level.duckWater))
           staticSurfaces.push(boxMesh(tile,.02,-.02,ZONE_COLORS[z.id]!));
@@ -271,7 +277,7 @@ export class GameScene {
     const fixtureBoxes = new Set<AABB>(level.fixtures.map((f) => f.box));
     const fullHeightWalls: THREE.Mesh[] = [];
     for (const w of level.walls) {
-      if (fixtureBoxes.has(w)) continue;
+      if (fixtureBoxes.has(w) || isSaunaArchitecture(w)) continue;
       fullHeightWalls.push(boxMesh(w, WALL_HEIGHT, 0, 0xe8e8e8));
     }
     // These walls share one height and bottom. Keep their Y origin at the
@@ -281,6 +287,7 @@ export class GameScene {
       this.environmentFallback.add(mesh);
     }
     for (const f of level.fixtures) {
+      if (isSaunaArchitecture(f.box)) continue;
       if (f.kind === "plunge") {
         // Keep the fallback hollow too, including the entry over the south lip.
         for (const rim of plungeAccess(level).rims.slice(0,5)) this.environmentFallback.add(boxMesh(rim, f.height, 0, FIXTURE_COLORS.plunge));
@@ -311,6 +318,7 @@ export class GameScene {
       }
     }
     for (const d of level.decor) {
+      if (isSaunaArchitecture(d.box)) continue;
       if (d.kind === "border") {
         for (const edge of dryTiles(d.box,level.duckWater)) {
           staticSurfaces.push(boxMesh(edge,d.height,d.y0 + DRY_BORDER_TOP - d.height,DECOR_COLORS.border));
@@ -332,16 +340,14 @@ export class GameScene {
     this.roofs.push(lintel);
     this.environmentFallback.add(lintel);
     for (const z of level.zones) {
-      if (!INDOOR.has(z.id)) continue;
+      if (!INDOOR.has(z.id) || z.id.startsWith("sauna_")) continue;
       const c = boxMesh(z.box, 0.05, CEILING_Y, 0x3a3f4a);
       this.roofs.push(c);
       this.environmentFallback.add(c);
     }
-    // Sauna: occupied bench rows (seated bathers on a bench), placeholder shapes.
-    for (const n of level.npcs) {
-      staticSurfaces.push(boxMesh(n, 0.45, 0, 0x8a5a32));
-      staticSurfaces.push(boxMesh({ minX: n.minX + 0.1, minZ: n.minZ + 0.05, maxX: n.maxX - 0.1, maxZ: n.maxZ - 0.05 }, 0.75, 0.45, 0xc27ba0));
-    }
+    const sauna = createSaunaFallback();
+    this.environmentFallback.add(sauna.root);
+    this.roofs.push(...sauna.roofs);
 
     // High-handle doors (provisional shapes, always drawn over the authored world while closed).
     for (const id of ["kidsGate", "frontExit"] as const) {
@@ -760,7 +766,10 @@ export class GameScene {
    */
   render(view: View, pose: Pose, overview: boolean, feedback?: { target: InteractTarget | null; enabled: boolean; margin: Margin }): PromptPlace {
     this.setOverview(overview);
-    this.scene.fog = view.steam && !overview ? this.steam : null;
+    this.scene.fog = view.steam && !overview
+      ? isInSauna(view.characters[view.active].pos) ? this.saunaSteam : this.steam
+      : null;
+    this.saunaLighting.update(overview);
     this.plumes.visible = !!this.scene.fog;
     this.beacon.visible = !!view.beacon && !overview;
     if (view.beacon) { const p = view.milk[view.beacon].pos; this.beacon.position.set(p.x, p.y + .56, p.z); }

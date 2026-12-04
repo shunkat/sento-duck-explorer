@@ -192,12 +192,9 @@ describe("realistic layout: pond edge and camera", () => {
   });
 });
 
-describe("realistic layout: sauna (optional since 2026-11-21)", () => {
-  const shelf = LEVEL.fixtures.find((f) => f.kind === "shelf")!;
-  const lastRowX1 = Math.max(...LEVEL.npcs.map((n) => n.maxX));
-
-  it("keeps the seated rows (Child-only gaps) and 0.9 m in front of the (now empty) shelf", () => {
-    expect(shelf.box.minX - lastRowX1).toBeGreaterThanOrEqual(0.9);
+describe("sauna upper side gallery", () => {
+  it("keeps three Child-only gaps beside the broad seating stair", () => {
+    expect(LEVEL.crowdGaps).toHaveLength(3);
     for (const g of LEVEL.crowdGaps) {
       expect(g.width).toBe(0.6);
       expect(2 * CHARACTER_RADIUS.child).toBeLessThan(g.width);
