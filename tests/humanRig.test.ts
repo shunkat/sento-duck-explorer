@@ -70,10 +70,12 @@ describe("shipped human rigs", () => {
     const height = BODY_HEIGHT[id];
     const motion = bindHumanMotion(root, height)!;
     root.updateMatrixWorld(true);
+    const head = root.getObjectByName("head")!;
     const samples = meshes(root).map(mesh => {
       const rest = Array.from({ length: mesh.geometry.getAttribute("position").count }, (_, i) => point(mesh, i));
       return { mesh, rest, soles: rest.flatMap((p, i) => p.y < .12 * height ? [i] : []),
-        face: rest.flatMap((p, i) => p.y > .8 * height ? [i] : []) };
+        face: rest.flatMap((p, i) => p.y > .8 * height
+          ? [{i, local:head.worldToLocal(p.clone())}] : []) };
     });
     const hand = root.getObjectByName("socket_hand_r")!;
     const handRest = root.worldToLocal(world(hand));
@@ -91,7 +93,7 @@ describe("shipped human rigs", () => {
         expect(bottom, `${id} ${mesh.name} floor at frame ${frame}`).toBeGreaterThan(-.004);
         expect(bottom, `${id} ${mesh.name} stance at frame ${frame}`).toBeLessThan(.006);
         for (const i of soles) maxFootMotion = Math.max(maxFootMotion, root.worldToLocal(point(mesh, i)).distanceTo(rest[i]!));
-        for (const i of face) expect(root.worldToLocal(point(mesh, i)).distanceTo(rest[i]!)).toBeLessThan(1e-5);
+        for (const {i,local} of face) expect(head.worldToLocal(point(mesh,i)).distanceTo(local)).toBeLessThan(1e-5);
       }
     }
     expect(maxFootMotion).toBeGreaterThan(.08);
@@ -218,9 +220,12 @@ describe("shipped human rigs", () => {
         const view = deriveView(state,LEVEL);
         facing.update(view); scene.positionCharacters(view,frame++/60,facing);
         root.updateWorldMatrix(true,false); root.updateMatrixWorld(true);
-        const diff = world(root.getObjectByName("foot_r")!).y-world(root.getObjectByName("foot_l")!).y;
-        const side = diff < -.012 ? 0 : diff > .012 ? 1 : -1;
         const feet = soles.map(ids=>ids.map(i=>point(mesh,i)));
+        // A shoe rolling off its toe raises its ankle while it still bears
+        // weight. Identify support on the actual tile under the sole.
+        const gaps = feet.map(foot=>Math.min(...foot.map(p=>p.y-bathFooting(LEVEL,p).ground)));
+        const side = gaps[0]! < .004 && gaps[1]! > .012 ? 0
+          : gaps[1]! < .004 && gaps[0]! > .012 ? 1 : -1;
         travel.record(side,side < 0 ? [] : feet[side]!);
         const clearance = Math.min(...feet.flat().map(p=>p.y-bathFooting(LEVEL,p).ground));
         low = Math.min(low,clearance); high = Math.max(high,clearance);

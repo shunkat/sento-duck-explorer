@@ -36,7 +36,8 @@ function walk(motion: HumanMotion, distance = 1.7 * .9 * 1.25, steps = 120) {
 describe("human gait from resolved movement", () => {
   it("moves opposing legs/arms and folds the trailing knee while the stance foot stays grounded", () => {
     const { root, motion } = rig();
-    const head = local(root, "head");
+    const spine = root.getObjectByName("spine")!;
+    const head = spine.worldToLocal(at(root,"head"));
     const feet = { r: at(root, "foot_r").y, l: at(root, "foot_l").y };
     walk(motion);
     expect(at(root, "foot_r").z).toBeGreaterThan(.1);
@@ -44,7 +45,7 @@ describe("human gait from resolved movement", () => {
     expect(at(root, "socket_hand_r").z).toBeLessThan(-.05);
     expect(at(root, "hand_l").z).toBeGreaterThan(.05);
     expect(root.getObjectByName("shin_l")!.rotation.x).toBeGreaterThan(.4);
-    expect(local(root, "head").distanceTo(head)).toBeLessThan(1e-10);
+    expect(spine.worldToLocal(at(root,"head")).distanceTo(head)).toBeLessThan(1e-10);
     expect(Math.min(at(root, "foot_r").y - feet.r, at(root, "foot_l").y - feet.l)).toBeCloseTo(0, 10);
   });
 

@@ -3,7 +3,8 @@
 import { Bone, MathUtils, Quaternion, Ray, SkinnedMesh, Triangle, Vector3, type Object3D } from "three";
 import { TOWEL_DEPTH, TOWEL_WIDTH } from "./humanModel";
 import type { Vec2 } from "../core/types";
-import { Footsteps } from "./footsteps";
+import { Footsteps, shoePitch } from "./footsteps";
+import { WALK_SPEED, RUN_SPEED, CHILD_RUN_SPEED } from "../core/tuning";
 import { moveCircle } from "../sim/collision";
 import type { AABB } from "../sim/geometry";
 
@@ -51,6 +52,7 @@ export class HumanMotion {
   private hand: Object3D | undefined;
   private chestFront: Record<string, number[]> = {};
   private upperBody?: Joint;
+  private spineYaw = new Vector3();
   private head?: {bone: Bone; rest: Quaternion};
   private shoulderRest: Vector3;
   private rootY: number;
@@ -81,7 +83,9 @@ export class HumanMotion {
     const spine = root.getObjectByName("spine");
     if (spine instanceof Bone) {
       const parent = spine.parent!.getWorldQuaternion(new Quaternion()).premultiply(rootInverse);
-      this.upperBody = {bone:spine,rest:spine.quaternion.clone(),axis:new Vector3(1,0,0).applyQuaternion(parent.invert())};
+      parent.invert();
+      this.upperBody = {bone:spine,rest:spine.quaternion.clone(),axis:new Vector3(1,0,0).applyQuaternion(parent)};
+      this.spineYaw.set(0,1,0).applyQuaternion(parent);
     }
     const relative = (name: WalkBone) => root.worldToLocal(this.joints[name].bone.getWorldPosition(new Vector3()));
     const thigh = relative("thigh_r"), knee = relative("shin_r"), ankle = relative("foot_r");
@@ -268,7 +272,7 @@ export class HumanMotion {
 
   /** Bend both legs to their world footprints, including heel and toe direction. */
   private placeFeet(step: ReturnType<Footsteps["update"]>, at: Vec2, yaw: number, height: number,
-    ground: HumanMotionFrame["groundAt"], outfit: string, childRun: number,
+    ground: HumanMotionFrame["groundAt"], outfit: string, childRun: number, terrain: number, stride: number,
     previousHeight: number | undefined, verticalTravel: number): void {
     const up = new Vector3(0,1,0);
     const body = new Quaternion().setFromAxisAngle(up,yaw);
@@ -276,22 +280,45 @@ export class HumanMotion {
     const sides = ["r","l"] as const;
     const goals = sides.map((side,i) => {
       const p = step.feet[i]!, rest = this.legRest[i]!;
-      const rotation = new Quaternion().setFromAxisAngle(up,p.yaw).multiply(rest.foot);
+      const heading = new Quaternion().setFromAxisAngle(up,p.yaw);
+      const rotation = heading.clone().multiply(rest.foot);
       const ankle = new Vector3(p.x, this.footY[side], p.z);
       const lift = step.swing === i ? height*step.lift : 0;
       const bend = new Vector3(0,0,1);
       const patch = this.soles[outfit]?.[side];
       if (ground && patch?.length) {
         const center = ankle.clone().applyQuaternion(body);
-        // Fit the pitch over a sole-length span. A narrow point sample would
-        // turn a long shoe through the whole ramp angle as it crosses the lip.
-        const x = at.x+center.x, z = at.z+center.z, h = .11*this.height + lift;
-        const normal = new Vector3((ground(x-h,z)-ground(x+h,z))/(2*h),1,
-          (ground(x,z-h)-ground(x,z+h))/(2*h)).normalize();
-        normal.applyQuaternion(body.clone().invert());
+        // Measure the bank at the footprint. Both its normal and its roll
+        // stay stable while the hips move past a planted shoe.
+        const h = .11*this.height + lift;
+        const fx = at.x+center.x, fz = at.z+center.z;
+        const dx = (ground(fx-h,fz)-ground(fx+h,fz))/(2*h);
+        const dz = (ground(fx,fz-h)-ground(fx,fz+h))/(2*h);
+        const normal = new Vector3(dx,1,dz).normalize().applyQuaternion(body.clone().invert());
+        const tilt = new Quaternion().setFromUnitVectors(up,normal);
+        const cycle = (step.phase+i*.5)%1;
+        const roll = 1-MathUtils.smoothstep(Math.max(this.water,Math.hypot(dx,dz)),0,.3);
+        const pitch = shoePitch(cycle, this.height >= 1.4)*this.weight*roll;
+        if (Math.abs(pitch) > 1e-6) {
+          const rolled = heading.multiply(new Quaternion().setFromAxisAngle(new Vector3(1,0,0),pitch)).multiply(rest.foot);
+          // Rotate about the lowest point on the rolled shoe. Its heel or
+          // toe stays at the same footprint while the opposite end lifts.
+          let low = Infinity, pivot = patch[0]!;
+          for (const sample of patch) {
+            const y = this.point.copy(sample).applyQuaternion(rolled).y;
+            if (y < low) { low = y; pivot = sample; }
+          }
+          const shift = pivot.clone().applyQuaternion(rotation).sub(this.point.copy(pivot).applyQuaternion(rolled));
+          shift.applyQuaternion(tilt);
+          ankle.x += shift.x;
+          ankle.z += shift.z;
+          rotation.copy(rolled);
+        }
+        center.copy(ankle).applyQuaternion(body);
+        const x = at.x+center.x, z = at.z+center.z;
         // A short shin also needs clearance where the bank rises toward the knee.
         if (this.height < 1.4 && normal.z < 0) bend.addScaledVector(normal,-normal.z);
-        rotation.premultiply(new Quaternion().setFromUnitVectors(up,normal));
+        rotation.premultiply(tilt);
         ankle.y = -Infinity;
         const worldRotation = body.clone().multiply(rotation);
         for (const sole of patch) {
@@ -302,7 +329,12 @@ export class HumanMotion {
       ankle.y += lift;
       return { ankle, rotation, bend };
     });
-    let pelvis = -.075*this.weight*(1-.7*this.incline);
+    // Approach the height needed at heel contact throughout the preceding
+    // swing, before the new support leg has to carry the hips.
+    const length = this.legRest[0]!.upper+this.legRest[0]!.lower;
+    const contactDrop = length-Math.sqrt(Math.max(.0001,length**2-(stride*.25)**2));
+    const compression = this.height*.004 + contactDrop*Math.cos(2*Math.PI*step.phase)**2;
+    let pelvis = -MathUtils.lerp(compression,.075,terrain)*this.weight*(1-.9*this.incline);
     const incline = previousHeight === undefined ? 0 : this.incline;
     let balancedHeight = 0, reachLimit = Infinity;
     for (const [i,{ankle}] of goals.entries()) {
@@ -310,7 +342,8 @@ export class HumanMotion {
       const span = (ankle.x-hip.x)**2+(ankle.z-hip.z)**2;
       // A raised leg may reach toward its landing without pulling the hips
       // down onto the supporting knee. Its full extension returns at contact.
-      const swingAllowance = i === step.swing ? upper*step.lift*childRun : 0;
+      const swingRelief = Math.max(.4*(1-terrain), childRun, this.height < 1.4 ? .6*this.incline : 0);
+      const swingAllowance = i === step.swing ? upper*step.lift*swingRelief : 0;
       const leg = upper+lower;
       const reach = leg*(1-.02*incline);
       reachLimit = Math.min(reachLimit,ankle.y-hip.y+Math.sqrt(Math.max(.0001,reach**2-span))+swingAllowance);
@@ -489,11 +522,18 @@ export class HumanMotion {
     }
     this.incline += (Math.min(1, grade) - this.incline) * smoothing;
     const child = this.height < 1.4;
-    const run = Math.max(0, Math.min(1, (this.speed - 1.32) / .9));
+    const walkSpeed = child ? WALK_SPEED.child : WALK_SPEED.adult;
+    const runSpeed = child ? CHILD_RUN_SPEED : RUN_SPEED;
+    const run = MathUtils.smoothstep(this.speed,walkSpeed,runSpeed);
+    const legLength = this.legRest[0]!.upper + this.legRest[0]!.lower;
     // As a bank steepens from a 2:3 rise to a 1:1 rise, the long-legged
     // walker also takes short footfalls before its feet straddle the crest.
     const shortening = child ? .74 : .52 + .22*MathUtils.smoothstep(this.incline,2/3,1);
-    const stride = (child ? .98 + .19 * run : this.height * .9) * (1 - (child ? .27 : .38) * this.water)
+    const terrain = MathUtils.smoothstep(Math.max(this.water,this.incline,grade),0,.15);
+    const bankStride = child ? .98+.19*run : this.height*.9;
+    const dryStride = child ? legLength*(2.28+.38*run) : this.height*(.81+.15*run);
+    const levelStride = groundAt ? MathUtils.lerp(dryStride,bankStride,terrain) : bankStride;
+    const stride = levelStride * (1 - (child ? .27 : .38) * this.water)
       * (1 - shortening*this.incline);
     // With a floor to walk on, keep the same stance, swing and sole direction
     // all the way across the bank. Depth and slope only alter upcoming steps.
@@ -506,12 +546,14 @@ export class HumanMotion {
     // Reserve the start and end of a terrain step for lifting and landing.
     const liftFraction = groundAt || !child ? .08 : 0;
     const childRun = child && groundAt ? run : 0;
-    const legLength = this.legRest[0]!.upper + this.legRest[0]!.lower;
     // Leave room for the adult's hips above the planted foot during a reversal.
     // A running child's bent knees shorten the stance as speed increases.
     let reach = Infinity;
-    if (!child) reach = .65 * legLength;
-    else if (childRun > 0) reach = .8 * legLength / childRun;
+    if (!child) reach = .65*legLength;
+    else if (groundAt) {
+      const extension = MathUtils.lerp(1/(.64+.08*run),childRun/.8,terrain);
+      if (extension > 0) reach = legLength/extension;
+    }
     const footprints = this.steps.update(position,yaw,time,dt,stride,Math.max(grade,this.incline),liftFraction,fit,reach);
     const steps = child || groundAt || this.water > .001 || this.incline > .001 ? footprints : undefined;
     // Once the player has placed a foot on the terrain, keep using its last
@@ -563,11 +605,19 @@ export class HumanMotion {
       const {bone,axis,rest} = this.upperBody;
       const balance = this.water*(.035 + .022*Math.sin(time*1.55) + .025*this.weight*Math.cos(this.phase));
       bone.quaternion.copy(this.delta.setFromAxisAngle(axis,balance)).multiply(rest);
+      if (planted && !holdRight && !holdLeft && !wipe) {
+        const lead = (planted.feet[0]!.z-planted.feet[1]!.z)/stride;
+        const yaw = -.14*MathUtils.clamp(lead,-.5,.5)*this.weight*(1-this.water);
+        bone.quaternion.premultiply(this.delta.setFromAxisAngle(this.spineYaw,yaw));
+      }
     }
     if (planted) {
       const verticalTravel = Math.max(1.5*legLength*dt,1.15*distance);
-      this.placeFeet(planted,position,yaw,(.045+.035*run+.03*this.water)*(1-.55*this.incline),
-        groundAt,clothing,childRun,previousHeight,verticalTravel);
+      // A long shoe needs clearance at the lip even at a walking pace.
+      const bankLift = .045+.035*(child ? run : Math.min(1,this.speed/walkSpeed));
+      const lift = MathUtils.lerp(legLength*(.075+.05*run),bankLift,terrain)+.03*this.water;
+      this.placeFeet(planted,position,yaw,lift*(1-.55*this.incline),
+        groundAt,clothing,childRun,terrain,stride,previousHeight,verticalTravel);
     } else {
       // The sagittal gait lowers the whole rig by the stance ankle's rise.
       this.root.updateWorldMatrix(true, true);

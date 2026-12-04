@@ -4,6 +4,19 @@ interface Footprint extends Vec2 { yaw: number }
 const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const ease = (t: number) => t*t*(3-2*t);
 
+/** Pitch about the shoe's X axis (+Z forward). The first half-cycle is
+ * stance: heel contact, flat support, then roll off the toes. */
+export function shoePitch(cycle: number, longShoe = false): number {
+  // A longer shoe carries its heel farther around the planted toe. Let it
+  // reach full pitch a third of the way into swing as the sole lifts.
+  const toePeak = longShoe ? 2 / 3 : .54;
+  if (cycle < .12) return -.15 * (1-ease(cycle/.12));
+  if (cycle < .30) return 0;
+  if (cycle < toePeak) return .28 * ease((cycle-.30)/(toePeak-.30));
+  if (cycle < .85) return .28 - .43 * ease((cycle-toePeak)/(.85-toePeak));
+  return -.15;
+}
+
 /** Alternate a planted foot and a swinging foot in world space. The body can
  * turn or reverse independently. Only a lifting foot can change its footprint. */
 export class Footsteps {
@@ -58,7 +71,10 @@ export class Footsteps {
       };
       // Finish the last two footfalls at the stationary hips, then stand still.
       const settling = !moving && (!this.feet.every(atHome) || this.progress > 0);
-      let advance = (distance+arc)/length + (settling ? dt*4 : 0);
+      // Ease into the last landing when the body stops midway through a
+      // swing. Switching straight to full settling speed kicks the shoe back.
+      const settleSpeed = settling ? 4*Math.min(1,(time-this.lastTravel-.06)*12) : 0;
+      let advance = (distance+arc)/length + dt*settleSpeed;
       if (distance > 0 && Number.isFinite(supportReach)) {
         // Finish the incoming step before the hips outrun the planted leg.
         // Intersect the line of travel with the planted ankle's reach circle.

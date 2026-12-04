@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Vec2 } from "../core/types";
-import { Footsteps } from "./footsteps";
+import { Footsteps, shoePitch } from "./footsteps";
 
 // Articulate the shipped static bodies in their own meter-scale frame. The two
 // poses are prepared once; both detail levels use the same clock and hand path.
@@ -184,54 +184,101 @@ function posePoints(activity: Activity, progress: number, geometry: THREE.Buffer
 }
 
 const WALK_STRIDE = 1.34;
-const WALK_FRAMES = 8;
-// Centers of the sole patches on the authored standing bather, in metres.
 const SOLE_X = .093, SOLE_Z = -.0135;
 
-function ankleTravel(cycle: number): number {
-  const swing = Math.max(0,(cycle-.5)*2);
-  return WALK_STRIDE*(cycle <= .5 ? .25-cycle : .5*swing*swing*(3-2*swing)-.25);
-}
-
-/** A stance covers half a distance cycle at constant world speed. The other
- * ankle returns on a raised arc. Solve hip and knee together at each key. */
-function walkingPose(phase: number) {
-  const sink = -.057 - .021*Math.cos(phase*4*Math.PI);
-  const hipY=.78, kneeY=.425, ankleY=.085;
-  const values = [-1,1].map(side => {
-    const cycle=(phase + (side===1 ? .5 : 0))%1;
-    const swing=Math.max(0,(cycle-.5)*2);
-    const dz=ankleTravel(cycle);
-    const lift=.105*Math.sin(Math.PI*swing)**2;
-    const down=hipY+sink-(ankleY+lift);
-    const a=hipY-kneeY,b=kneeY-ankleY;
-    const d=Math.min(a+b,Math.hypot(down,dz));
-    const theta=Math.atan2(dz,down)+Math.acos(THREE.MathUtils.clamp((a*a+d*d-b*b)/(2*a*d),-1,1));
-    const ky=hipY+sink-a*Math.cos(theta), kz=a*Math.sin(theta);
-    const upper=new THREE.Quaternion().setFromAxisAngle(xAxis,-theta);
-    const lower=new THREE.Quaternion().setFromAxisAngle(xAxis,-Math.atan2(dz-kz,ky-ankleY-lift));
-    return {upper,lower,dz,lift,ky,kz};
+/** The standing bather is a static mesh. Bind its two legs once so that turns
+ * and stops bend the knee to the actual footprint, including between steps. */
+function bindGuardianWalk(source: THREE.Mesh) {
+  const geometry = source.geometry;
+  const skin = new THREE.SkinnedMesh(geometry, source.material);
+  const bones: THREE.Bone[] = [];
+  function joint(name: string, x: number, y: number, z: number) {
+    const b = new THREE.Bone();
+    b.name = name;
+    b.position.set(x,y,z);
+    bones.push(b);
+    skin.add(b);
+    return b;
+  }
+  const hips = joint("hips",0,.78,0), spine = joint("spine",0,.91,0);
+  const legs = [-1,1].map(sign => {
+    const x = sign*SOLE_X;
+    const side = sign < 0 ? "r" : "l";
+    return {thigh:joint(`thigh_${side}`,x,.78,SOLE_Z), shin:joint(`shin_${side}`,x,.425,SOLE_Z),
+      foot:joint(`foot_${side}`,x,.085,SOLE_Z), arm:joint(`upper_arm_${side}`,sign*.18,1.28,0), sole:[] as THREE.Vector3[]};
   });
-  const thigh = new THREE.Vector3(), shin = new THREE.Vector3();
-  return (p:THREE.Vector3, out:THREE.Vector3) => {
-    const leg=values[p.x<0?0:1]!;
-    out.copy(p); out.y+=sink;
-    if (p.y<hipY+.045) {
-      thigh.copy(p); thigh.y-=hipY; thigh.applyQuaternion(leg.upper); thigh.y+=hipY+sink;
-      shin.copy(p); shin.y-=kneeY; shin.applyQuaternion(leg.lower); shin.y+=leg.ky; shin.z+=leg.kz;
-      thigh.lerp(shin,1-smooth(p.y,kneeY-.06,kneeY+.06));
-      shin.copy(p); shin.y+=leg.lift; shin.z+=leg.dz;
-      thigh.lerp(shin,1-smooth(p.y,ankleY+.015,ankleY+.09));
-      out.lerp(thigh,1-smooth(p.y,hipY-.09,hipY+.045));
+  const positions = geometry.getAttribute("position");
+  const indices: number[] = [], weights: number[] = [];
+  for (let i=0;i<positions.count;i++) {
+    const p = new THREE.Vector3().fromBufferAttribute(positions,i);
+    const leg = legs[p.x < 0 ? 0 : 1]!;
+    if (p.y < .055) leg.sole.push(p.clone().sub(leg.foot.position));
+    const sleeve = smooth(Math.abs(p.x),.14,.18)*smooth(p.y,.65,.76)*(1-smooth(p.y,1.24,1.32));
+    const pelvis = smooth(p.y,.69,.825);
+    const chest = smooth(p.y,.80,1.04);
+    const knee = smooth(p.y,.365,.485);
+    const ankle = smooth(p.y,.10,.175);
+    const parts: [THREE.Bone,number][] = [
+      [leg.foot,(1-ankle)*(1-pelvis)], [leg.shin,ankle*(1-knee)*(1-pelvis)],
+      [leg.thigh,knee*(1-pelvis)], [hips,pelvis*(1-chest)],[spine,pelvis*chest],
+    ];
+    for (const part of parts) part[1] *= 1-sleeve;
+    parts.push([leg.arm,sleeve]);
+    const influence = parts.filter(([,weight])=>weight>0);
+    for (let k=0;k<4;k++) {
+      indices.push(influence[k] ? bones.indexOf(influence[k]![0]) : 0);
+      weights.push(influence[k]?.[1] ?? 0);
     }
-    // Hands swing opposite the foot on the same side, around the shoulder.
-    const sleeve=smooth(Math.abs(p.x),.14,.18)*smooth(p.y,.65,.76)*(1-smooth(p.y,1.24,1.32));
-    if (sleeve) {
-      shin.copy(p); shin.y-=1.28; shin.applyAxisAngle(xAxis,leg.dz*.95); shin.y+=1.28+sink;
-      out.lerp(shin,sleeve);
+  }
+  geometry.setAttribute("skinIndex",new THREE.Uint16BufferAttribute(indices,4));
+  geometry.setAttribute("skinWeight",new THREE.Float32BufferAttribute(weights,4));
+  skin.bind(new THREE.Skeleton(bones));
+  skin.name = source.name;
+  skin.position.copy(source.position); skin.quaternion.copy(source.quaternion); skin.scale.copy(source.scale);
+  skin.castShadow = source.castShadow; skin.receiveShadow = source.receiveShadow;
+  skin.frustumCulled = false;
+  source.parent!.add(skin);
+  source.removeFromParent();
+  const down = v(0,-1,0), axis = v(0,0,0), bend = v(0,0,0);
+  const solePoint = v(0,0,0), restFoot = v(0,0,0);
+  const upper = .78-.425, lower = .425-.085;
+  return { skin, pose(step: ReturnType<Footsteps["update"]>, weight: number) {
+    let sink = -(.012+.009*Math.cos(4*Math.PI*step.phase))*weight;
+    for (const [i,leg] of legs.entries()) {
+      const goal = step.feet[i]!, sign = i===0 ? -1 : 1;
+      const pitch = shoePitch((step.phase+i*.5)%1)*weight;
+      const yaw = new THREE.Quaternion().setFromAxisAngle(yAxis,goal.yaw);
+      leg.foot.quaternion.copy(yaw).multiply(new THREE.Quaternion().setFromAxisAngle(xAxis,pitch));
+      let bottom = Infinity, pivot = leg.sole[0]!;
+      for (const sample of leg.sole) {
+        const y = solePoint.copy(sample).applyQuaternion(leg.foot.quaternion).y;
+        if (y < bottom) { bottom=y; pivot=sample; }
+      }
+      const shift = restFoot.copy(pivot).applyQuaternion(yaw).sub(solePoint.copy(pivot).applyQuaternion(leg.foot.quaternion));
+      leg.foot.position.set(goal.x+shift.x,-bottom+(i===step.swing ? .053*step.lift*weight : 0),goal.z+shift.z);
+      const horizontal = (leg.foot.position.x-sign*SOLE_X)**2 + (leg.foot.position.z-SOLE_Z)**2;
+      sink = Math.min(sink,leg.foot.position.y-.78+Math.sqrt(Math.max(.0001,(upper+lower)**2-horizontal)));
     }
-    return out;
-  };
+    hips.position.y = .78+sink; spine.position.y = .91+sink;
+    const twist = THREE.MathUtils.clamp((step.feet[1]!.z-step.feet[0]!.z)/WALK_STRIDE,-.5,.5)*.13*weight;
+    spine.quaternion.setFromAxisAngle(yAxis,twist);
+    for (const [i,leg] of legs.entries()) {
+      leg.thigh.position.y = hips.position.y;
+      axis.copy(leg.foot.position).sub(leg.thigh.position);
+      const reach = THREE.MathUtils.clamp(axis.length(),Math.abs(upper-lower)+1e-6,upper+lower-1e-6);
+      axis.normalize();
+      bend.set(0,0,1).addScaledVector(axis,-axis.z).normalize();
+      const along = (upper*upper+reach*reach-lower*lower)/(2*reach);
+      leg.shin.position.copy(leg.thigh.position).addScaledVector(axis,along)
+        .addScaledVector(bend,Math.sqrt(Math.max(0,upper*upper-along*along)));
+      leg.thigh.quaternion.setFromUnitVectors(down,bend.subVectors(leg.shin.position,leg.thigh.position).normalize());
+      leg.shin.quaternion.setFromUnitVectors(down,bend.subVectors(leg.foot.position,leg.shin.position).normalize());
+      leg.arm.position.set(i===0 ? -.18 : .18,1.28-.91,0).applyQuaternion(spine.quaternion).add(spine.position);
+      leg.arm.quaternion.copy(spine.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(xAxis,(step.feet[i]!.z-SOLE_Z)*.76*weight));
+    }
+    skin.parent!.updateWorldMatrix(true,false);
+    skin.updateMatrixWorld(true);
+  }};
 }
 
 /** Morph weights are per actor. Source geometry, indices and textures stay immutable. */
@@ -258,34 +305,6 @@ export function bindActivity(root: THREE.Object3D, id: ActivityId) {
       }
       return new THREE.BufferAttribute(coords,3);
     });
-    if (id === "guardian") {
-      for (let frame=0;frame<WALK_FRAMES;frame++) {
-        const pose = walkingPose(frame/WALK_FRAMES);
-        const coords = new Float32Array(pos.count*3);
-        for (let i=0;i<pos.count;i++) {
-          local.fromBufferAttribute(pos,i);
-          pose(local,out).toArray(coords,3*i);
-        }
-        targets.push(new THREE.BufferAttribute(coords,3));
-      }
-      // Four linear shape offsets per leg translate and turn the existing
-      // gait into the planted footprint. Hips and working hands stay independent.
-      for (const sign of [-1,1]) {
-        const offsets = Array.from({length:4}, () => new Float32Array(pos.count*3));
-        for (let i=0;i<pos.count;i++) {
-          local.fromBufferAttribute(pos,i);
-          const weight = sign*local.x > 0 && !arm[i] ? 1-smooth(local.y,.14,.75) : 0;
-          const x = local.x-sign*SOLE_X, z = local.z-SOLE_Z;
-          for (const [k,delta] of [[.3,0],[0,.3],[x,z],[z,-x]].entries()) {
-            out.copy(local);
-            out.x += weight*delta[0]!;
-            out.z += weight*delta[1]!;
-            out.toArray(offsets[k]!,3*i);
-          }
-        }
-        for (const data of offsets) targets.push(new THREE.BufferAttribute(data,3));
-      }
-    }
     geometry.morphAttributes.position = targets;
     geometry.morphAttributes.normal = targets.map(position => {
       const posed = new THREE.BufferGeometry().setAttribute("position",position);
@@ -304,6 +323,8 @@ export function bindActivity(root: THREE.Object3D, id: ActivityId) {
     }
   });
   if (prop) meshes[0]!.add(prop);
+  const guardian = id === "guardian" && meshes.length ? bindGuardianWalk(meshes[0]!) : undefined;
+  if (guardian) meshes[0] = guardian.skin;
   const steps = id === "guardian" ? new Footsteps(SOLE_X,SOLE_Z) : undefined;
   let walking = 0;
   return (seconds: number, at?: Vec2, yaw = 0, dt = 0) => {
@@ -312,8 +333,7 @@ export function bindActivity(root: THREE.Object3D, id: ActivityId) {
     const step = at && steps?.update(at,yaw,seconds,dt,WALK_STRIDE);
     if (step) walking = dt > 0 && dt <= .25
       ? walking + ((step.active ? 1 : 0)-walking)*(1-Math.exp(-12*dt)) : 0;
-    const key = (step?.phase ?? 0)*WALK_FRAMES;
-    const gaitFrame = Math.floor(key), subframe = key-gaitFrame;
+    if (step && guardian) guardian.pose(step,walking);
     const clothStroke = activity.prop === "cloth";
     const segment = clothStroke && k >= .5 ? 1 : 0;
     const progress = clothStroke ? 2*k-segment : k;
@@ -322,20 +342,6 @@ export function bindActivity(root: THREE.Object3D, id: ActivityId) {
       if (clothStroke) w[0]=w[2]=0;
       w[segment]=(1-progress)*(1-walking);
       w[segment+1]=progress*(1-walking);
-      if (step) {
-        w.fill(0,2);
-        w[2+gaitFrame]=walking*(1-subframe);
-        w[2+(gaitFrame+1)%WALK_FRAMES]=walking*subframe;
-        for (const [i,foot] of step.feet.entries()) {
-          const cycle = (gaitFrame/WALK_FRAMES + i*.5)%1;
-          const dz = THREE.MathUtils.lerp(ankleTravel(cycle),ankleTravel((cycle+1/WALK_FRAMES)%1),subframe);
-          const offset = 2+WALK_FRAMES+i*4;
-          w[offset] = (foot.x-(i === 0 ? -SOLE_X : SOLE_X))/.3;
-          w[offset+1] = (foot.z-SOLE_Z-walking*dz)/.3;
-          w[offset+2] = Math.cos(foot.yaw)-1;
-          w[offset+3] = Math.sin(foot.yaw);
-        }
-      }
     }
     if (prop && propPath) prop.position.lerpVectors(propPath[segment]!,propPath[segment+1]!,progress);
   };

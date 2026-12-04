@@ -53,12 +53,14 @@ function smoothstep(value: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** The basin contribution fades on dry tile. A near wall can still shorten the camera there. */
+/** The basin contribution fades on dry tile. A near wall can still shorten the camera there,
+ * and just past the reception doorway (frameBathEye eases that out). */
 export function bathFramingWeight(level: Level, focus: Vec2): number | undefined {
   const main = level.zones.find(zone => zone.id === "bathwater")!.box;
   const cold = plungeAccess(level).basin;
   const gap = Math.min(distance(focus, closestPoint(main, focus)), distance(focus, closestPoint(cold, focus)));
-  if (gap >= .8 && !level.zones.some(zone => (zone.id === "bath" || zone.id === "changing") && inBox(zone.box, focus))) {
+  if (gap >= .8 && !level.zones.some(zone => (zone.id === "bath" || zone.id === "changing" || zone.id === "reception")
+    && inBox(zone.box, focus))) {
     return undefined;
   }
   const blend = Math.max(0, 1 - gap / .8);
@@ -144,6 +146,8 @@ export interface Obstacles {
   hole: AABB;
   /** Clear opening below the header between the bath and the changing room. */
   bathDoor?: AABB;
+  /** The changing room's opening to the reception, below the same header. */
+  receptionDoor?: AABB;
   /** Local raised rooms; other rooms keep the original ceiling. */
   ceilings?: readonly { box: AABB; y: number }[];
 }
@@ -162,6 +166,7 @@ export const obstaclesFor = (level: Level, doors: CoreState["doors"]): Obstacles
       ...VISITOR_BODIES.map((box,i) => ({ box, top: 1.65 + bathFooting(level,BATH_VISITORS[i]!.pos).ground }))],
     hole: level.narrowHole.box,
     bathDoor: level.doors.find(door => door.id === "bath_changing")?.box,
+    receptionDoor: level.doors.find(door => door.id === "changing_reception")?.box,
     ceilings: [{ box: SAUNA_ROOM, y: SAUNA_CEILING_Y }],
   };
 };
@@ -174,8 +179,9 @@ export const blockingAt = (obs: Obstacles, eyeY: number): readonly AABB[] => [
 
 const inBox = (b: AABB, p: Vec2) => p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ;
 
-/** Slide the lens along the near face. The feet and lens stay on the same side of the solid. */
-function slidePastBox(eye: Vec3, base: Vec2, ground: number, box: AABB, top: number, clearance: number): void {
+/** Slide the lens along the near face. The feet and lens stay on the same side of the solid.
+ * With `retract`, move it back along the boom to the same plane instead, without swinging sideways. */
+function slidePastBox(eye: Vec3, base: Vec2, ground: number, box: AABB, top: number, clearance: number, retract = false): void {
   const pad = SLIDE_MARGIN;
   const x0 = box.minX - pad, x1 = box.maxX + pad;
   const z0 = box.minZ - pad, z1 = box.maxZ + pad;
@@ -198,13 +204,44 @@ function slidePastBox(eye: Vec3, base: Vec2, ground: number, box: AABB, top: num
   const gap = Math.max(0, Math.abs(cx - dx / 2) - hx - ax / 2, Math.abs(cz - dz / 2) - hz - az / 2,
     (Math.abs(dx * cz - dz * cx) - ax * hz - az * hx) / (ax + az));
   const amount = Math.max(0, 1 - gap / clearance);
+  if (retract) {
+    const back = penetration * smoothstep(amount) / (penetration + normalSq);
+    eye.x -= (eye.x - base.x) * back;
+    eye.z -= (eye.z - base.z) * back;
+    return;
+  }
   const push = penetration * smoothstep(amount) / (below * normalSq);
   eye.x += nx * push;
   eye.z += nz * push;
 }
 
+/** A partition box that ends at a side of the opening `door`. */
+function endsAt(wall: AABB, door: AABB): boolean {
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+  return door.maxX - door.minX >= door.maxZ - door.minZ
+    ? wall.minZ <= door.minZ && wall.maxZ >= door.maxZ && (near(wall.maxX, door.minX) || near(wall.minX, door.maxX))
+    : wall.minX <= door.minX && wall.maxX >= door.maxX && (near(wall.maxZ, door.minZ) || near(wall.minZ, door.maxZ));
+}
+
 function clearBathEye(base: Vec2, eye: Vec3, ground: number, obs: Obstacles, clearance: number): Vec3 {
-  for (const wall of obs.boxes) slidePastBox(eye, base, ground, wall, Infinity, clearance);
+  // A lens looking along the reception partition passes the end of a jamb:
+  // within the lens margin the push would swap a short boom in the opening for
+  // the full boom along the wall, and sliding off the corner swings it sideways.
+  // Retract along the boom over the opening width instead. A boom across the
+  // opening keeps the lens margin.
+  const door = obs.receptionDoor;
+  let jamb = clearance;
+  if (door) {
+    const wide = door.maxX - door.minX >= door.maxZ - door.minZ;
+    const dx = eye.x - base.x, dz = eye.z - base.z, length = Math.hypot(dx, dz);
+    const along = length > 0 ? Math.abs(wide ? dx : dz) / length : 0;
+    const span = Math.max(door.maxX - door.minX, door.maxZ - door.minZ);
+    jamb = clearance + Math.max(0, span - clearance) * along * along;
+  }
+  for (const wall of obs.boxes) {
+    const atJamb = !!door && endsAt(wall, door);
+    slidePastBox(eye, base, ground, wall, Infinity, atJamb ? jamb : clearance, atJamb);
+  }
   for (const { box, top } of obs.low) slidePastBox(eye, base, ground, box, top, clearance);
   return safeEye(base, eye, obs);
 }
@@ -271,7 +308,16 @@ export function frameBathEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: numb
     // Inside the changing room, once the boom can no longer reach this
     // doorway, ease back into the ordinary camera over one opening width.
     if (focus.z < door.minZ) roomWeight = smoothstep((profile.dist + width - gap) / width);
-    roomWeight += (1 - roomWeight) * shortened;
+    // The same walls shorten the boom on both sides of the reception doorway.
+    // Keep this framing through the opening, then ease back within one opening
+    // width, short of the lobby and genkan doors.
+    const exit = obs.receptionDoor;
+    const past = exit && focus.z < exit.minZ ? distance(focus, closestPoint(exit, focus)) / (exit.maxX - exit.minX) : 0;
+    // The clipped room boom swaps between a jamb and the far wall while its
+    // shoulder line can still meet a jamb (shoulder offset plus lens margin).
+    // Hold the framing there, whether the boom looks shortened or not.
+    const hold = exit ? Math.min(.9, (profile.side + CAMERA_MARGIN) / (exit.maxX - exit.minX)) : 0;
+    roomWeight += (1 - roomWeight) * (past ? smoothstep((1 - past) / (1 - hold)) : shortened);
     if (roomWeight === 0) return 0;
   }
   // With the shoulder between the jambs the body can hide its next step.
@@ -384,9 +430,10 @@ export function safeEye(base: Vec2, eye: Vec3, obs: Obstacles): Vec3 {
     e2 = clipSegment(base, e2, blockingAt(obs, y));
   }
   const underHeader = 2.25 - CAMERA_MARGIN; // Underside of the rendered cedar header, with lens clearance.
-  if (obs.bathDoor && y > underHeader) {
-    const gap = distance(e2, closestPoint(obs.bathDoor, e2));
-    const width = obs.bathDoor.maxX - obs.bathDoor.minX;
+  for (const door of [obs.bathDoor, obs.receptionDoor]) {
+    if (!door || y <= underHeader) continue;
+    const gap = distance(e2, closestPoint(door, e2));
+    const width = door.maxX - door.minX;
     const headroom = underHeader + (ceilingAt(e2) - .15 - underHeader) * smoothstep((gap - CAMERA_MARGIN) / width);
     if (y > headroom) {
       y = headroom;

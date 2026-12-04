@@ -1181,4 +1181,45 @@ describe("bath footing in the rendered shoulder view", () => {
     const skin = scene.root.getObjectByName("outfit_clothed") as SkinnedMesh;
     for (const foot of ["foot_l", "foot_r"] as const) expect(visibleShoe(skin, scene.camera, blockers, foot), foot).toBe(true);
   }, 30000);
+
+  it.each([["desktop", "west"], ["portrait", "west"], ["desktop", "east"], ["portrait", "east"]] as const)(
+    "keeps the dressed adult framed through the reception doorway while strafing (%s, facing %s)", async (screen, facing) => {
+    // Facing along the partition in the doorway, a sideways step crosses from the
+    // changing room into the reception and back. Facing east, the lens passes
+    // the end of the west jamb on the way back (around z −5.24).
+    const scene = await atBath("adult", {x: 6.8, z: -4.61}, screen, true);
+    if (facing === "east") scene.turn(Math.PI);
+    for (let i = 0; i < 45; i++) scene.frame();
+    const edge = LEVEL.zones.find(zone => zone.id === "changing")!.box.minZ;
+    const eye = scene.camera.position.clone(), aim = scene.camera.getWorldDirection(new Vector3());
+    const [out, back] = facing === "east" ? ["KeyA", "KeyD"] : ["KeyD", "KeyA"];
+    for (const [key, into] of [[out, "reception"], [back, "changing room"]] as const) {
+      scene.input(key, "keydown");
+      let crossed = false;
+      for (let i = 1; i <= 20; i++) {
+        const z = scene.frame().characters.adult.pos.z;
+        const label = `${key} frame ${i} at z ${z.toFixed(3)}`;
+        crossed ||= into === "reception" ? z < edge : z > edge;
+        // The body moves 4.2 cm a frame. At the doorway the lens follows it without a cut.
+        const doorway = Math.abs(z - edge) < .1;
+        expect(eye.distanceTo(scene.camera.position), label).toBeLessThan(doorway ? .1 : .4);
+        expect(aim.angleTo(scene.camera.getWorldDirection(new Vector3())) * 180 / Math.PI, label).toBeLessThan(doorway ? 3 : 10);
+        expectClearTravel(scene, eye);
+        scene.frameGeometry();
+        const skin = scene.root.getObjectByName("outfit_clothed") as SkinnedMesh;
+        for (const [name, count] of Object.entries(meshCoverage(skin, scene.camera, ["foot_l", "foot_r"]))) {
+          if (name !== "whole outfit") expect(count.inside, `${label}: ${name}`).toBe(count.total);
+        }
+        for (const foot of ["foot_l", "foot_r"] as const) {
+          const ankle = scene.root.getObjectByName(foot)!.getWorldPosition(new Vector3());
+          const floor = new Vector3(ankle.x, bathFooting(LEVEL, ankle).ground + .001, ankle.z).project(scene.camera);
+          expect(Math.max(Math.abs(floor.x), Math.abs(floor.y)), `${label}: floor under ${foot}`).toBeLessThan(1);
+        }
+        eye.copy(scene.camera.position);
+        aim.copy(scene.camera.getWorldDirection(new Vector3()));
+      }
+      scene.input(key, "keyup");
+      expect(crossed, `${key} reaches the ${into}`).toBe(true);
+    }
+  }, 60000);
 });
