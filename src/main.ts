@@ -1,5 +1,7 @@
 // Browser entry: fixed 60 Hz logic, render at display rate.
+import { successFeedback } from "./audio/feedback";
 import { interactTarget } from "./core/actions";
+import { discoveryHint } from "./core/discoveryMemo";
 import { createInitialState } from "./core/initialState";
 import { checkInvariants } from "./core/invariants";
 import { DT } from "./core/tuning";
@@ -37,6 +39,7 @@ const kb = new KeyboardState();
 const touch = new TouchInput();
 const life = new Lifecycle();
 let state: GameState = createInitialState(LEVEL);
+successFeedback.reset(state);
 let accumulator = 0;
 let last = performance.now();
 let sceneSeconds = 0;
@@ -57,6 +60,7 @@ const sessionState = () => ({ modal: paused(), blocked: loading.active || life.b
 /** Capture is only wanted while playing: never during a modal, a pause, a blur or after the game ended. */
 function updateCapture(): void {
   session.setState(sessionState());
+  successFeedback.setPaused(!session.active || document.visibilityState !== "visible");
   syncUi();
 }
 /** Drop every held input and stale timing (modal, blur, hide, rotation, outcome, restart). */
@@ -85,10 +89,11 @@ function onPauseChange(): void {
   if (paused()) {
     hud.setPrompt(null);
     scene.hideFeedback();
-  }
+  } else scene.floatingProps.reset();
 }
 const hud = new Hud(hudRoot, onPauseChange, help, {
   controls,
+  successSound: successFeedback,
   isTouch: () => touchMode,
   onHelpChange: (enabled) => { if (!enabled) scene.hideFeedback(); },
   onControlsChange: applyQuality,
@@ -96,6 +101,7 @@ const hud = new Hud(hudRoot, onPauseChange, help, {
   onContinue: () => {
     if (life.resume()) {
       hud.setPause(null);
+      scene.floatingProps.reset();
       clearInputs();
       updateCapture();
     }
@@ -178,7 +184,10 @@ document.addEventListener("visibilitychange", () => {
   else clearInputs();
 });
 window.addEventListener("blur", goAway);
-window.addEventListener("pagehide", goAway);
+window.addEventListener("pagehide", event => {
+  goAway();
+  if (event.persisted === false) scene.floatingProps.dispose();
+});
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
   life.contextLost();
@@ -323,6 +332,7 @@ function frame(nowMs: number): void {
     // The core ignores input once cleared; the restart press starts a new game from the view layer.
     if (kb.takeRestart()) {
       state = createInitialState(LEVEL);
+      successFeedback.reset(state);
       viewAlong("start");
       clearInputs();
     }
@@ -335,7 +345,8 @@ function frame(nowMs: number): void {
     sceneSeconds += Math.max(0, actionSeconds + r.accumulator - accumulator);
     state = r.state;
     accumulator = r.accumulator;
-    hud.onEvents(r.events, now);
+    const visibleEvents = successFeedback.consume(r.events, state);
+    hud.onEvents(visibleEvents, now);
     const loaded = r.events.find((e) => e.kind === "restored");
     if (loaded?.kind === "restored") {
       viewAlong(loaded.id);
@@ -345,7 +356,7 @@ function frame(nowMs: number): void {
       clearInputs();
     }
     // Growth keeps the facing and the view angles; the camera blends to the new stage's profile.
-    if (r.events.some((e) => e.kind === "grew")) scene.growthCue(sceneSeconds, state.player.pos);
+    if (visibleEvents.some((e) => e.kind === "grew")) scene.growthCue(sceneSeconds, state.player.pos);
   }
   if (state.outcome.kind !== lastOutcome) {
     lastOutcome = state.outcome.kind;
@@ -358,16 +369,20 @@ function frame(nowMs: number): void {
 }
 function renderFrame(now: number, dt: number, actionSeconds?: number): void {
   const view = deriveView(state, LEVEL);
+  const swimmer = view.active === "duck" && view.waterDepth > 0 ? view.characters.duck.pos : null;
+  scene.floatingProps.update(swimmer, state.outcome.kind === "playing" ? actionSeconds ?? 0 : 0);
   facing.update(view);
   const focus = scene.positionCharacters(view, sceneSeconds, facing, actionSeconds);
   const obstacles = obstaclesFor(LEVEL, state.doors);
   const bathWeight = view.active === "duck" ? undefined : bathFramingWeight(LEVEL, focus);
   const pose = camera.update(view.active, focus, dt, obstacles, bathWeight);
   const target = interactTarget(state, LEVEL);
+  const memoHint = !target && help.enabled ? discoveryHint(state, LEVEL) : null;
   const shown = target ? { ...target, label: touchMode || target.available === false ? target.label : `Eキーで${target.label}` } : null;
   const place = scene.render(view, pose, false, { target: shown, enabled: help.enabled, margin: touchMode ? MARGIN.touch : MARGIN.desktop });
-  hud.setPrompt(place === "hud" && shown ? shown.label : null);
-  touchUi.setLabel(target?.label ?? null, target?.available !== false);
+  const memoPrompt = memoHint && !touchMode ? `Eキーで${memoHint}` : null;
+  hud.setPrompt(place === "hud" && shown ? shown.label : memoPrompt);
+  touchUi.setLabel(target?.label ?? memoHint, target?.available !== false);
   touchUi.setStage(state.player.stage);
   hud.update(state, LEVEL, now);
   minimap.update(state, facing.yaw(view.active));

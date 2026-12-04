@@ -27,6 +27,7 @@ import { effectivePixelRatio, DESKTOP_PIXEL_RATIO_CAP } from "./renderQuality";
 import { TargetFeedback } from "./targetFeedback";
 import { bindActivity } from "./npcActivity";
 import { BathVisitors } from "./bathVisitors";
+import { createFloatingProps } from "./floatingProps";
 import { CONTACT_SHADOW_LAYER, createPlayerShadow } from "./shadowProxy";
 import { RoomReflection } from "./roomReflection";
 import { bottleTag, ExitProps } from "./routeProps";
@@ -170,8 +171,10 @@ export class GameScene {
   private poseTime = -Infinity;
   private feedback = new TargetFeedback(this.scene);
   private pixelRatioCap = DESKTOP_PIXEL_RATIO_CAP;
+  readonly floatingProps = createFloatingProps();
   private roomReflection = new RoomReflection(this.scene, () => [
     ...Object.values(this.chars), this.guardian, this.beacon, this.plumes, ...Object.values(this.items), ...Object.values(this.rings),
+    this.floatingProps.root,
     ...(this.exitProps ? [this.exitProps.key] : []),
   ]);
 
@@ -214,7 +217,7 @@ export class GameScene {
     this.signs = createSentoSigns(level);
     this.plumes = bathSteam(level);
     const lining = bathEntries(level);
-    this.scene.add(this.signs,lining,this.plumes);
+    this.scene.add(this.signs, lining, this.plumes, this.floatingProps.root);
     for (const id of ["milk1","milk2"] as const) this.waterStands[id] = lining.getObjectByName(id + "_stand");
     this.beacon.name = "milk_glimmer";
     this.beacon.visible = false;
@@ -656,6 +659,7 @@ export class GameScene {
   /** A checkpoint/new game must not inherit the previous swim's wake. */
   resetPresentation(): void {
     this.waterAppearance.update(0, null);
+    this.floatingProps.reset();
     this.growthCueUntil = -Infinity;
     this.bathVisitors?.reset();
     this.carryBlend = {};

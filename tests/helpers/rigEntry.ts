@@ -25,27 +25,22 @@ vi.mock("../../src/view/modelEntry", async () => ({
   CHARACTER_MODEL_URLS: {}, ITEM_MODEL_URLS: {}, ENVIRONMENT_MODEL_URLS: {},
 }));
 
-export async function startRigEntry(id: HumanId, prepare: (state: GameState) => void) {
+export async function startGameEntry(prepare: (state: GameState) => void, touch = false) {
   vi.resetModules();
   const {elements,win} = installEntryDom();
+  vi.stubGlobal("matchMedia", () => ({ matches: touch }));
   let ms = 0;
   vi.spyOn(performance,"now").mockImplementation(() => ms);
   const {LEVEL} = await import("../../src/level/layout");
   const initial = await import("../../src/core/initialState");
   const state = initial.createInitialState(LEVEL);
-  state.player.stage = id;
-  state.milk.milk1 = state.milk.milk2 = "collected";
-  if (id === "adult") state.milk.milk3 = state.milk.milk4 = "collected";
   prepare(state);
-  vi.spyOn(initial,"createInitialState").mockReturnValue(state);
+  vi.spyOn(initial,"createInitialState").mockReturnValueOnce(state);
   const {GameScene} = await import("../../src/view/scene");
   const resize = vi.spyOn(GameScene.prototype,"resize");
   await import("../../src/main");
   const scene = resize.mock.contexts[0]!;
   if (!(scene instanceof GameScene)) throw new Error("The entry point did not resize its scene");
-  const root = await loadRigAsset(id);
-  scene.setCharacterModel(id,root);
-  const towel = await attachCotton(scene,id);
   const draws = vi.spyOn(scene,"positionCharacters");
   const input = (code: string, type: "keydown" | "keyup") =>
     win.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code,repeat:false,shiftKey:false}));
@@ -56,5 +51,18 @@ export async function startRigEntry(id: HumanId, prepare: (state: GameState) => 
     clock.frame(ms);
     return draws.mock.lastCall![0];
   };
-  return {root,towel,scene,draws,key,input,frame,elapse,elements};
+  return {scene,draws,key,input,frame,elapse,elements,win};
+}
+
+export async function startRigEntry(id: HumanId, prepare: (state: GameState) => void) {
+  const game = await startGameEntry(state => {
+    state.player.stage = id;
+    state.milk.milk1 = state.milk.milk2 = "collected";
+    if (id === "adult") state.milk.milk3 = state.milk.milk4 = "collected";
+    prepare(state);
+  });
+  const root = await loadRigAsset(id);
+  game.scene.setCharacterModel(id,root);
+  const towel = await attachCotton(game.scene,id);
+  return {...game, root, towel};
 }

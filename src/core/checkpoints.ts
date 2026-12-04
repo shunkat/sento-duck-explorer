@@ -49,5 +49,6 @@ export function restoreLatest(s: GameState): GameState {
   const id = s.lastCheckpoint;
   const snap = s.checkpoints[id] ?? s.checkpoints.start!;
   const restored = structuredClone(snap);
+  restored.discoveries ??= [];
   return { ...restored, wipeTicks: 0, tickCount: s.tickCount, checkpoints: structuredClone(s.checkpoints) };
 }

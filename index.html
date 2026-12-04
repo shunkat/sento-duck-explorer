@@ -19,10 +19,19 @@
       .loading-art { display: block; width: min(260px, 70vw); height: auto; overflow: visible; }
       #loading-play-caption { margin: 0 0 12px; color: #476d65; font-size: 13px; }
       .loading-droplets { opacity: 0; transform-origin: 130px 150px; }
-      .is-splashing .loading-jump { animation: loading-jump 440ms ease-out; }
-      .is-splashing .loading-droplets { animation: loading-splash 440ms ease-out; }
-      @keyframes loading-jump { 42% { transform: translateY(-19px); } 80% { transform: translateY(2px); } }
-      @keyframes loading-splash { 20% { opacity: 0; transform: scale(.8); } 50% { opacity: .9; } 100% { opacity: 0; transform: scale(1.13) translateY(-9px); } }
+      .is-splashing .loading-jump { animation: loading-jump 540ms ease-out; }
+      .is-splashing .loading-duck { animation-play-state: paused; }
+      .is-splashing .loading-droplets { animation: loading-splash 540ms ease-out; }
+      @keyframes loading-jump {
+        0%, 100% { transform: translateY(0); }
+        38% { transform: translateY(-34px); animation-timing-function: ease-in; }
+        74% { transform: translateY(2px); }
+      }
+      @keyframes loading-splash {
+        0%, 65% { opacity: 0; transform: scale(.82) translateY(4px); }
+        76% { opacity: .95; }
+        100% { opacity: 0; transform: scale(1.12) translateY(-9px); }
+      }
       .loading-duck { transform-origin: 130px 132px; animation: loading-bob 2.8s ease-in-out infinite; }
       .loading-ripple { transform-box: fill-box; transform-origin: center; animation: loading-ripple 2.8s ease-in-out infinite; }
       .loading-ripple-back { animation-delay: -1.4s; }
@@ -208,8 +217,13 @@
       <div class="loading-content">
         <p class="loading-eyebrow">SENTO DUCK EXPLORER</p>
         <h1 class="loading-title">アヒルと銭湯探検</h1>
-        <button id="loading-duck" type="button" aria-label="アヒルを跳ねさせる">
+        <button id="loading-duck" type="button" aria-label="アヒルと遊ぶ" hidden>
           <svg class="loading-art" viewBox="0 0 260 190" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="loading-feathers" x2=".3" y2="1">
+                <stop stop-color="#fff0ac"/><stop offset=".62" stop-color="#ffe492"/><stop offset="1" stop-color="#f4cc6e"/>
+              </linearGradient>
+            </defs>
             <g fill="none" stroke="#82aaa1" stroke-width="3" stroke-linecap="round">
               <path class="loading-steam" d="M105 58c-14-14 15-19 1-34"/>
               <path class="loading-steam loading-steam-second" d="M144 50c-14-14 15-19 1-34"/>
@@ -218,24 +232,52 @@
             <ellipse class="loading-ripple loading-ripple-back" cx="130" cy="150" rx="93" ry="17" fill="none" stroke="#8dbbb0" stroke-width="1.5"/>
             <ellipse class="loading-ripple" cx="130" cy="151" rx="70" ry="11" fill="none" stroke="#7aab9e" stroke-width="2"/>
             <g class="loading-droplets" fill="#d9f2ee" stroke="#589b94" stroke-width="2">
-              <circle cx="55" cy="132" r="4"/><circle cx="46" cy="121" r="2"/>
-              <circle cx="190" cy="129" r="5"/><circle cx="202" cy="119" r="3"/>
+              <ellipse cx="65" cy="139" rx="3.5" ry="6" transform="rotate(-38 65 139)"/>
+              <circle cx="53" cy="129" r="2.5"/>
+              <ellipse cx="191" cy="138" rx="4" ry="7" transform="rotate(35 191 138)"/>
+              <circle cx="204" cy="128" r="3"/>
             </g>
             <g class="loading-jump">
               <g class="loading-duck">
-                <path d="M73 113q-10-1-16-12c-2 22 8 44 34 47h48c24-1 40-14 39-33-1-16-13-25-27-24l-24 19c-14 7-31 9-54 3" fill="#f4ce63" stroke="#d9ab48" stroke-width="2" stroke-linejoin="round"/>
-                <circle cx="157" cy="91" r="28" fill="#ffdf7c" stroke="#d9ab48" stroke-width="2"/>
-                <path d="M178 94q12-2 20 5-7 9-20 6" fill="#dc904c" stroke="#c38143" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M92 121q17 20 39 3" fill="#edbb50" stroke="#dbad48" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="165" cy="86" r="3.5" fill="#37473d"/>
-                <circle cx="166" cy="85" r="1" fill="#fffdf2"/>
-                <ellipse cx="168" cy="98" rx="5" ry="3" fill="#edab65" opacity=".6"/>
-                <path d="M143 67q12-7 26 0" fill="none" stroke="#fff0b9" stroke-width="4" stroke-linecap="round"/>
+                <path d="M66 106c9 9 17 10 27 5 9-5 17-8 27-7-3-6-4-12-3-19 3-17 16-28 33-28 19 0 33 14 33 32 0 9-4 18-11 24 5 7 5 16-1 23-9 11-28 16-50 15-25-1-46-8-54-24-4-9-5-17-1-21Z" fill="url(#loading-feathers)" stroke="#d2a15b" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M83 120c8 1 12-5 21-6 9-1 19 2 23 9-2 9-13 15-24 13-9-1-16-7-20-16Z" fill="#ffdf87" stroke="#e6bc70" stroke-width="1.7"/>
+                <path d="M128 79c3-7 10-12 17-13" fill="none" stroke="#fff7d3" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="150" cy="101" rx="7.5" ry="4.2" fill="#f4b4a5"/>
+                <ellipse cx="157" cy="87" rx="6.8" ry="7.6" fill="#493e38"/>
+                <circle cx="155" cy="84.5" r="2.5" fill="#fffdf4"/>
+                <circle cx="159.8" cy="90.3" r="1.1" fill="#f6ddc1"/>
+                <ellipse cx="176" cy="87" rx="3.7" ry="5.3" fill="#493e38"/>
+                <circle cx="175" cy="85.4" r="1.5" fill="#fffdf4"/>
+                <path d="M169 97c2-4 6-5 10-4 5 0 10 1 10 4 0 4-6 7-12 7-5 0-9-3-8-7Z" fill="#f3ab69" stroke="#cf8c52" stroke-width="1.6"/>
+                <path d="M172 98q7 2 13-1" fill="none" stroke="#d89056" stroke-width="1.2" stroke-linecap="round"/>
               </g>
             </g>
           </svg>
         </button>
-        <p id="loading-play-caption" aria-live="polite">アヒルを押すと跳ねるよ</p>
+        <p id="loading-play-caption" aria-live="polite" hidden>押すとアヒルがお返事するよ</p>
+        <script id="loading-duck-input">
+          {
+            // Reveal the button and its hint together, before any module arrives.
+            const duck = document.getElementById("loading-duck");
+            const caption = document.getElementById("loading-play-caption");
+            const words = ["ちゃぷん！", "ぷかぷか。", "ぱしゃっ！"];
+            let count = 0;
+            duck.onclick = () => {
+              const word = words[count % words.length];
+              count += 1;
+              caption.textContent = word + " " + count + "回";
+              duck.classList.remove("is-splashing");
+              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+              void duck.offsetWidth; // Restart on the same SVG even during a jump.
+              duck.classList.add("is-splashing");
+            };
+            duck.onanimationend = (event) => {
+              if (event.animationName === "loading-jump") duck.classList.remove("is-splashing");
+            };
+            duck.hidden = false;
+            caption.hidden = false;
+          }
+        </script>
         <p id="loading-message" role="status">おふろを準備しています…</p>
         <progress id="loading-progress" aria-label="起動の準備"></progress>
         <p id="loading-detail">ゲームを読み込み中…</p>

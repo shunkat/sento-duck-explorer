@@ -1,11 +1,16 @@
 // Exercise the actual entry-point listener: a session-only test cannot detect
 // main forgetting to consume the Escape that opened a native dialog.
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Pose } from "../src/view/camera";
 import type { View } from "../src/view/deriveView";
 import type { GameState } from "../src/core/types";
 import { ElementStub, installEntryDom } from "./helpers/entryDom";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const duckInput = /<script id="loading-duck-input">([\s\S]*?)<\/script>/.exec(html)?.[1];
+if (!duckInput) throw new Error("Loading duck input script missing from index.html");
 
 const h = vi.hoisted(() => ({
   canvas: null as unknown as ElementStub,
@@ -47,6 +52,7 @@ vi.mock("../src/view/scene", () => ({ GameScene: class {
     setAnimationLoop(f: (now: number) => void) { h.frame = f; },
   };
   hideFeedback = h.hideFeedback;
+  floatingProps = { update() {}, reset() {}, dispose() {} };
   setPixelRatioCap() {}
   resetPresentation() {}
   resize = h.resize;
@@ -88,6 +94,11 @@ beforeEach(() => {
   h.now = performance.now();
   h.canvas = new ElementStub();
   Object.assign(h, installEntryDom());
+  Object.assign(h.win, { matchMedia: () => ({ matches: false }) });
+  // EventTarget lacks the browser's onclick property dispatch.
+  const duck = document.getElementById("loading-duck")!;
+  duck.addEventListener("click", (event) => duck.onclick?.call(duck, event));
+  runInNewContext(duckInput, { document, window: h.win });
   vi.stubGlobal("matchMedia", () => ({ matches: h.coarse }));
 });
 
@@ -128,6 +139,25 @@ it("switches the real camera on the first late touch, without requiring an orien
   expect(touch.activeBodyOpacity).toBeDefined();
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
+
+it("listens for sound activation during loading and releases it on a permanent page leave", async () => {
+  const { successFeedback } = await import("../src/audio/feedback");
+  const gesture = vi.spyOn(successFeedback, "onGesture");
+  const dispose = vi.spyOn(successFeedback, "dispose");
+  const listen = vi.spyOn(h.win, "addEventListener");
+  await import("../src/bootstrap");
+  for (const type of ["keydown", "pointerdown", "pointerup", "touchend"]) {
+    expect(listen).toHaveBeenCalledWith(type, gesture, expect.objectContaining({ capture: true }));
+    h.win.dispatchEvent(new Event(type));
+  }
+  expect(gesture).toHaveBeenCalledTimes(4);
+  h.win.dispatchEvent(Object.assign(new Event("pagehide"), { persisted: true }));
+  expect(dispose).not.toHaveBeenCalled();
+  h.win.dispatchEvent(Object.assign(new Event("pagehide"), { persisted: false }));
+  expect(dispose).toHaveBeenCalledOnce();
+  h.win.dispatchEvent(new Event("touchend"));
+  expect(gesture).toHaveBeenCalledTimes(4);
+});
 
 it("consumes only the Escape that opens settings, leaving the next Escape to the native dialog", async () => {
   await import("../src/main");
@@ -232,7 +262,6 @@ it("keeps the last model pending past 20 seconds while the duck plays, then unco
   expect(h.loadStatus).toHaveBeenLastCalledWith(expect.stringContaining("1/2"));
   // EventTarget has no native activation. Check the production button and the
   // window listener, then deliver the click a browser generates for each key.
-  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   expect(html).toMatch(/<button\b(?=[^>]*id="loading-duck")(?=[^>]*type="button")/);
   expect(html).not.toContain('id="loading-continue"');
   const keyTarget = { closest: (selector: string) => selector.split(", ").includes("button") };
@@ -246,7 +275,7 @@ it("keeps the last model pending past 20 seconds while the duck plays, then unco
   for (let i = 0; i < 50; i++) duck.dispatchEvent(new Event("click"));
   expect(caption.textContent).toContain("52回");
   expect(duck.classList.contains("is-splashing")).toBe(true);
-  expect(vi.getTimerCount()).toBe(1);
+  expect(vi.getTimerCount()).toBe(0);
   h.win.dispatchEvent(Object.assign(new Event("keydown"), { code: "Escape" }));
   h.frame(h.now += 16);
   expect(h.hud.isSettingsOpen).toBe(false);
@@ -379,6 +408,17 @@ for (const stage of ["child","adult"] as const) for (const device of ["keyboard"
     } else expect(current().outcome).toEqual({kind:"gameOver",reason:"F5"});
   });
 }
+
+it("keeps the first tap and its handler when the external bootstrap arrives", async () => {
+  const duck = document.getElementById("loading-duck")!;
+  const firstHandler = duck.onclick;
+  duck.dispatchEvent(new Event("click"));
+  expect(element("loading-play-caption").textContent).toBe("ちゃぷん！ 1回");
+  await import("../src/view/loading");
+  expect(duck.onclick).toBe(firstHandler);
+  duck.dispatchEvent(new Event("click"));
+  expect(element("loading-play-caption").textContent).toBe("ぷかぷか。 2回");
+});
 
 it("responds with text only when reduced motion is requested", async () => {
   vi.useFakeTimers();

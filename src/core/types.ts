@@ -3,6 +3,8 @@
 // drinking milk bottles, and clears by leaving the sento (prototype-core-gameplay
 // Requirement 11, design "Growth and exit").
 
+import type { DiscoveryId } from "./discoveryMemo";
+
 /** A point or vector on the XZ ground plane, in meters. */
 export interface Vec2 {
   x: number;
@@ -80,6 +82,7 @@ export interface CoreState {
   guardian: GuardianState;
   sauna: { elapsed: number; warmed: boolean; beacon: MilkId | null };
   belongings: { shoeKey: "garden" | "held" | "used"; shoes: "locker" | "worn" };
+  discoveries: DiscoveryId[];
   outcome: Outcome;
   lastCheckpoint: CheckpointId;
   tickCount: number;
@@ -113,6 +116,7 @@ export type GameEvent =
   | { kind: "guardianJoined" }
   | { kind: "shoeKeyCollected" }
   | { kind: "shoesWorn" }
+  | { kind: "discoveryFound"; id: DiscoveryId }
   | { kind: "grew"; milk: MilkId; from: Stage; to: Stage }
   | { kind: "doorOpened"; id: HighDoorId }
   | { kind: "checkpointSaved"; id: CheckpointId }

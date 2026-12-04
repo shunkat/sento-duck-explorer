@@ -1,12 +1,15 @@
 // Compact contextual HUD. General controls live in the settings dialog;
 // facility guidance belongs to the world posters.
 import { isSauna } from "../sim/zones";
+import type { SuccessFeedback } from "../audio/feedback";
+import { DISCOVERIES } from "../core/discoveryMemo";
 import { SAUNA_LIMIT } from "../core/tuning";
 import { nearbyHints } from "../core/guide";
 import { CHECKPOINT_NAME, MSG, VIOLATION_TEXT } from "../core/text";
 import type { GameEvent, GameState } from "../core/types";
 import type { Level } from "../level/layout";
 import { statusLines } from "./deriveView";
+import { discoveryMemoHtml } from "./discoveryMemo";
 import { ControlSettings, SENSITIVITY_MAX, SENSITIVITY_MIN } from "../input/controlSettings";
 import { PAUSE_TEXT, type PauseReason } from "../lifecycle";
 import { HelpSettings } from "./helpSettings";
@@ -32,6 +35,7 @@ export const TOUCH_HELP = [
 /** Options that connect the HUD to the app. */
 export interface HudOptions {
   controls?: ControlSettings;
+  successSound?: Pick<SuccessFeedback, "enabled" | "setEnabled">;
   /** Called after the help checkbox changed (even while settings pause the frame loop). */
   onHelpChange?: (enabled: boolean) => void;
   /** Called after any look or rendering preference changed. */
@@ -56,6 +60,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent: 
 export function toastFor(e: GameEvent): string | null {
   if (e.kind === "rejected") return e.reason;
   if (e.kind === "prompt") return e.text;
+  if (e.kind === "discoveryFound") return `メモ：${DISCOVERIES[e.id].text}`;
   if (e.kind === "checkpointSaved") return `再開地点を保存：${CHECKPOINT_NAME[e.id]}`;
   if (e.kind === "grew") return MSG.grew(e.to);
   if (e.kind === "shoeKeyCollected") return "自分の下足箱の鍵を見つけた！ 玄関で靴を履こう";
@@ -140,6 +145,15 @@ export class Hud {
     this.helpCheckbox.type = "checkbox";
     this.helpCheckbox.checked = this.settings.enabled;
     el("span", "", label).textContent = "操作ヘルプを表示";
+    const sound = opts.successSound;
+    if (sound) {
+      const row = el("label", "hud-help-toggle hud-success-sound", this.settingsDialog);
+      const box = el("input", "", row);
+      box.type = "checkbox";
+      box.checked = sound.enabled;
+      el("span", "", row).textContent = "成功時の効果音";
+      box.addEventListener("change", () => sound.setEnabled(box.checked));
+    }
     if (opts.controls) this.buildControlSettings(this.settingsDialog, opts.controls);
     const controls = el("details", "hud-controls", this.settingsDialog);
     el("summary", "", controls).textContent = "基本操作";
@@ -267,7 +281,8 @@ export class Hud {
   onEvents(events: readonly GameEvent[], now: number): void {
     // Milestone feedback wins over the checkpoint saved in the same tick.
     const milestone = events.find(e => e.kind === "grew") ?? events.find(e => e.kind === "milkCollected") ??
-      events.find(e => e.kind === "guardianJoined") ?? events.find(e => e.kind === "shoeKeyCollected" || e.kind === "shoesWorn");
+      events.find(e => e.kind === "guardianJoined") ?? events.find(e => e.kind === "shoeKeyCollected" || e.kind === "shoesWorn") ??
+      events.find(e => e.kind === "discoveryFound");
     for (const e of milestone ? [milestone] : events) {
       if (e.kind === "prompt" && !this.settings.enabled) continue;
       const text = toastFor(e);
@@ -326,6 +341,7 @@ export class Hud {
         `<h2>クリア！</h2>` +
         `<p>アヒルから子ども、大人へと育って、銭湯の玄関から外へ出ました。</p>` +
         `<p>サウナの奥と露天風呂を探検し、庭で自分の下足箱の鍵を取って、靴を履いて出発しました。</p>` +
+        discoveryMemoHtml(s) +
         `<button type="button" class="hud-big-button" data-action="restart">最初から遊ぶ</button>` +
         (touch ? "" : `<p class="key">Rキーでも始められます</p>`);
     }

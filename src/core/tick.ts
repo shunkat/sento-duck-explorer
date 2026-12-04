@@ -5,6 +5,7 @@ import { stepDuckWater, stepWalk, wallsFor } from "../sim/movement";
 import { areaOf, inBathWater, isSauna, isWetSource, zoneAtOr } from "../sim/zones";
 import { type Ctx, interact } from "./actions";
 import { restoreLatest, saveCheckpointIfReached } from "./checkpoints";
+import { inspectDiscovery } from "./discoveryMemo";
 import { guardianReadyForSauna, guardianTarget, stepGuardian } from "./guardian";
 import { crossesFrontExit, decideOutcome, entryViolation, npcWithinPushReach, pushesIntoWomensEntrance, stepsOnSoap } from "./rules";
 import { MSG } from "./text";
@@ -49,8 +50,11 @@ export function tick(state: GameState, input: InputFrame, level: Level, seconds 
   if (expiredAtDoor && Math.abs(seconds - DT) > 1e-8) input = EMPTY_INPUT;
 
   // 2. Action stage: one discrete action per tick.
-  if (input.interact && !expiredAtDoor) interact(c);
-  else if (input.toggleTowel) {
+  if (input.interact && !expiredAtDoor) {
+    const note = inspectDiscovery(s, level);
+    if (!note) interact(c);
+    else if (note.added) events.push({ kind: "discoveryFound", id: note.id });
+  } else if (input.toggleTowel) {
     // Explicit towel move (T or the action menu). Duck has no towel.
     if (human) { p.towel = p.towel === "head" ? "held" : "head"; s.wipeTicks = 0; }
   } else if (input.dipTowel) {

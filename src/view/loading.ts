@@ -1,6 +1,4 @@
 // This module stays in the tiny bootstrap chunk: no Three.js or game imports.
-const SPLASH_WORDS = ["ちゃぷん！", "ぷかぷか。", "ぱしゃっ！"];
-
 export class LoadingScreen {
   private phase: "loading" | "failed" | "finished" = "loading";
   private contextLost = false;
@@ -8,8 +6,6 @@ export class LoadingScreen {
   private settled = 0;
   private slow = false;
   private slowTimer?: ReturnType<typeof setTimeout>;
-  private splashTimer?: ReturnType<typeof setTimeout>;
-  private splashes = 0;
   private root: HTMLElement;
   private message: HTMLElement;
   private detail: HTMLElement;
@@ -26,7 +22,6 @@ export class LoadingScreen {
     this.duck = doc.getElementById("loading-duck") as HTMLButtonElement;
     this.caption = doc.getElementById("loading-play-caption")!;
     this.retry = doc.getElementById("loading-retry") as HTMLButtonElement;
-    this.duck.addEventListener("click", this.splash);
     this.retry.addEventListener("click", () => location.reload());
   }
 
@@ -34,19 +29,6 @@ export class LoadingScreen {
   get ready(): boolean {
     return this.phase === "loading" && !this.contextLost && this.settled === this.total;
   }
-
-  private splash = (): void => {
-    const word = SPLASH_WORDS[this.splashes % SPLASH_WORDS.length];
-    this.splashes++;
-    this.caption.textContent = `${word} ${this.splashes}回`;
-    clearTimeout(this.splashTimer);
-    this.duck.classList.remove("is-splashing");
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    // Replay one short animation on the same SVG nodes, even on a second tap.
-    void this.duck.offsetWidth;
-    this.duck.classList.add("is-splashing");
-    this.splashTimer = setTimeout(() => this.duck.classList.remove("is-splashing"), 460);
-  };
 
   prepare(total: number): void {
     if (this.phase !== "loading") return;
@@ -87,8 +69,8 @@ export class LoadingScreen {
 
   private stopPlay(): void {
     clearTimeout(this.slowTimer);
-    clearTimeout(this.splashTimer);
-    this.duck.removeEventListener("click", this.splash);
+    this.duck.onclick = null;
+    this.duck.onanimationend = null;
     this.duck.classList.remove("is-splashing");
     this.duck.disabled = true;
     this.caption.hidden = true;
