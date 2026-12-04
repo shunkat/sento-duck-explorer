@@ -803,6 +803,10 @@ export class GameScene {
       if (model) {
         const fit = fitPortraitOutfit(model, this.clothing[view.active], this.camera, fov, shift);
         shift += (fit - shift) * pose.outfitFit;
+        if (pose.walkingField && pose.floorFraming) {
+          const [left, right] = pose.walkingField;
+          shift += (Math.max(left, Math.min(right, shift)) - shift) * pose.floorFraming;
+        }
       }
     }
     const filmOffset = shift * this.camera.getFilmWidth();

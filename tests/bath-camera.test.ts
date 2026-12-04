@@ -38,17 +38,20 @@ beforeAll(async () => {
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-async function atBath(id: HumanId, pos: Vec2, screen: Screen = "desktop", clothed = false) {
+async function atBath(id: HumanId, pos: Vec2, screen: Screen = "desktop", clothed = false, placeAtStart = false) {
   const entry = await startRigEntry(id, state => {
     if (id === "child") {
       const sim = new Sim();
       duckDrinksMilk1(sim);
       childAsksGuardian(sim);
-      const w = LEVEL.waypoints;
-      sim.walk([w.bathMid, w.tubNorth, w.eastAisle, {x: pos.x, z: w.eastAisle.z}, pos]);
+      if (!placeAtStart) {
+        const w = LEVEL.waypoints;
+        sim.walk([w.bathMid, w.tubNorth, w.eastAisle, {x: pos.x, z: w.eastAisle.z}, pos]);
+      }
       expect(sim.state.lastCheckpoint).toBe("escortJoined");
       Object.assign(state, sim.state);
-    } else {
+    }
+    if (id === "adult" || placeAtStart) {
       state.player.pos = {...pos};
       state.player.zone = zoneOf(LEVEL,pos);
     }
@@ -165,11 +168,10 @@ async function atBath(id: HumanId, pos: Vec2, screen: Screen = "desktop", clothe
       const surface = point.clone().project(g.camera);
       return Math.max(Math.abs(surface.x), Math.abs(surface.y), Math.abs(surface.z)) < 1 ? surface : null;
     };
-    const projectTile = (p: Vec2) => {
+    const visibleTiles = (points: Vec2[], toSurface = false) => points.filter(p => {
       const point = floorPoint(p);
-      return point && projectSurface(point);
-    };
-    const visibleTiles = (points: Vec2[]) => points.filter(p => projectTile(p) !== null).length;
+      return point && projectSurface(point) && (!toSurface || !lineBlocked(blockers, g.camera.position, point));
+    }).length;
     return {floorPoint, projectSurface, visibleTiles, blockers: floorMeshes};
   };
   return { ...entry, camera: g.camera, worldScene: g.scene, turn, stick, drag, inspect, frameGeometry };
@@ -1182,12 +1184,17 @@ describe("bath footing in the rendered shoulder view", () => {
     for (const foot of ["foot_l", "foot_r"] as const) expect(visibleShoe(skin, scene.camera, blockers, foot), foot).toBe(true);
   }, 30000);
 
-  it.each([["desktop", "west"], ["portrait", "west"], ["desktop", "east"], ["portrait", "east"]] as const)(
-    "keeps the dressed adult framed through the reception doorway while strafing (%s, facing %s)", async (screen, facing) => {
+  const crossings = (["desktop", "portrait"] as const).flatMap(screen => [
+    ...(["west", "east"] as const).flatMap(facing =>
+      [20, 45].map(frames => ({ id: "adult" as const, screen, facing, frames }))),
+    { id: "child" as const, screen, facing: "west" as const, frames: 45 },
+  ]);
+  it.each(crossings)(
+    "keeps the dressed $id framed through the reception doorway while strafing ($screen, facing $facing, $frames frames)", async ({id, screen, facing, frames}) => {
     // Facing along the partition in the doorway, a sideways step crosses from the
     // changing room into the reception and back. Facing east, the lens passes
     // the end of the west jamb on the way back (around z −5.24).
-    const scene = await atBath("adult", {x: 6.8, z: -4.61}, screen, true);
+    const scene = await atBath(id, {x: 6.8, z: -4.61}, screen, true, true);
     if (facing === "east") scene.turn(Math.PI);
     for (let i = 0; i < 45; i++) scene.frame();
     const edge = LEVEL.zones.find(zone => zone.id === "changing")!.box.minZ;
@@ -1196,16 +1203,20 @@ describe("bath footing in the rendered shoulder view", () => {
     for (const [key, into] of [[out, "reception"], [back, "changing room"]] as const) {
       scene.input(key, "keydown");
       let crossed = false;
-      for (let i = 1; i <= 20; i++) {
-        const z = scene.frame().characters.adult.pos.z;
+      for (let i = 1; i <= frames; i++) {
+        const {x, z} = scene.frame().characters[id].pos;
         const label = `${key} frame ${i} at z ${z.toFixed(3)}`;
         crossed ||= into === "reception" ? z < edge : z > edge;
-        // The body moves 4.2 cm a frame. At the doorway the lens follows it without a cut.
+        // At the doorway the lens follows the moving body without a cut.
         const doorway = Math.abs(z - edge) < .1;
         expect(eye.distanceTo(scene.camera.position), label).toBeLessThan(doorway ? .1 : .4);
         expect(aim.angleTo(scene.camera.getWorldDirection(new Vector3())) * 180 / Math.PI, label).toBeLessThan(doorway ? 3 : 10);
         expectClearTravel(scene, eye);
-        scene.frameGeometry();
+        const {visibleTiles} = scene.frameGeometry();
+        const step = into === "reception" ? -1 : 1;
+        const ahead = [.32, .60, .90].flatMap(d => [-.18, 0, .18].map(side => ({x: x + side, z: z + step * d})));
+        // Check the line to the tile itself as well as the sample just above it.
+        expect(visibleTiles(ahead, true), label + " next floor beyond the shoes").toBeGreaterThan(0);
         const skin = scene.root.getObjectByName("outfit_clothed") as SkinnedMesh;
         for (const [name, count] of Object.entries(meshCoverage(skin, scene.camera, ["foot_l", "foot_r"]))) {
           if (name !== "whole outfit") expect(count.inside, `${label}: ${name}`).toBe(count.total);
@@ -1222,4 +1233,21 @@ describe("bath footing in the rendered shoulder view", () => {
       expect(crossed, `${key} reaches the ${into}`).toBe(true);
     }
   }, 60000);
+
+  it.each(["desktop", "portrait"] as const)("clears the rail on a long north-facing reception crossing (%s)", async screen => {
+    const scene = await atBath("adult", {x: 6.8, z: -4.61}, screen, true);
+    scene.turn(Math.PI / 2);
+    for (let i = 0; i < 45; i++) scene.frame();
+    const previous = scene.camera.position.clone();
+    for (const key of ["KeyW", "KeyS"]) {
+      scene.input(key, "keydown");
+      for (let i = 0; i < 45; i++) {
+        scene.frame();
+        expectClearTravel(scene, previous);
+        scene.frameGeometry(); // Cast through all four corners of the near plane as well.
+        previous.copy(scene.camera.position);
+      }
+      scene.input(key, "keyup");
+    }
+  }, 30000);
 });

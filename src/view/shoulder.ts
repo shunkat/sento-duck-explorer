@@ -2,7 +2,7 @@
 // Yaw 0 looks toward −Z: forward = (sin y, −cos y), right = (cos y, sin y).
 import type { Object3D } from "three";
 import type { CharacterId, CheckpointId, CoreState, Vec2 } from "../core/types";
-import { CHARACTER_RADIUS, type Level } from "../level/layout";
+import { CHARACTER_RADIUS, DOOR_WIDTH, type Decor, type Level } from "../level/layout";
 import { SAUNA_ROOM, SAUNA_CEILING_Y, SAUNA_NPC_ANCHORS } from "../level/sauna";
 import { BATH_VISITORS, seatedFronts, VISITOR_BODIES } from "../level/visitors";
 import { bathFooting, plungeAccess } from "../sim/bathing";
@@ -148,6 +148,8 @@ export interface Obstacles {
   bathDoor?: AABB;
   /** The changing room's opening to the reception, below the same header. */
   receptionDoor?: AABB;
+  receptionCurtain?: Decor;
+  receptionSideJambs?: readonly AABB[];
   /** Local raised rooms; other rooms keep the original ceiling. */
   ceilings?: readonly { box: AABB; y: number }[];
 }
@@ -158,8 +160,10 @@ export const obstaclesFor = (level: Level, doors: CoreState["doors"]): Obstacles
   const rims = plungeAccess(level).rims;
   const feet = seatedFronts(level.npcs);
   const lowSet = new Set<AABB>([...lowFixtures.map(f => f.box), ...rims, ...feet, ...VISITOR_BODIES, ...level.npcs]);
+  const boxes = wallsFor(level, doors).filter(b => !lowSet.has(b));
+  const sideDoors = level.doors.filter(d => d.id === "reception_genkan" || d.id === "reception_common");
   return {
-    boxes: wallsFor(level, doors).filter((b) => !lowSet.has(b)),
+    boxes,
     low: [...lowFixtures.flatMap(f => (f.kind === "plunge" ? rims : [f.box]).map(box => ({ box, top: f.height }))),
       ...feet.map(box => ({box, top: .88 + bathFooting(level, { x: box.minX, z: box.minZ }).ground})),
       ...level.npcs.map((box, i) => ({ box, top: (SAUNA_NPC_ANCHORS[i]?.standing ? 1.7 : 1.25) + bathFooting(level, { x: box.minX, z: box.minZ }).ground })),
@@ -167,6 +171,8 @@ export const obstaclesFor = (level: Level, doors: CoreState["doors"]): Obstacles
     hole: level.narrowHole.box,
     bathDoor: level.doors.find(door => door.id === "bath_changing")?.box,
     receptionDoor: level.doors.find(door => door.id === "changing_reception")?.box,
+    receptionCurtain: level.decor.find(d => d.kind === "norenMen"),
+    receptionSideJambs: boxes.filter(wall => sideDoors.some(d => endsAt(wall, d.box))),
     ceilings: [{ box: SAUNA_ROOM, y: SAUNA_CEILING_Y }],
   };
 };
@@ -240,7 +246,8 @@ function clearBathEye(base: Vec2, eye: Vec3, ground: number, obs: Obstacles, cle
   }
   for (const wall of obs.boxes) {
     const atJamb = !!door && endsAt(wall, door);
-    slidePastBox(eye, base, ground, wall, Infinity, atJamb ? jamb : clearance, atJamb);
+    const sideJamb = obs.receptionSideJambs?.includes(wall) === true;
+    slidePastBox(eye, base, ground, wall, Infinity, sideJamb ? DOOR_WIDTH : atJamb ? jamb : clearance, atJamb || sideJamb);
   }
   for (const { box, top } of obs.low) slidePastBox(eye, base, ground, box, top, clearance);
   return safeEye(base, eye, obs);
@@ -271,7 +278,9 @@ export function shoulderPose(id: CharacterId, focus: Vec3, yaw: number, obs: Obs
   const footHeight = focus.y - BODY_HEIGHT[id] / 2;
   const blocks = blockingAt(obs, p.eye + footHeight);
   const shoulder = clipSegment(base, { x: base.x + r.x * p.side, z: base.z + r.z * p.side }, blocks);
-  const desired = { x: shoulder.x - f.x * p.dist, z: shoulder.z - f.z * p.dist };
+  const desired = { x: shoulder.x - f.x * p.dist, y: p.eye + footHeight, z: shoulder.z - f.z * p.dist };
+  // A boom grazing the lobby or entrance jamb regains its length gradually.
+  for (const wall of obs.receptionSideJambs ?? []) slidePastBox(desired, base, footHeight, wall, Infinity, DOOR_WIDTH, true);
   const back = clipSegment(shoulder, desired, blocks);
   const eye = safeEye(base, { x: back.x, y: p.eye + footHeight, z: back.z }, obs);
   // The level view never looks above the eye; pitch then tilts the look-at point
@@ -317,13 +326,20 @@ export function frameBathEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: numb
     // shoulder line can still meet a jamb (shoulder offset plus lens margin).
     // Hold the framing there, whether the boom looks shortened or not.
     const hold = exit ? Math.min(.9, (profile.side + CAMERA_MARGIN) / (exit.maxX - exit.minX)) : 0;
-    roomWeight += (1 - roomWeight) * (past ? smoothstep((1 - past) / (1 - hold)) : shortened);
+    const lane = exit ? smoothstep(Math.min(focus.x - exit.minX, exit.maxX - focus.x) / radius) : 0;
+    roomWeight += (1 - roomWeight) * (past ? Math.max(shortened * lane, smoothstep((1 - past) / (1 - hold))) : shortened);
     if (roomWeight === 0) return 0;
   }
   // With the shoulder between the jambs the body can hide its next step.
   // Raise the lens over the footprint and keep the rear reach within its
   // height above the floor, including on the longer touch boom.
-  const eyeY = pose.eye.y + Math.min(radius, CEILING_Y - .15 - pose.eye.y) * throughDoor;
+  // The ordinary boom may already have passed above the curtain. Refit the
+  // new boom from its nominal height before applying its own headroom.
+  const cloth = obs.receptionCurtain;
+  const nearCloth = cloth ? smoothstep((profile.dist - distance(focus, closestPoint(cloth.box, focus))) /
+    (cloth.box.maxX - cloth.box.minX)) : 0;
+  const nominal = pose.eye.y + (ground + profile.eye - pose.eye.y) * nearCloth;
+  const eyeY = nominal + Math.min(radius, CEILING_Y - .15 - nominal) * throughDoor;
   const doorwayReach = Math.min(profile.dist, Math.max(radius, eyeY - ground));
   const reach = profile.dist + (doorwayReach - profile.dist) * throughDoor;
   const usual = { x: focus.x + r.x * profile.side - f.x * reach, y: eyeY,
@@ -370,6 +386,40 @@ export function frameBathEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: numb
   return Math.max(basinWeight, compression, throughDoor) * roomWeight;
 }
 
+/** Look along the partition with the lens on its reception side. The nearest
+ * walking tiles are then seen beneath the fabric, in either travel direction. */
+export function frameReceptionEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: number, obs: Obstacles): void {
+  const door = obs.receptionDoor, curtain = obs.receptionCurtain;
+  if (id === "duck" || !door || !curtain) return;
+  const width = door.maxX - door.minX, forwardX = Math.sin(yaw);
+  const room = Math.min(focus.x - door.minX, door.maxX - focus.x);
+  const gap = distance(focus, closestPoint(curtain.box, focus));
+  const weight = smoothstep(room / CHARACTER_RADIUS[id]) * smoothstep(2 - gap / width) * forwardX ** 2;
+  if (weight < 1e-10) return;
+
+  const centerZ = (curtain.box.minZ + curtain.box.maxZ) / 2;
+  const crossing = smoothstep((centerZ + width / 2 - focus.z) / (width - 2 * CAMERA_MARGIN));
+  const setback = crossing * (width / 2 + CHARACTER_RADIUS[id]);
+  const z = Math.min(focus.z, curtain.box.minZ - CAMERA_MARGIN - setback);
+  // While the boom crosses the partition, its line must fit between the jambs.
+  // Similar triangles bound the rear reach. Blend into the full reach without
+  // a jump in speed as the whole boom clears the far face.
+  const edge = door.minZ - SLIDE_MARGIN;
+  const toEdge = Math.max(0, focus.z - edge);
+  const sidestep = Math.max(0, (forwardX > 0 ? focus.x - door.minX : door.maxX - focus.x) - SLIDE_MARGIN);
+  const span = Math.max(.001, sidestep * (focus.z - z - toEdge));
+  const extra = width - sidestep;
+  const rear = sidestep + extra * span / (span + extra * toEdge);
+  const height = Math.min(CEILING_Y - .15, Math.max(curtain.y0 + curtain.height + CAMERA_MARGIN, focus.y + BODY_HEIGHT[id]));
+  const { eye } = pose;
+  pose.eye = safeEye(focus, {
+    x: eye.x + (focus.x - forwardX * rear - eye.x) * weight,
+    y: eye.y + (height - eye.y) * weight,
+    z: eye.z + (z - eye.z) * weight,
+  }, obs);
+  pose.floorFraming = weight;
+}
+
 /** Compose from the final eye, including touch recovery. Bound the optical tilt
  * by the head and the floor while retaining the manual yaw and drag direction. */
 export function frameBathTarget(pose: Pose, focus: Vec3, id: CharacterId, yaw: number, pitch: number, weight: number, aspect: number): void {
@@ -383,7 +433,12 @@ export function frameBathTarget(pose: Pose, focus: Vec3, id: CharacterId, yaw: n
   const headAngle = Math.atan2(footY + height - eye.y, rear);
   // The tile on the lens side of the feet must fit as well as the body center.
   const footAngle = Math.atan2(footY - eye.y, rear - CHARACTER_RADIUS[id]);
-  const mid = (headAngle + footAngle) / 2;
+  const floorFraming = pose.floorFraming ?? 0;
+  // Beside the curtain, the head sits nearer the lens than the shoes. On a
+  // narrow display aim higher while leaving enough field below for the floor.
+  const verticalCenter = (headAngle + footAngle) / 2;
+  const higher = Math.min(headAngle, footAngle + halfFov * .8);
+  const mid = verticalCenter + (higher - verticalCenter) * floorFraming * Math.min(1, Math.max(0, 2 * (1 - aspect)));
   // Reserve a fifth of the field for the near tiles and the moving silhouette.
   // Retain some drag travel even when a tight wall fills the nominal envelope.
   const travel = Math.max(.04, halfFov * .8 - (headAngle - footAngle) / 2);
@@ -408,6 +463,14 @@ export function frameBathTarget(pose: Pose, focus: Vec3, id: CharacterId, yaw: n
   const center = (left + rightEdge) / 2;
   const room = Math.max(0, Math.tan(halfFov) * aspect * .95 - (rightEdge - left) / 2);
   pose.horizontalShift = (center - Math.max(-room, Math.min(room, center))) * weight;
+  if (floorFraming > 0) {
+    const floorCenter = lateral / foot;
+    // Leave a short step of floor (32 cm) visible on either side of the feet.
+    const spare = Math.max(0, Math.tan(halfFov) * aspect - .32 / foot);
+    pose.walkingField = [floorCenter - spare, floorCenter + spare];
+    const fit = Math.max(floorCenter - spare, Math.min(floorCenter + spare, pose.horizontalShift));
+    pose.horizontalShift += (fit - pose.horizontalShift) * floorFraming;
+  }
   if (aspect < 1) pose.outfitFit = weight * Math.min(1, 2 * (1 - aspect));
 }
 
@@ -433,12 +496,23 @@ export function safeEye(base: Vec2, eye: Vec3, obs: Obstacles): Vec3 {
   for (const door of [obs.bathDoor, obs.receptionDoor]) {
     if (!door || y <= underHeader) continue;
     const gap = distance(e2, closestPoint(door, e2));
-    const width = door.maxX - door.minX;
+    const width = door === obs.receptionDoor ? CAMERA_MARGIN / 2 : door.maxX - door.minX;
     const headroom = underHeader + (ceilingAt(e2) - .15 - underHeader) * smoothstep((gap - CAMERA_MARGIN) / width);
     if (y > headroom) {
       y = headroom;
       e2 = clipSegment(base, e2, blockingAt(obs, y));
     }
+  }
+  const curtain = obs.receptionCurtain;
+  if (curtain) {
+    const gap = distance(e2, closestPoint(curtain.box, e2));
+    const width = curtain.box.maxX - curtain.box.minX;
+    const approach = smoothstep(1 - Math.max(0, gap - CAMERA_MARGIN) / width);
+    const top = curtain.y0 + curtain.height;
+    const passY = (curtain.y0 + top) / 2 < eye.y ? Math.max(y, top + CAMERA_MARGIN) : Math.min(y, curtain.y0 - CAMERA_MARGIN);
+    const adjusted = y + (passY - y) * approach;
+    if (adjusted < y) e2 = clipSegment(base, e2, blockingAt(obs, adjusted));
+    y = adjusted;
   }
   if (inBox(obs.hole, e2) && y > HOLE_LID_Y - 0.1) {
     y = HOLE_LID_Y - 0.1;

@@ -3,7 +3,7 @@
 import type { CharacterId } from "../core/types";
 import { LEVEL, type Level } from "../level/layout";
 import type { Vec3 } from "./deriveView";
-import { CAMERA_PROFILE, clampPitch, frameBathEye, frameBathTarget, type Obstacles, safeEye, shoulderPose } from "./shoulder";
+import { CAMERA_PROFILE, clampPitch, frameBathEye, frameBathTarget, frameReceptionEye, type Obstacles, safeEye, shoulderPose } from "./shoulder";
 import { compressedBodyOpacity, MobileCameraFraming } from "./mobileCamera";
 
 export const SWITCH_SECONDS = 0.4;
@@ -15,6 +15,9 @@ export interface Pose {
   fov?: number;
   /** Horizontal lens shift at unit depth; keeps manual yaw independent of framing. */
   horizontalShift?: number;
+  /** Keep walking room on both sides of the shoes when the shoulder moves around a doorway. */
+  floorFraming?: number;
+  walkingField?: [number, number];
   /** How much of the posed outfit's horizontal fit to use on a narrow canvas. */
   outfitFit?: number;
   /** Touch-only active-body fade; the renderer defaults to fully opaque. */
@@ -158,6 +161,7 @@ export class FollowCamera {
     const profile = this.touch ? this.framing.profile(id) : CAMERA_PROFILE[id];
     const goal = shoulderPose(id, focus, this.yaw, obstacles, this.pitch, profile);
     const bathWeight = basinWeight === undefined ? 0 : frameBathEye(goal, focus, id, this.yaw, obstacles, profile, basinWeight, this.framing.aspect);
+    if (basinWeight !== undefined) frameReceptionEye(goal, focus, id, this.yaw, obstacles);
     this.elapsed += elapsed;
     this.preferredDistance = profile.dist;
     this.current = goal;
@@ -192,7 +196,8 @@ export class FollowCamera {
       this.current.fov = this.framing.fov;
       this.current.activeBodyOpacity = this.opacity;
     }
-    if (bathWeight > 0) frameBathTarget(this.current, focus, id, this.yaw, this.pitch, bathWeight, this.framing.aspect);
+    const frameWeight = Math.max(bathWeight, goal.floorFraming ?? 0);
+    if (frameWeight > 0) frameBathTarget(this.current, focus, id, this.yaw, this.pitch, frameWeight, this.framing.aspect);
     if (this.from && blend < 1) {
       this.current.target = lerp3(this.from.target, this.current.target, blend);
       if (this.from.horizontalShift || this.current.horizontalShift) {
