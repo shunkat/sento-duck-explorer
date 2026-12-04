@@ -243,3 +243,25 @@ it.each(FLOATING_PROP_SITES)("$kind freezes during a pause and needs a fresh swi
   expect(game.state().player.pos).toEqual(LEVEL.start);
   expect(pivot.rotation[axis]).toBe(0);
 });
+
+it.each(FLOATING_PROP_SITES)("$kind answers the first fresh stroke into it right after a pause", async site => {
+  const axis = site.kind === "woodenTop" ? "x" : "y";
+  for (const reason of ["map", "settings", "blur"] as const) {
+    // Outside the approach circle at the pause. One slow 50 ms frame carries the first stroke inside.
+    const game = await enter(s => place(s, { x: site.x + 0.6, z: site.z }));
+    const pivot = game.scene.floatingProps.root.getObjectByName(site.kind)!;
+    pause(game, reason)();
+    game.elapse(12);
+    game.input("KeyW", "keydown");
+    game.frame(38);
+    game.input("KeyW", "keyup");
+    const { x, z } = game.state().player.pos;
+    expect(Math.hypot(x - site.x, z - site.z)).toBeCloseTo(0.525, 4);
+    let peak = Math.abs(pivot.rotation[axis]);
+    for (let i = 0; i < 90; i++) {
+      game.frame();
+      peak = Math.max(peak, Math.abs(pivot.rotation[axis]));
+    }
+    expect(peak, reason).toBeGreaterThan(site.kind === "woodenTop" ? 0.5 : 1.1);
+  }
+});

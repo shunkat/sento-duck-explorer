@@ -15,7 +15,7 @@ import { LEVEL } from "./level/layout";
 import { Lifecycle } from "./lifecycle";
 import { advance } from "./loop";
 import { FollowCamera } from "./view/camera";
-import { deriveView } from "./view/deriveView";
+import { deriveView, type View } from "./view/deriveView";
 import { HelpSettings } from "./view/helpSettings";
 import { Hud } from "./view/hud";
 import { MiniMap } from "./view/minimap";
@@ -82,6 +82,14 @@ function syncUi(): void {
   if (playable) { map.removeAttribute("inert"); map.removeAttribute("aria-hidden"); }
   else { map.setAttribute("inert", ""); map.setAttribute("aria-hidden", "true"); }
 }
+/** Only the active Duck in water moves the floating toys. */
+function swimmingDuck(view: View) {
+  return view.active === "duck" && view.waterDepth > 0 ? view.characters.duck.pos : null;
+}
+/** Resumed play samples the still Duck before its first fresh stroke can move it. */
+function resetFloatingProps(): void {
+  scene.floatingProps.reset(swimmingDuck(deriveView(state, LEVEL)));
+}
 function onPauseChange(): void {
   clearInputs();
   updateCapture();
@@ -89,7 +97,7 @@ function onPauseChange(): void {
   if (paused()) {
     hud.setPrompt(null);
     scene.hideFeedback();
-  } else scene.floatingProps.reset();
+  } else resetFloatingProps();
 }
 const hud = new Hud(hudRoot, onPauseChange, help, {
   controls,
@@ -101,7 +109,7 @@ const hud = new Hud(hudRoot, onPauseChange, help, {
   onContinue: () => {
     if (life.resume()) {
       hud.setPause(null);
-      scene.floatingProps.reset();
+      resetFloatingProps();
       clearInputs();
       updateCapture();
     }
@@ -369,8 +377,7 @@ function frame(nowMs: number): void {
 }
 function renderFrame(now: number, dt: number, actionSeconds?: number): void {
   const view = deriveView(state, LEVEL);
-  const swimmer = view.active === "duck" && view.waterDepth > 0 ? view.characters.duck.pos : null;
-  scene.floatingProps.update(swimmer, state.outcome.kind === "playing" ? actionSeconds ?? 0 : 0);
+  scene.floatingProps.update(swimmingDuck(view), state.outcome.kind === "playing" ? actionSeconds ?? 0 : 0);
   facing.update(view);
   const focus = scene.positionCharacters(view, sceneSeconds, facing, actionSeconds);
   const obstacles = obstaclesFor(LEVEL, state.doors);

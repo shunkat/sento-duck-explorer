@@ -252,6 +252,10 @@ export function frameBathEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: numb
   const f = forwardOf(yaw), r = rightOf(yaw);
   const ground = focus.y - BODY_HEIGHT[id] / 2;
   const radius = CHARACTER_RADIUS[id];
+  // A fixture can shorten the ordinary boom away from the doorway too (the
+  // lockers). Only a free boom eases back into the ordinary room camera.
+  const ordinaryRear = (focus.x - pose.eye.x) * f.x + (focus.z - pose.eye.z) * f.z;
+  const shortened = smoothstep(Math.max(0, 1 - ordinaryRear / profile.dist) / .32);
   // In a basin the sightline also needs room for the submerged feet. On
   // open, dry tile only the lens margin should affect the free shoulder view.
   const clearance = CAMERA_MARGIN + basinWeight * radius;
@@ -267,6 +271,7 @@ export function frameBathEye(pose: Pose, focus: Vec3, id: CharacterId, yaw: numb
     // Inside the changing room, once the boom can no longer reach this
     // doorway, ease back into the ordinary camera over one opening width.
     if (focus.z < door.minZ) roomWeight = smoothstep((profile.dist + width - gap) / width);
+    roomWeight += (1 - roomWeight) * shortened;
     if (roomWeight === 0) return 0;
   }
   // With the shoulder between the jambs the body can hide its next step.

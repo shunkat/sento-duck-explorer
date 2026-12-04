@@ -1126,4 +1126,59 @@ describe("bath footing in the rendered shoulder view", () => {
     expect(scene.camera.position.distanceTo(expectedEye)).toBeLessThan(1e-8);
     expect(scene.camera.getWorldDirection(new Vector3()).distanceTo(aim)).toBeLessThan(1e-8);
   });
+
+  it("keeps the child's feet and the floor under them in frame along the lockers, in both outfits", async () => {
+    const scene = await atBath("child", LEVEL.waypoints.bathMid);
+    const framed = (label: string) => {
+      scene.worldScene.updateMatrixWorld(true);
+      const skin = ["outfit_clothed", "outfit_bath"].map(name => scene.root.getObjectByName(name))
+        .find(part => part instanceof SkinnedMesh && part.visible) as SkinnedMesh;
+      for (const [name, count] of Object.entries(meshCoverage(skin, scene.camera, ["head", "foot_l", "foot_r"]))) {
+        if (name !== "whole outfit") expect(count.inside, `${label}: ${skin.name} ${name}`).toBe(count.total);
+      }
+      for (const foot of ["foot_l", "foot_r"] as const) {
+        const ankle = scene.root.getObjectByName(foot)!.getWorldPosition(new Vector3());
+        const floor = new Vector3(ankle.x, bathFooting(LEVEL, ankle).ground + .001, ankle.z).project(scene.camera);
+        expect(Math.max(Math.abs(floor.x), Math.abs(floor.y)), `${label}: floor under ${foot}`).toBeLessThan(1);
+      }
+    };
+    const walk = (keys: string[], frames: number, label?: string) => {
+      for (const key of keys) scene.input(key, "keydown");
+      for (let i = 0; i < frames; i++) {
+        scene.frame();
+        if (label) framed(label);
+      }
+      for (const key of keys) scene.input(key, "keyup");
+    };
+    const rest = (label: string) => {
+      for (let i = 0; i < 60; i++) {
+        scene.frame();
+        framed(label);
+      }
+    };
+    // Back at the escort save (east view): dry on the mat, walk north past the doorway to the lockers.
+    scene.key("KeyR");
+    scene.frame();
+    walk(["KeyA"], 96);
+    walk(["KeyW"], 24);
+    scene.key("KeyE");
+    for (let i = 0; i < 150; i++) scene.frame();
+    walk(["KeyS", "KeyA"], 9);
+    walk(["KeyA"], 102);
+    walk(["KeyW", "KeyA"], 22, "into the changing room");
+    walk(["KeyA"], 76, "toward the lockers");
+    // The body faces north while the view still looks east, across the lockers.
+    rest("bath outfit beside the lockers");
+    scene.key("KeyE");
+    rest("dressed beside the lockers");
+    scene.key("Space");
+    rest("recentred behind the child");
+    walk(["KeyL"], 43, "turning back across the lockers");
+    rest("sideways again");
+    walk(["KeyA"], 50, "along the lockers");
+    rest("north end of the lockers");
+    const {blockers} = scene.frameGeometry();
+    const skin = scene.root.getObjectByName("outfit_clothed") as SkinnedMesh;
+    for (const foot of ["foot_l", "foot_r"] as const) expect(visibleShoe(skin, scene.camera, blockers, foot), foot).toBe(true);
+  }, 30000);
 });

@@ -78,10 +78,13 @@ export function createFloatingProps() {
         }
       }
     },
-    /** Forget the previous approach before sampling a resumed or relocated player. */
-    reset(): void {
+    /**
+     * Forget the previous approach. Pass the swimmer when play resumes: its still
+     * position is the placement, so the first fresh stroke inside is a crossing.
+     */
+    reset(duck: Readonly<Vec2> | null = null): void {
       for (const f of floats) {
-        f.inside = undefined;
+        f.inside = duck ? (duck.x - f.site.x) ** 2 + (duck.z - f.site.z) ** 2 <= APPROACH_RADIUS ** 2 : undefined;
         f.elapsed = f.duration;
         f.pivot.rotation.set(0, 0, 0);
       }
